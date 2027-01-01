@@ -1,10 +1,11 @@
 // The Run service contract. Only web calls it, over Compose's internal network.
 //   POST /runs { challengeId, regions: { [regionId]: code } } -> 200 RunResult | 4xx { error }
+//   GET  /runs -> { containers }, the number of containers that exist right now
 //   GET  /health
 import { createServer, type IncomingMessage } from "node:http";
 import { assemble, loadChallenge, regionsOf, type Challenge } from "@lgbg/content";
 import { grade, type RunResult } from "./grade.ts";
-import { runInSandbox } from "./sandbox.ts";
+import { countContainers, runInSandbox } from "./sandbox.ts";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -55,6 +56,15 @@ const server = createServer(async (request, response) => {
     response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 
   if (request.method === "GET" && request.url === "/health") return reply(200, { ok: true });
+  if (request.method === "GET" && request.url === "/runs") {
+    return countContainers().then(
+      (containers) => reply(200, { containers }),
+      (error) => {
+        console.error(error);
+        reply(500, { error: "Docker is unreachable" });
+      },
+    );
+  }
   if (request.method !== "POST" || request.url !== "/runs") return reply(404, { error: "Not found" });
 
   const cancelled = new AbortController();

@@ -9,7 +9,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: "list",
   projects: [
-    { name: "run-service", testMatch: "run-service.spec.ts" },
+    { name: "run-service", testMatch: ["run-service.spec.ts", "hostile.spec.ts"] },
     { name: "browser", testMatch: "website.spec.ts", use: { browserName: "chromium", baseURL: process.env.WEB_URL } },
+    { name: "cleanup", testMatch: "cleanup.spec.ts", dependencies: ["run-service", "browser"] },
   ],
 });

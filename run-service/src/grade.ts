@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
 import type { Challenge } from "@lgbg/content";
-import type { SandboxResult, Step } from "./sandbox.ts";
+import { TIMEOUT_EXIT_CODES, type SandboxResult, type Step } from "./sandbox.ts";
 
 export type RunStatus =
   | "passed" | "failed" | "shader_error" | "compile_error" | "timeout" | "out_of_memory" | "system_error";
@@ -30,8 +30,7 @@ export async function grade(challenge: Challenge, run: SandboxResult): Promise<R
   const { steps } = run;
   const last = steps[steps.length - 1];
   if (run.outOfMemory) return withoutGrade("out_of_memory", steps);
-  // `timeout` exits with 124, or 137 when it had to send SIGKILL.
-  if (last.exitCode === 124 || last.exitCode === 137) return withoutGrade("timeout", steps);
+  if (TIMEOUT_EXIT_CODES.includes(last.exitCode)) return withoutGrade("timeout", steps);
   if (last.name === "shader") return withoutGrade("shader_error", steps);
   if (last.name === "compile") return withoutGrade("compile_error", steps);
 
