@@ -1,0 +1,15 @@
+{
+  "name": "learn-graphics-by-game",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "run-service", "web"],
+  "scripts": {
+    "start": "docker compose up --build",
+    "test": "node scripts/test.mjs",
+    "typecheck": "tsc -p run-service && tsc -p web"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  }
+}

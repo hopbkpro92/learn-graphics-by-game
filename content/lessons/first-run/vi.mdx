@@ -1,0 +1,25 @@
+Vulkan không vẽ gì giúp bạn cả. Chương trình của bạn phải nói rõ: dùng GPU nào, vẽ vào đâu, làm những bước nào, và khi nào thì xong. Đổi lại, bạn biết chính xác GPU đang làm gì.
+
+Trong Lesson này bạn chưa cần viết những bước đó. Bạn chỉ cần thấy chúng nối với nhau ra sao, rồi tự tay chạy chương trình lần đầu.
+
+## Một chương trình Vulkan đi qua những bước nào
+
+1. **Kết nối với GPU.** Tạo `VkInstance`, chọn physical device, rồi tạo `VkDevice` và lấy một `VkQueue` để gửi việc.
+2. **Chuẩn bị nơi chứa kết quả.** Tạo `VkImage` để render vào, và một buffer để CPU đọc lại được.
+3. **Ghi lệnh.** Các lệnh `vkCmd...` chưa chạy ngay. Chúng được ghi vào một command buffer.
+4. **Gửi lệnh đi.** `vkQueueSubmit2` đưa command buffer vào queue. Lúc này GPU mới bắt đầu làm việc.
+5. **Chờ rồi đọc ảnh.** CPU và GPU chạy song song, nên chương trình chờ một fence trước khi đọc kết quả.
+
+Khi vẽ hình thật, bước 3 còn chạy **graphics pipeline**: vertex shader đặt các đỉnh, rasterizer tìm những pixel nằm trong tam giác, rồi fragment shader tính màu cho chúng. Bạn sẽ dựng pipeline đó ở cuối Milestone. Hôm nay chương trình mới chỉ xóa ảnh thành một màu.
+
+## Khi bạn bấm Run
+
+Code của bạn được biên dịch và chạy thật trên server, không phải mô phỏng. Bạn nhận lại ảnh cùng các lỗi do **validation layers** phát hiện. Validation layers kiểm tra xem bạn có gọi Vulkan đúng quy định không.
+
+Hãy để ý phần này: ảnh đúng chưa có nghĩa là code đúng. Một chương trình sai có thể vẫn cho ảnh đẹp trên máy này và hỏng trên máy khác. Vì vậy Challenge chỉ đạt khi ảnh khớp **và** không có lỗi validation.
+
+## Challenge: đổi màu ảnh
+
+Chương trình bên dưới xóa ảnh thành màu đen. Hãy sửa `clearColor` để ảnh có màu xanh dương: red `0.2`, green `0.4`, blue `0.8`. Giữ alpha là `1.0`.
+
+Mỗi kênh màu là một số từ `0.0` đến `1.0`. Bạn chỉ sửa được vùng được đánh dấu, nhưng hãy thử đọc lướt phần còn lại và tìm năm bước ở trên.

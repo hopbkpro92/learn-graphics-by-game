@@ -1,0 +1,15 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "specs",
+  fullyParallel: true,
+  // Each Run may use 2 CPUs and 1 GB, so this also bounds the load on the machine.
+  workers: 3,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  reporter: "list",
+  projects: [
+    { name: "run-service", testMatch: "run-service.spec.ts" },
+    { name: "browser", testMatch: "website.spec.ts", use: { browserName: "chromium", baseURL: process.env.WEB_URL } },
+  ],
+});

@@ -1,0 +1,67 @@
+name: learn-graphics
+
+services:
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    init: true
+    environment:
+      CONTENT_DIRS: /app/content/lessons
+      RUN_SERVICE_URL: http://run-service:4000
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-fake-dev-password}@postgres:5432/app
+    # There is no login yet, so the site must stay on this machine.
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    networks: [public, runs, database]
+    depends_on:
+      postgres: { condition: service_healthy }
+      run-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # The only service that controls Docker. It has no published port and cannot reach the database.
+  run-service:
+    build: { context: ., dockerfile: run-service/Dockerfile }
+    init: true
+    environment:
+      CONTENT_DIRS: /app/content/lessons
+      RUN_IMAGE: lgbg-run
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [runs]
+    depends_on:
+      run-image: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/health"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # Exists only so Compose builds the image that Runs execute in. It exits at once.
+  run-image:
+    build: run-service/sandbox
+    image: lgbg-run
+    entrypoint: ["true"]
+    network_mode: none
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fake-dev-password}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "app"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+networks:
+  public:
+  runs: { internal: true }
+  database: { internal: true }
+
+volumes:
+  postgres-data:
