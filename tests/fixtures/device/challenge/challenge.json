@@ -1,0 +1,27 @@
+{
+  "files": ["main.cpp"],
+  "image": null,
+  "checks": [
+    {
+      "id": "features",
+      "title": { "vi": "Device bật synchronization2 và dynamicRendering" },
+      "call": "vkCreateDevice",
+      "args": {
+        "pCreateInfo": {
+          "pQueueCreateInfos": [{ "queueFamilyIndex": 0, "pQueuePriorities": [0.3] }],
+          "pNext": {
+            "sType": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES",
+            "synchronization2": true,
+            "dynamicRendering": true
+          }
+        }
+      }
+    },
+    {
+      "id": "image",
+      "title": { "vi": "Image 64x64 dùng làm color attachment" },
+      "call": "vkCreateImage",
+      "args": { "pCreateInfo": { "extent": { "width": 64, "height": 64 }, "usage": "VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT" } }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { hostname } from "node:os";
 import { buffer } from "node:stream/consumers";
 import { promisify } from "node:util";
 import { extract, pack } from "tar-stream";
+import { readCalls, type VulkanCall } from "./checks.ts";
 
 const IMAGE = process.env.RUN_IMAGE ?? "lgbg-run";
 const TOTAL_LIMIT_MS = 30_000;
@@ -24,7 +25,7 @@ export type StepName = "shader" | "compile" | "run";
 export type Step = { name: StepName; durationMs: number; exitCode: number; log: string };
 
 export type SandboxResult =
-  | { outcome: "finished"; steps: Step[]; outOfMemory: boolean; frame: Buffer | null; validationReport: string | null }
+  | { outcome: "finished"; steps: Step[]; outOfMemory: boolean; frame: Buffer | null; validationReport: string | null; calls: VulkanCall[] | null }
   | { outcome: "timeout" | "out_of_memory" }
   | { outcome: "system_error"; reason: string };
 
@@ -57,7 +58,7 @@ export async function runInSandbox(files: { name: string; source: string }[], si
   const last = steps.at(-1);
   if (!last) return { outcome: "system_error", reason: "the container reported no steps" };
   const result = {
-    outcome: "finished" as const, steps, outOfMemory: ranOutOfMemory(program.output), frame: null, validationReport: null,
+    outcome: "finished" as const, steps, outOfMemory: ranOutOfMemory(program.output), frame: null, validationReport: null, calls: null,
   };
   const recording = program.output.get("recording.gfxr");
   if (result.outOfMemory || last.name !== "run" || TIMEOUT_EXIT_CODES.includes(last.exitCode) || !recording) return result;
@@ -65,7 +66,7 @@ export async function runInSandbox(files: { name: string; source: string }[], si
   const replay = await runContainer("replay", recording, deadline, signal);
   if (replay.outcome !== "finished") return replay;
   if (ranOutOfMemory(replay.output)) return { ...result, outOfMemory: true };
-  const replayStep = readSteps(replay.output).at(-1);
+  const replayStep = readSteps(replay.output)[0];
   if (!replayStep) return { outcome: "system_error", reason: "the replay reported no steps" };
   if (TIMEOUT_EXIT_CODES.includes(replayStep.exitCode)) return { outcome: "timeout" };
   // A program that crashed leaves an unfinished recording, so only a clean program makes this surprising.
@@ -74,6 +75,7 @@ export async function runInSandbox(files: { name: string; source: string }[], si
     ...result,
     frame: replayStep.exitCode === 0 ? (replay.output.get("frame.ppm") ?? null) : null,
     validationReport: readValidationReport(replay.output),
+    calls: replay.output.has("calls.jsonl") ? readCalls(text(replay.output, "calls.jsonl")) : null,
   };
 }
 

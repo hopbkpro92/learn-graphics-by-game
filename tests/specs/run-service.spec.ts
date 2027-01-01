@@ -1,21 +1,31 @@
 // The Run service contract, with the real container, compiler, lavapipe and validation layers.
 import { expect, test } from "@playwright/test";
-import { listLessonSlugs } from "../../packages/content/src/index.ts";
+import { assemble, listLessonSlugs, loadChallenge } from "../../packages/content/src/index.ts";
 import { solutionRegions, starterRegions } from "./challenges.ts";
 import { logOf, run, RUNS_URL, runTriangle } from "./runs.ts";
 
 const IMAGE_PASSED = { id: "image", passed: true };
+const VALIDATION_PASSED = { id: "validation", passed: true };
 const VALIDATION_FAILED = { id: "validation", passed: false };
+const ONE_DRAW_PASSED = { id: "check:one-draw", passed: true };
+
+/** Where a text is in the file the Learner sees, counted from 1. */
+async function lineOf(challengeId: string, regions: Record<string, string>, file: string, text: string) {
+  const files = assemble((await loadChallenge(challengeId))!.files, regions);
+  return files.find(({ name }) => name === file)!.source.split("\n").findIndex((line) => line.includes(text)) + 1;
+}
 
 for (const id of await listLessonSlugs()) {
   test(`${id}: the Solution passes`, async ({ request }) => {
+    const challenge = (await loadChallenge(id))!;
     const result = await run(request, id, await solutionRegions(id));
-    expect(result).toMatchObject({
-      status: "passed",
-      validationErrors: [],
-      criteria: [IMAGE_PASSED, { id: "validation", passed: true }],
-    });
-    expect(Buffer.from(result.image, "base64").subarray(1, 4).toString()).toBe("PNG");
+    expect(result).toMatchObject({ status: "passed", validationErrors: [] });
+    expect(result.criteria).toEqual(
+      [...(challenge.image ? ["image"] : []), "validation", ...challenge.checks.map((check) => `check:${check.id}`)]
+        .map((criterion) => ({ id: criterion, passed: true })),
+    );
+    if (challenge.image) expect(Buffer.from(result.image, "base64").subarray(1, 4).toString()).toBe("PNG");
+    else expect(result.image).toBeNull();
   });
 
   test(`${id}: the Starter Code does not pass`, async ({ request }) => {
@@ -33,7 +43,7 @@ test.describe("grading", () => {
   test("a missing barrier does not pass, even with the right image", async ({ request }) => {
     const result = await runTriangle(request, { "first-barrier": "" });
     expect(result.status).toBe("failed");
-    expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_FAILED]);
+    expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_FAILED, ONE_DRAW_PASSED]);
     expect(result.validationErrors[0].id).toMatch(/^VUID-/);
   });
 
@@ -46,7 +56,7 @@ test.describe("grading", () => {
     expect(waitsOnNothing).not.toBe(correct);
     const result = await runTriangle(request, { "second-barrier": waitsOnNothing });
     expect(result.status).toBe("failed");
-    expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_FAILED]);
+    expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_FAILED, ONE_DRAW_PASSED]);
     expect(result.validationErrors[0].id).toMatch(/^SYNC-HAZARD-/);
   });
 
@@ -54,6 +64,33 @@ test.describe("grading", () => {
     const result = await runTriangle(request, { prelude: "struct AtExit { ~AtExit() { std::_Exit(3); } } atExit;" });
     expect(result.status).toBe("failed");
     expect(result.steps.at(-1)).toMatchObject({ name: "run", exitCode: 3 });
+    expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_PASSED, ONE_DRAW_PASSED, { id: "exit", passed: false }]);
+  });
+
+  const DRAWS: [string, string][] = [
+    ["wrong arguments", "#define vkCmdDraw(cmd, vertices, instances, v, i) vkCmdDraw(cmd, vertices, 2, v, i)"],
+    ["too many calls", "#define vkCmdDraw(...) vkCmdDraw(__VA_ARGS__); vkCmdDraw(__VA_ARGS__)"],
+  ];
+  for (const [name, prelude] of DRAWS) {
+    test(`a check of the Challenge fails on ${name}, even with the right image`, async ({ request }) => {
+      const result = await runTriangle(request, { prelude });
+      expect(result.status).toBe("failed");
+      expect(result.criteria).toEqual([IMAGE_PASSED, VALIDATION_PASSED, { id: "check:one-draw", passed: false }]);
+    });
+  }
+
+  test("a Challenge without an image is graded by its checks", async ({ request }) => {
+    const half = await run(request, "device", { features: "f13.synchronization2 = VK_TRUE;" });
+    expect(half.status).toBe("failed");
+    expect(half.criteria).toEqual([
+      VALIDATION_PASSED, { id: "check:features", passed: false }, { id: "check:image", passed: true },
+    ]);
+  });
+
+  test("a program that stops early passes no check", async ({ request }) => {
+    const result = await run(request, "device", { features: "return 0;" });
+    expect(result.status).toBe("failed");
+    expect(result.criteria.filter(({ id, passed }: { id: string; passed: boolean }) => id.startsWith("check:") && passed)).toEqual([]);
   });
 });
 
@@ -62,6 +99,22 @@ test.describe("statuses", () => {
     const result = await run(request, "first-run", { "clear-color": "VkClearColorValue clearColor = oops;" });
     expect(result).toMatchObject({ status: "compile_error", image: null });
     expect(logOf(result, "compile")).toContain("'oops' was not declared");
+  });
+
+  test("a C++ error points at the line the Learner sees", async ({ request }) => {
+    const regions = { "clear-color": "VkClearColorValue clearColor = {};\n\n\n  int y = oops;" };
+    const result = await run(request, "first-run", regions);
+    expect(result.diagnostics).toEqual([
+      { file: "main.cpp", line: await lineOf("first-run", regions, "main.cpp", "oops"), column: 11, message: expect.stringContaining("oops") },
+    ]);
+  });
+
+  test("a shader error points at the line the Learner sees", async ({ request }) => {
+    const regions = { ...(await solutionRegions("triangle")), fragment: "\n\nreturn oops;" };
+    const result = await run(request, "triangle", regions);
+    expect(result.diagnostics).toEqual([
+      { file: "shader.slang", line: await lineOf("triangle", regions, "shader.slang", "oops"), column: 8, message: expect.stringContaining("oops") },
+    ]);
   });
 
   test("a shader error is a shader error with its log", async ({ request }) => {

@@ -26,7 +26,12 @@ export default async function LessonPage({ params }: Props) {
         <h1>{lesson.title}</h1>
         <Body />
       </article>
-      <ChallengePanel challengeId={challenge.id} files={challenge.files} />
+      <ChallengePanel
+        challengeId={challenge.id}
+        files={challenge.files}
+        sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height }}
+        checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, check.title.vi]))}
+      />
     </main>
   );
 }
