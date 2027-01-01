@@ -1,23 +1,8 @@
 // The Run service contract, with the real container, compiler, lavapipe and validation layers.
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { listLessonSlugs } from "../../packages/content/src/index.ts";
 import { solutionRegions, starterRegions } from "./challenges.ts";
-
-const RUNS_URL = `${process.env.RUN_SERVICE_URL}/runs`;
-
-async function run(request: APIRequestContext, challengeId: string, regions: Record<string, string>) {
-  const response = await request.post(RUNS_URL, { data: { challengeId, regions }, timeout: 45_000 });
-  expect(response.status()).toBe(200);
-  return response.json();
-}
-
-/** The fixture's Solution with some regions replaced. */
-async function runTriangle(request: APIRequestContext, changes: Record<string, string>) {
-  return run(request, "triangle", { ...(await solutionRegions("triangle")), ...changes });
-}
-
-const logOf = (result: { steps: { name: string; log: string }[] }, step: string) =>
-  result.steps.find(({ name }) => name === step)?.log ?? "";
+import { logOf, run, RUNS_URL, runTriangle } from "./runs.ts";
 
 const IMAGE_PASSED = { id: "image", passed: true };
 const VALIDATION_FAILED = { id: "validation", passed: false };
@@ -83,15 +68,6 @@ test.describe("statuses", () => {
     const result = await runTriangle(request, { fragment: "return oops;" });
     expect(result).toMatchObject({ status: "shader_error", image: null });
     expect(logOf(result, "shader")).toContain("oops");
-  });
-
-  test("an endless loop times out", async ({ request }) => {
-    expect((await runTriangle(request, { start: "volatile int x = 0; for (;;) x = x + 1;" })).status).toBe("timeout");
-  });
-
-  test("using too much memory is out of memory", async ({ request }) => {
-    const eatMemory = "for (;;) { char* p = new char[16 << 20]; for (int i = 0; i < (16 << 20); i += 4096) p[i] = 1; }";
-    expect((await runTriangle(request, { start: eatMemory })).status).toBe("out_of_memory");
   });
 });
 

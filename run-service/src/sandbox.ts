@@ -1,12 +1,24 @@
-// Executes one Run in a single-use, locked-down container. Code goes in and results come out over stdin/stdout.
+// Executes one Run in two single-use, locked-down containers. Data goes in and comes out over stdin/stdout.
+//   1. "program" compiles and runs the Learner's code, and records its Vulkan calls.
+//   2. "replay" repeats that recording with the validation layers on.
+// The Learner's code can change anything the first container returns, so the image and the validation report
+// are taken only from the second one, where that code never runs.
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { hostname } from "node:os";
 import { buffer } from "node:stream/consumers";
+import { promisify } from "node:util";
 import { extract, pack } from "tar-stream";
 
 const IMAGE = process.env.RUN_IMAGE ?? "lgbg-run";
 const TOTAL_LIMIT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+const MAX_LOG_CHARS = 64 * 1024;
+// Tells the containers of this service apart from those of another copy on the same machine.
+const LABEL = `lgbg.run=${hostname()}`;
+
+// `timeout` exits with 124, or 137 when it had to send SIGKILL.
+export const TIMEOUT_EXIT_CODES = [124, 137];
 
 export type StepName = "shader" | "compile" | "run";
 export type Step = { name: StepName; durationMs: number; exitCode: number; log: string };
@@ -16,20 +28,64 @@ export type SandboxResult =
   | { outcome: "timeout" | "out_of_memory" }
   | { outcome: "system_error"; reason: string };
 
-const containerArgs = (name: string) => [
-  "run", "--rm", "--interactive", "--name", name, "--label", "lgbg.run", "--pull", "never", "--log-driver", "none",
+type ContainerMode = "program" | "replay";
+type ContainerResult =
+  | { outcome: "finished"; output: Map<string, Buffer> }
+  | { outcome: "timeout" | "out_of_memory" }
+  | { outcome: "system_error"; reason: string };
+
+const containerArgs = (name: string, mode: ContainerMode) => [
+  "run", "--rm", "--interactive", "--name", name, "--label", LABEL, "--pull", "never", "--log-driver", "none",
   "--network", "none", "--read-only", "--user", "10001:10001",
   "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
   "--cpus", "2", "--memory", "1g", "--memory-swap", "1g", "--pids-limit", "128",
   "--tmpfs", "/work:rw,exec,nosuid,size=256m,mode=1777",
   // Separate, so filling /work cannot lose the report.
   "--tmpfs", "/work/out:rw,nosuid,noexec,size=32m,mode=1777",
-  IMAGE,
+  IMAGE, mode,
 ];
 
 export async function runInSandbox(files: { name: string; source: string }[], signal: AbortSignal): Promise<SandboxResult> {
+  const deadline = Date.now() + TOTAL_LIMIT_MS;
+  const sources = pack();
+  for (const file of files) sources.entry({ name: file.name }, file.source);
+  sources.finalize();
+  const program = await runContainer("program", await buffer(sources), deadline, signal);
+  if (program.outcome !== "finished") return program;
+
+  const steps = readSteps(program.output);
+  const last = steps.at(-1);
+  if (!last) return { outcome: "system_error", reason: "the container reported no steps" };
+  const result = {
+    outcome: "finished" as const, steps, outOfMemory: ranOutOfMemory(program.output), frame: null, validationReport: null,
+  };
+  const recording = program.output.get("recording.gfxr");
+  if (result.outOfMemory || last.name !== "run" || TIMEOUT_EXIT_CODES.includes(last.exitCode) || !recording) return result;
+
+  const replay = await runContainer("replay", recording, deadline, signal);
+  if (replay.outcome !== "finished") return replay;
+  if (ranOutOfMemory(replay.output)) return { ...result, outOfMemory: true };
+  const replayStep = readSteps(replay.output).at(-1);
+  if (!replayStep) return { outcome: "system_error", reason: "the replay reported no steps" };
+  if (TIMEOUT_EXIT_CODES.includes(replayStep.exitCode)) return { outcome: "timeout" };
+  // A program that crashed leaves an unfinished recording, so only a clean program makes this surprising.
+  if (replayStep.exitCode !== 0 && last.exitCode === 0) console.error("Replay failed:", replayStep.exitCode, replayStep.log);
+  return {
+    ...result,
+    frame: replayStep.exitCode === 0 ? (replay.output.get("frame.ppm") ?? null) : null,
+    validationReport: readValidationReport(replay.output),
+  };
+}
+
+/** How many containers of this service exist right now. */
+export async function countContainers(): Promise<number> {
+  const { stdout } = await promisify(execFile)("docker", ["ps", "--all", "--quiet", "--filter", `label=${LABEL}`]);
+  return stdout.split("\n").filter(Boolean).length;
+}
+
+async function runContainer(mode: ContainerMode, input: Buffer, deadline: number, signal: AbortSignal): Promise<ContainerResult> {
   const name = `lgbg-run-${randomUUID()}`;
-  const docker = spawn("docker", containerArgs(name));
+  const docker = spawn("docker", containerArgs(name, mode));
 
   let stopReason: "timeout" | "output_too_large" | "cancelled" | null = null;
   let killTimer: NodeJS.Timeout | undefined;
@@ -42,7 +98,7 @@ export async function runInSandbox(files: { name: string; source: string }[], si
     killTimer = setInterval(kill, 1000);
   };
   const onAbort = () => stop("cancelled");
-  const limitTimer = setTimeout(() => stop("timeout"), TOTAL_LIMIT_MS);
+  const limitTimer = setTimeout(() => stop("timeout"), Math.max(0, deadline - Date.now()));
   signal.addEventListener("abort", onAbort);
   if (signal.aborted) onAbort();
 
@@ -58,11 +114,8 @@ export async function runInSandbox(files: { name: string; source: string }[], si
     if (stderr.length < 4000) stderr += chunk;
   });
 
-  const input = pack();
-  for (const file of files) input.entry({ name: file.name }, file.source);
-  input.finalize();
   docker.stdin.on("error", () => {}); // The container may exit before reading everything.
-  input.pipe(docker.stdin);
+  docker.stdin.end(input);
 
   const exitCode = await new Promise<number | null>((resolve) => {
     docker.on("error", (error) => {
@@ -81,29 +134,32 @@ export async function runInSandbox(files: { name: string; source: string }[], si
   if (stopped) return { outcome: "system_error", reason: stopped };
   if (exitCode === 137) return { outcome: "out_of_memory" };
   if (exitCode !== 0) return { outcome: "system_error", reason: `container exited with ${exitCode}: ${stderr}` };
-  return readOutput(Buffer.concat(chunks));
+  return { outcome: "finished", output: await unpack(Buffer.concat(chunks)) };
 }
 
-async function readOutput(tar: Buffer): Promise<SandboxResult> {
+async function unpack(tar: Buffer): Promise<Map<string, Buffer>> {
   const output = new Map<string, Buffer>();
   const entries = extract();
   entries.end(tar);
   for await (const entry of entries) {
     output.set(entry.header.name.replace(/^\.\//, ""), await buffer(entry));
   }
-  const text = (name: string) => output.get(name)?.toString("utf8") ?? "";
-  const steps = text("steps.txt").split("\n").filter(Boolean).map((line): Step => {
+  return output;
+}
+
+const text = (output: Map<string, Buffer>, name: string) => output.get(name)?.toString("utf8") ?? "";
+
+const ranOutOfMemory = (output: Map<string, Buffer>) => Number(text(output, "oom.txt").split(" ")[1]) > 0;
+
+const readSteps = (output: Map<string, Buffer>): Step[] =>
+  text(output, "steps.txt").split("\n").filter(Boolean).map((line) => {
     const [name, durationMs, exitCode] = line.split(" ");
-    // The validation layers announce their report file in the program's output; that is not the Learner's log.
-    const log = text(`${name}.log`).replace(/^Validation Layer Info - Logging validation error to .*\n/m, "");
+    const log = text(output, `${name}.log`).slice(0, MAX_LOG_CHARS);
     return { name: name as StepName, durationMs: Number(durationMs), exitCode: Number(exitCode), log };
   });
-  if (steps.length === 0) return { outcome: "system_error", reason: "the container reported no steps" };
-  return {
-    outcome: "finished",
-    steps,
-    outOfMemory: Number(text("oom.txt").split(" ")[1]) > 0,
-    frame: output.get("frame.ppm") ?? null,
-    validationReport: output.has("validation.txt") ? text("validation.txt") : null,
-  };
+
+/** There is one report per Vulkan instance. */
+function readValidationReport(output: Map<string, Buffer>): string | null {
+  const names = [...output.keys()].filter((name) => /^validation.*\.txt$/.test(name));
+  return names.length ? names.map((name) => text(output, name)).join("\n") : null;
 }

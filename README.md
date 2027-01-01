@@ -26,10 +26,12 @@ Cần thêm Node.js 22 trở lên. Không cần `npm install` và không cần k
 npm test
 ```
 
-Lệnh này dựng một bản riêng của toàn bộ hệ thống, chạy hai nhóm test, rồi dọn sạch. Lần đầu phải tải image có sẵn trình duyệt, nặng vài GB.
+Lệnh này dựng một bản riêng của toàn bộ hệ thống, chạy ba nhóm test, rồi dọn sạch. Lần đầu phải tải image có sẵn trình duyệt, nặng vài GB.
 
 - `run-service`: gọi thẳng Run service, với compiler, lavapipe và validation layers thật.
+  Nhóm này gồm cả các chương trình cố giả kết quả hoặc phá server.
 - `browser`: mở trang web bằng Chromium thật.
+- `cleanup`: chạy sau cùng, kiểm tra không còn container nào sót lại.
 
 Chạy riêng một nhóm: `npm test -- --project browser`.
 
@@ -62,6 +64,8 @@ content/lessons/<slug>/
     solution/<region>.*    lời giải cho từng vùng được sửa
     expected.png           ảnh mẫu
 ```
+
+Ảnh để chấm được lấy khi chương trình gọi `vkCmdCopyImageToBuffer` trên toàn bộ một image `R8G8B8A8` (`UNORM` hoặc `SRGB`), và phải đúng kích thước trong `challenge.json`. Nếu có nhiều lần chép thì lấy lần cuối. Lý do nằm trong [ADR 0003](docs/adr/0003-grade-a-replay-of-the-run.md).
 
 Vùng Learner được sửa nằm giữa hai dòng đánh dấu trong Starter Code:
 

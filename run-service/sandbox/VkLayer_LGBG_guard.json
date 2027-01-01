@@ -1,0 +1,11 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_LGBG_guard",
+    "type": "GLOBAL",
+    "library_path": "libVkLayer_LGBG_guard.so",
+    "api_version": "1.4.309",
+    "implementation_version": "1",
+    "description": "Keeps a replayed Run from changing its validation report"
+  }
+}

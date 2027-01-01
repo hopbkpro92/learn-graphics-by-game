@@ -6,8 +6,13 @@ services:
   run-service:
     environment:
       CONTENT_DIRS: /app/content/lessons:/fixtures
+      RUN_IMAGE: lgbg-run-test
     # For the Run service itself. Runs never get a host mount.
     volumes: ["./tests/fixtures:/fixtures:ro"]
+
+  # Its own tag, so testing a change does not replace the image a running development system uses.
+  run-image:
+    image: lgbg-run-test
 
   tests:
     build: { context: ., dockerfile: tests/Dockerfile }
