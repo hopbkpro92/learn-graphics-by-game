@@ -1,0 +1,24 @@
+# Used with compose.yaml by `npm test`, as a separate Compose project that leaves the development one alone.
+services:
+  web:
+    ports: !reset []
+
+  run-service:
+    environment:
+      CONTENT_DIRS: /app/content/lessons:/fixtures
+    # For the Run service itself. Runs never get a host mount.
+    volumes: ["./tests/fixtures:/fixtures:ro"]
+
+  tests:
+    build: { context: ., dockerfile: tests/Dockerfile }
+    init: true
+    shm_size: 1g
+    environment:
+      CONTENT_DIRS: /app/content/lessons:/app/tests/fixtures
+      RUN_SERVICE_URL: http://run-service:4000
+      WEB_URL: http://localhost:3000
+    # Shares the network of web, so the browser opens localhost like a developer does.
+    # Chromium insists on HTTPS for other host names.
+    network_mode: service:web
+    depends_on:
+      web: { condition: service_healthy }
