@@ -89,7 +89,7 @@ Lesson là file trong repo, không nằm trong database. `packages/content` đ�
 ```
 content/lessons/
   milestones.json         các Milestone, theo thứ tự
-  _assets/                ảnh dùng chung, ví dụ texture
+  _assets/                ảnh và model dùng chung
   <tên lesson>/
     lesson.json           số thứ tự, Milestone, tên
     vi.mdx, en.mdx        bài viết; phần từ "## Challenge:" hiện cạnh code

@@ -21,7 +21,9 @@ COPY --from=gfxreconstruct /sdk/bin/ /usr/local/bin/
 COPY --from=gfxreconstruct /sdk/lib/libVkLayer_gfxreconstruct.so /usr/local/lib/
 COPY --from=gfxreconstruct /sdk/share/vulkan/explicit_layer.d/VkLayer_gfxreconstruct.json /usr/share/vulkan/explicit_layer.d/
 COPY include/ /usr/local/include/
-COPY guard_layer.cpp readback_layer.cpp recordable_io.cpp load_image.cpp /usr/local/src/
+# Reads glTF files. One header, under the MIT License. Debian has no package for it.
+ADD --chmod=644 --checksum=sha256:e378a21c084bf1f288bb799de827bb26906efb024255f1ecf1705ea13f11c6ec https://raw.githubusercontent.com/jkuhlmann/cgltf/v1.15/cgltf.h /usr/local/src/cgltf/cgltf.h
+COPY guard_layer.cpp readback_layer.cpp recordable_io.cpp load_image.cpp load_model.cpp /usr/local/src/
 COPY VkLayer_LGBG_guard.json VkLayer_LGBG_readback.json /usr/share/vulkan/explicit_layer.d/
 RUN for layer in guard readback; do \
       g++ -std=c++20 -O2 -Wall -Wextra -Werror -Wno-missing-field-initializers -shared -fPIC -fvisibility=hidden \
@@ -29,8 +31,10 @@ RUN for layer in guard readback; do \
     done && \
     g++ -std=c++20 -O2 -Wall -Wextra -Werror -shared -fPIC -fvisibility=hidden \
       /usr/local/src/recordable_io.cpp -o /usr/local/lib/librecordable_io.so && \
-    g++ -std=c++20 -O2 -c /usr/local/src/load_image.cpp -o /tmp/load_image.o && \
-    ar rcs /usr/local/lib/libload_image.a /tmp/load_image.o && rm /tmp/load_image.o && ldconfig
+    for file in load_image load_model; do \
+      g++ -std=c++20 -O2 -isystem /usr/local/src/cgltf -c /usr/local/src/$file.cpp -o /tmp/$file.o && \
+        ar rcs /usr/local/lib/lib$file.a /tmp/$file.o && rm /tmp/$file.o || exit 1; \
+    done && ldconfig
 COPY vk_layer_settings.txt /etc/run/vk_layer_settings.txt
 COPY entry.sh /usr/local/bin/entry.sh
 ENV PATH=/opt/slang/bin:/usr/local/bin:/usr/bin:/bin \

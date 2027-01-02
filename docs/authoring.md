@@ -4,7 +4,7 @@ Mỗi Lesson là một thư mục trong `content/lessons/`. Tên thư mục là 
 
 ```
 content/lessons/milestones.json   các Milestone, theo thứ tự học
-content/lessons/_assets/          file ảnh dùng chung cho các Challenge
+content/lessons/_assets/          file ảnh và model dùng chung cho các Challenge
 content/lessons/<slug>/
   lesson.json              số thứ tự, Milestone và tiêu đề
   vi.mdx                   bài viết tiếng Việt, luôn phải có
@@ -190,7 +190,7 @@ Learner chọn viết shader bằng Slang hay GLSL, nên mọi Lesson có `shade
 
 Trong bài viết, đặt phần chỉ đúng với một ngôn ngữ vào `<Slang>...</Slang>` hoặc `<Glsl>...</Glsl>`. Thẻ dùng được giữa câu; nếu bên trong có nhiều đoạn thì để một dòng trống sau thẻ mở và trước thẻ đóng. `<ShaderLanguage />` đặt thêm một nút chọn vào bài viết.
 
-## GLM và file ảnh
+## GLM, file ảnh và model 3D
 
 Code của mọi Challenge dùng được GLM, ví dụ `#include <glm/glm.hpp>`.
 
@@ -208,4 +208,14 @@ Chương trình thấy file ngay trong thư mục đang chạy:
 Image crate = loadImage("crate.png"); // crate.width, crate.height, crate.pixels (RGBA, 4 byte mỗi pixel)
 ```
 
-`crate.png` là ảnh thùng gỗ của dự án, do `scripts/make-crate.mjs` vẽ ra. Repo là công khai, nên chỉ thêm ảnh tự làm hoặc có giấy phép cho phép.
+`crate.png` là ảnh thùng gỗ của dự án, do `scripts/make-crate.mjs` vẽ ra. Repo là công khai, nên chỉ thêm ảnh và model tự làm hoặc có giấy phép cho phép.
+
+Model 3D cũng khai báo trong `assets`, ở dạng glTF một file (`.glb`):
+
+```cpp
+#include <load_model.h>
+
+Model barrel = loadModel("barrel.glb"); // barrel.vertices (position, normal, uv), barrel.indices (uint32_t)
+```
+
+`loadModel` chỉ đọc mesh đầu tiên và bỏ qua vật liệu, nên texture là một file ảnh riêng. `barrel.glb` và `barrel.png` là thùng phuy của dự án, do `scripts/make-barrel.mjs` tạo ra.

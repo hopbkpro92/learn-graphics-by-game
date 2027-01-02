@@ -223,6 +223,39 @@ test.describe("what a Challenge gives the program", () => {
     expect(result).toMatchObject({ status: "passed", validationErrors: [] });
   });
 
+  test("a 3D model and a function to read it", async ({ request }) => {
+    const result = await run(request, "upload", { "first-write": "", "second-write": `
+      const Model barrel = loadModel("barrel.glb");
+      if (barrel.vertices.empty() || barrel.indices.empty() || barrel.indices.size() / 3 > 10000) return 2;
+      float top = 0;
+      for (uint32_t index : barrel.indices) if (index >= barrel.vertices.size()) return 3;
+      for (const ModelVertex& vertex : barrel.vertices) {
+        top = std::max(top, vertex.position[1]);
+        if (std::abs(glm::length(glm::make_vec3(vertex.normal)) - 1) > 0.001f) return 4;
+        for (float value : vertex.uv) if (value < 0 || value > 1) return 5;
+      }
+      for (size_t i = 0; i < barrel.indices.size(); i += 3) { // The front of every triangle is on the side its normals point to.
+        const ModelVertex* corner[3];
+        for (size_t k = 0; k < 3; k++) corner[k] = &barrel.vertices[barrel.indices[i + k]];
+        const glm::vec3 a = glm::make_vec3(corner[0]->position), b = glm::make_vec3(corner[1]->position), c = glm::make_vec3(corner[2]->position);
+        for (const ModelVertex* vertex : corner) if (glm::dot(glm::cross(b - a, c - a), glm::make_vec3(vertex->normal)) <= 0) return 6;
+      }
+      if (std::abs(top - 1.2f) > 0.001f) return 7;` });
+    expect(result.steps.at(-1)).toMatchObject({ name: "run", exitCode: 0 });
+  });
+
+  test("a model that is missing or damaged is named", async ({ request }) => {
+    for (const [code, message] of [
+      ['loadModel("nothing.glb");', "can't open the file"],
+      ['loadModel("crate.png");', "this is not a glTF file"],
+      ['{ std::ifstream in("barrel.glb", std::ios::binary); std::string all((std::istreambuf_iterator<char>(in)), {}); std::ofstream("half.glb", std::ios::binary) << all.substr(0, all.size() / 2); } loadModel("half.glb");', 'loadModel("half.glb")'],
+    ]) {
+      const result = await run(request, "upload", { "first-write": "", "second-write": code });
+      expect(result.status).toBe("failed");
+      expect(logOf(result, "run")).toContain(message);
+    }
+  });
+
   test("a missing image file is named", async ({ request }) => {
     const result = await run(request, "upload", { "first-write": "", "second-write": 'loadImage("nothing.png");' });
     expect(result.status).toBe("failed");

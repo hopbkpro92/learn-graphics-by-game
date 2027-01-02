@@ -60,7 +60,7 @@ export type Question = { text: string; choices: { text: string; correct: boolean
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Files that several Challenges use, next to the Lessons. Not a slug, so it is never taken for a Lesson. */
 const ASSETS = "_assets";
-const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg)$/;
+const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg|glb)$/;
 const SLANG_FILE = "shader.slang";
 const GLSL_FILES = ["shader.vert", "shader.frag"];
 const MAX_FRAME_BYTES = 11_000_000;
@@ -227,7 +227,7 @@ function readImageRules(challengeId: string, config: Partial<ImageRules>): Image
 
 function readAssetNames(challengeId: string, names: string[]): string[] {
   const wrong = names.find((name) => !ASSET_NAME.test(name));
-  if (wrong) throw new Error(`${challengeId}: "${wrong}" is not a name like crate.png`);
+  if (wrong) throw new Error(`${challengeId}: "${wrong}" is not a name like crate.png or barrel.glb`);
   return names;
 }
 

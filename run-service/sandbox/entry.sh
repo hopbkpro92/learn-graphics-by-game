@@ -1,5 +1,5 @@
 # One of the two containers of a Run. stdout: tar of /work/out.
-#   program  stdin: tar of the assembled source files and the image files. Compiles and runs the Learner's program, recording its Vulkan calls.
+#   program  stdin: tar of the assembled source files, the images and the models. Compiles and runs the Learner's program, recording its Vulkan calls.
 #            Everything this container returns is the Learner's word: their code can change all of it.
 #   replay   stdin: that recording. Repeats the calls with the validation layers on. None of the Learner's code runs here,
 #            so the image and the validation report that count come from this container only.
@@ -45,7 +45,7 @@ program)
   elif [ -f shader.vert ]; then
     step shader 10 sh -c "$compile_glsl"
   fi
-  step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lload_image -lvulkan -Wl,--no-as-needed -lrecordable_io
+  step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lload_image -lload_model -lvulkan -Wl,--no-as-needed -lrecordable_io
   # page_guard notices every write to mapped memory, with the help of recordable_io.cpp. `unassisted` loses what was written before vkUnmapMemory.
   export VK_INSTANCE_LAYERS=VK_LAYER_LUNARG_gfxreconstruct \
     GFXRECON_CAPTURE_FILE=/work/recording.gfxr GFXRECON_CAPTURE_FILE_TIMESTAMP=false GFXRECON_CAPTURE_FILE_FLUSH=true \

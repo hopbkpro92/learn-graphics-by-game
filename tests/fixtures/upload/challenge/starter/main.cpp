@@ -1,7 +1,10 @@
 // Pixels written by the CPU go through a buffer into an image, twice, and the image is read back each time.
 #include "helpers.h"
+#include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <load_image.h>
+#include <load_model.h>
 
 int main() {
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO}; app.apiVersion = VK_API_VERSION_1_4;
