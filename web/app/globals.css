@@ -110,7 +110,7 @@ body {
 }
 
 main { max-width: 90rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
-article { max-width: 42rem; }
+article { max-width: 42rem; margin-inline: auto; }
 ::selection { background: #ffd95c; color: #141a2e; }
 
 h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 0.75rem; text-wrap: balance; }
@@ -200,7 +200,7 @@ a { color: var(--action); }
 .goal.left .goal-picture { right: calc(50% + var(--gap) / 2 - 3.75rem); }
 .first-triangle polygon { mix-blend-mode: screen; }
 
-.note { max-width: 42rem; margin: 0 0 2rem; padding: 0.75rem 1rem; border-radius: var(--round); background: var(--editable); }
+.note { max-width: 42rem; margin: 0 auto 2rem; padding: 0.75rem 1rem; border-radius: var(--round); background: var(--editable); }
 
 .question { margin: 1.5rem 0; }
 .question > p { margin: 0 0 0.5rem; }
@@ -268,7 +268,7 @@ button[aria-disabled="true"] { background: var(--off); color: var(--muted); curs
 .opengl h2 { margin-top: 0; }
 .opengl > :last-child { margin-bottom: 0; }
 
-.help { max-width: 42rem; margin-top: 2.5rem; }
+.help { max-width: 42rem; margin: 2.5rem auto 0; }
 .help h2 { margin-top: 0; }
 .hints { padding-left: 1.5rem; }
 .help .actions { margin-top: 1rem; }
