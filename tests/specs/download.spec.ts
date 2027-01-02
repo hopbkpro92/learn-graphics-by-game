@@ -1,0 +1,47 @@
+// The project for the Learner's own computer holds the Solutions of every Lesson, so it opens with the last one.
+import { expect, test, type Page } from "@playwright/test";
+import { solutionRegions, starterRegions } from "./challenges.ts";
+import { logInAsNewLearner } from "./login.ts";
+
+const ADDRESS = "/api/learner-renderer";
+const box = (page: Page) => page.getByRole("region", { name: "Chạy trên máy của bạn" });
+
+async function runByApi(page: Page, challengeId: string, regions: Record<string, string>) {
+  const response = await page.request.post("/api/runs", { data: { challengeId, regions } });
+  return JSON.parse((await response.text()).trimEnd().split("\n").at(-1)!).progress.status;
+}
+
+test("the project can be downloaded after the last Lesson, and not before", async ({ page }) => {
+  expect((await page.request.get(ADDRESS)).status()).toBe(401);
+  await logInAsNewLearner(page);
+  // Passing another Lesson does not open it, and neither does a Run that fails.
+  expect(await runByApi(page, "first-run", await solutionRegions("first-run"))).toBe("passed");
+  expect(await runByApi(page, "swapchain", await starterRegions("swapchain"))).toBe("started");
+  const refused = await page.request.get(ADDRESS);
+  expect(refused.status()).toBe(403);
+  expect(refused.headers()["content-type"]).toContain("json");
+  await page.goto("/lessons/swapchain");
+  await expect(box(page)).toContainText("sau khi đạt Challenge này");
+  await expect(box(page).getByRole("link")).toHaveCount(0);
+
+  expect(await runByApi(page, "swapchain", await solutionRegions("swapchain"))).toBe("passed");
+  await page.reload();
+  const started = page.waitForEvent("download");
+  await box(page).getByRole("link", { name: "Tải project" }).click();
+  expect((await started).suggestedFilename()).toBe("learner-renderer.zip");
+  const zip = await (await page.request.get(ADDRESS)).body();
+  expect(zip.subarray(0, 2).toString()).toBe("PK");
+  for (const file of ["CMakeLists.txt", "README.md", "README.vi.md", "crate.png", "src/main.cpp", "src/renderer.h", "shaders/shader.slang", "shaders/shader.vert", "shaders/shader.frag"]) {
+    expect(zip.includes(`learner-renderer/${file}`), file).toBe(true);
+  }
+});
+
+test("passing after opening the Solution opens the project too", async ({ page }) => {
+  await logInAsNewLearner(page);
+  const openSolution = async () => (await page.request.post("/api/challenges/swapchain/help", { data: { open: "solution" } })).status();
+  for (let failed = 0; failed < 5 && (await openSolution()) !== 200; failed++) await runByApi(page, "swapchain", { ...(await starterRegions("swapchain")), "to-present": "oops" });
+  expect(await openSolution()).toBe(200);
+  expect((await page.request.get(ADDRESS)).status()).toBe(403);
+  expect(await runByApi(page, "swapchain", await solutionRegions("swapchain"))).toBe("passed_with_solution");
+  expect((await page.request.get(ADDRESS)).status()).toBe(200);
+});

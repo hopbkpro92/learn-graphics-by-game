@@ -1,0 +1,32 @@
+# Builds the project that Learners download the way they do: on Windows, with Visual Studio and the Vulkan SDK.
+# It cannot run it, because these machines have no GPU.
+name: Learner Renderer
+on:
+  pull_request:
+    paths: [content/learner-renderer/**, .github/workflows/learner-renderer.yml]
+permissions:
+  contents: read
+concurrency:
+  group: learner-renderer-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        shaders: [slang, glsl]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install the Vulkan SDK
+        run: |
+          curl.exe -fsSLo $env:RUNNER_TEMP\sdk.exe https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/vulkansdk-windows-X64-1.4.370.0.exe
+          if ((Get-FileHash $env:RUNNER_TEMP\sdk.exe).Hash -ne "05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102") { throw "Not the file we expect" }
+          Start-Process -Wait $env:RUNNER_TEMP\sdk.exe -ArgumentList "--root C:\VulkanSDK --accept-licenses --default-answer --confirm-command install"
+          "VULKAN_SDK=C:\VulkanSDK" >> $env:GITHUB_ENV
+      - run: cmake -S content/learner-renderer -B build -DSHADER_LANGUAGE=${{ matrix.shaders }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - run: cmake --build build --config Release
+      - run: cmake --build build --config Debug
+      - name: Everything the program needs is next to it
+        run: foreach ($file in "learner-renderer.exe", "vertex.spv", "fragment.spv", "crate.png") { Get-Item build\Release\$file, build\Debug\$file }
