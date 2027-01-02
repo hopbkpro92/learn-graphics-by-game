@@ -1,0 +1,55 @@
+Bạn đã gõ tay từng đỉnh của thùng gỗ. Không ai làm thế với một chiếc xe hay một nhân vật. Họa sĩ dựng chúng trong một phần mềm như Blender, và game đọc file.
+
+## Trong một model có gì
+
+Nhà kho có thêm thùng phuy, từ file `barrel.glb`. Định dạng của nó là **glTF**, một chuẩn mở của Khronos, cũng là nhóm làm ra Vulkan. File `.glb` là glTF gói tất cả vào một file.
+
+Mở nó ra, bạn gặp những thứ quen thuộc:
+
+- danh sách **đỉnh**, mỗi đỉnh có vị trí, normal và tọa độ texture
+- danh sách **index**, ba số cho mỗi tam giác
+- tên của texture, ở đây là `barrel.png`
+
+**Normal** cho biết bề mặt tại đỉnh đó quay về hướng nào. Bạn cần nó để tính ánh sáng, sau hai Lesson nữa.
+
+<ModelMeshSimulation />
+
+## Đọc file không phải phần khó
+
+`loadModel` đọc file giúp bạn, như `loadImage` đọc ảnh. Nó trả về một `Model` có hai danh sách: `vertices` và `indices`.
+
+Nhưng file quyết định đỉnh của nó trông thế nào, còn shader của bạn chờ một dạng khác. Vì vậy engine nào cũng có một bước ở giữa: tách từng đỉnh ra, rồi ghép lại theo đúng dạng pipeline đã khai báo.
+
+Cảnh này chưa có ánh sáng. Để vẫn thấy được hình khối, ta cho các bề mặt hướng lên sáng hơn một chút.
+
+## 16 hay 32 bit
+
+Thùng gỗ của bạn dùng index `uint16_t`. Chúng đếm được đến 65.535, không đủ cho model lớn. Vì vậy `loadModel` trả về `uint32_t`.
+
+Bạn nói cho Vulkan biết kiểu nào khi bind index buffer. Không ai kiểm tra điều đó có đúng không: sai kiểu thì thùng phuy thành một mớ tam giác nhọn. Vì vậy mỗi `Mesh` giờ giữ cả `indexType`.
+
+## Một model, nhiều thùng phuy
+
+Từ đây, mọi thứ giống như với thùng gỗ: ma trận của các thùng phuy nằm trong cùng buffer, sau các thùng gỗ. Một lệnh vẽ là đủ cho tất cả.
+
+Trong đó có một bồn chứa rộng và dẹt. Nó vẫn là model này, được phóng theo tỉ lệ khác nhau ở mỗi hướng.
+
+<OpenGLComparison>
+
+Trong OpenGL, các bước giống hệt, và kiểu index là một tham số của `glDrawElements`. glTF được làm cho cả hai: dữ liệu của nó đưa thẳng vào buffer được, không cần đổi từng con số.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: thùng phuy giữa các thùng gỗ
+
+Có ba chỗ cần viết trong `main.cpp`:
+
+1. Đổi từng `ModelVertex` thành `Vertex`.
+2. Đưa đỉnh và index lên GPU, rồi ghi lại số index và kiểu của chúng.
+3. Vẽ mọi thùng phuy bằng một lệnh, với texture riêng của chúng.
+
+`scene.h` cho biết các thùng phuy đứng ở đâu.

@@ -1,0 +1,64 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "index-type",
+      "title": {
+        "vi": "Index của model được đọc dưới dạng 32 bit",
+        "en": "The indices of the model are read as 32-bit numbers"
+      },
+      "call": "vkCmdBindIndexBuffer",
+      "args": {
+        "indexType": "VK_INDEX_TYPE_UINT32"
+      }
+    },
+    {
+      "id": "barrels",
+      "title": {
+        "vi": "6 thùng phuy được vẽ bằng một lệnh",
+        "en": "One command draws all 6 barrels"
+      },
+      "call": "vkCmdDrawIndexed",
+      "args": {
+        "indexCount": 14112,
+        "instanceCount": 6
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Không thấy thùng phuy nào: xem lại lệnh vẽ và `indexCount`. Thùng phuy thành một mớ tam giác nhọn: GPU đọc index sai kiểu. Thùng phuy có vân gỗ: descriptor set chưa đổi.",
+      "en": "No barrels at all: check the draw command and `indexCount`. The barrels are a mess of spikes: the GPU reads the indices with the wrong type. The barrels look like wood: the descriptor set is still the old one."
+    },
+    {
+      "vi": "`upload` tự tạo staging buffer, nên bạn chỉ cần usage, địa chỉ dữ liệu và số byte. Số byte là số phần tử nhân với `sizeof` của một phần tử: `Vertex` cho buffer đầu, `uint32_t` cho buffer sau.",
+      "en": "`upload` creates the staging buffer itself, so you only need the usage, the address of the data and the number of bytes. That is the number of elements times the `sizeof` of one: `Vertex` for the first buffer, `uint32_t` for the second."
+    },
+    {
+      "vi": "Dùng `for (const ModelVertex& from : model.vertices)` và `vertices.push_back({{...}, {gray, gray, gray}, {...}})`. Với index buffer, usage là `VK_BUFFER_USAGE_INDEX_BUFFER_BIT` và `mesh.indexType` là `VK_INDEX_TYPE_UINT32`. Lệnh vẽ cần `barrel`, `modelBuffer`, `firstBarrel`, và số thùng phuy.",
+      "en": "Use `for (const ModelVertex& from : model.vertices)` and `vertices.push_back({{...}, {gray, gray, gray}, {...}})`. For the index buffer, the usage is `VK_BUFFER_USAGE_INDEX_BUFFER_BIT`, and `mesh.indexType` is `VK_INDEX_TYPE_UINT32`. The draw call needs `barrel`, `modelBuffer`, `firstBarrel`, and the number of barrels."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Với GPU, một model không có gì đặc biệt: vẫn là một vertex buffer và một index buffer, như thùng gỗ bạn tự viết. Khác biệt duy nhất là dữ liệu đến từ file.\n\nModel này chỉ có 2.793 đỉnh nên index 16 bit cũng đủ. Nhưng `loadModel` trả về `uint32_t` để đọc được cả model lớn, và `indexType` phải khớp với dữ liệu thật trong buffer. Nếu không khớp, validation không báo gì: với Vulkan đó chỉ là các byte.",
+    "en": "To the GPU, there is nothing special about a model: it is still a vertex buffer and an index buffer, like the crate you wrote by hand. The only difference is that the data comes from a file.\n\nThis model has just 2,793 vertices, so 16-bit indices would be enough. But `loadModel` returns `uint32_t` so that it can read large models too, and `indexType` has to match what is really in the buffer. If it does not, validation stays silent: to Vulkan, they are just bytes."
+  }
+}

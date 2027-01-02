@@ -236,6 +236,19 @@ test("two keys at once move the camera further, unless the direction is normaliz
   await expect(distance).toHaveText("2.50 m");
 });
 
+test("a model shares vertices, except at sharp edges, and large numbers do not fit in 16 bits", async ({ page }) => {
+  await page.goto("/lessons/loading-a-model", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const vertices = stage.getByRole("row", { name: /^Đỉnh trong buffer/ }).locator("td");
+  await expect(vertices).toHaveText("144");
+  await stage.getByRole("button", { name: "Dùng chung đỉnh" }).click();
+  await expect(vertices).toHaveText("26");
+  await stage.getByRole("button", { name: "Cạnh sắc" }).click();
+  await expect(vertices).toHaveText("50");
+  await stage.getByRole("button", { name: "16 hay 32 bit" }).click();
+  await expect(stage.getByRole("row", { name: /^uint16_t/ })).toContainText("4464");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

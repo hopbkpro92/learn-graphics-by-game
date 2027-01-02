@@ -98,6 +98,8 @@ const MISTAKES: Mistake[] = [
   { lesson: "camera", name: "faster on the diagonal", region: "update", change: replace("glm::normalize(direction)", "direction"), failed: ["image"] },
   { lesson: "camera", name: "a pitch without limits", region: "update", change: replace("glm::clamp(camera.pitch + input.look, -89.0f, 89.0f)", "camera.pitch + input.look"), failed: ["image"] },
   { lesson: "camera", name: "degrees taken for radians", region: "view", change: replace("glm::radians", ""), failed: ["image"] },
+  { lesson: "loading-a-model", name: "indices read with the wrong type", region: "upload", change: replace("UINT32", "UINT16"), failed: ["image", "check:index-type"] },
+  { lesson: "loading-a-model", name: "barrels with the texture of the crates", region: "draw-barrels", change: without("vkCmdBindDescriptorSets"), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {
