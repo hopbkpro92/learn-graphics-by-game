@@ -127,6 +127,22 @@ test("vertices that stay in CPU memory cost the GPU more in every frame", async 
   await expect(time).toContainText("6.25 ms");
 });
 
+test("a camera farther away gives a larger w and a smaller house", async ({ page }) => {
+  await page.goto("/lessons/matrices", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Trên ảnh" }).click();
+  const w = async () => Number((await stage.getByRole("row", { name: /^Sau projection/ }).textContent())!.split("w = ")[1]);
+  const pixel = async () => (await stage.getByRole("row", { name: /^Pixel/ }).textContent())!.replace("Pixel", "").split(", ").map(Number);
+  const near = { w: await w(), pixel: await pixel() };
+  await stage.getByLabel("Khoảng cách camera").press("End");
+  const far = { w: await w(), pixel: await pixel() };
+  expect(far.w).toBeGreaterThan(near.w);
+  expect(Math.abs(far.pixel[0] - 8)).toBeLessThan(Math.abs(near.pixel[0] - 8));
+  await stage.getByLabel("Đảo trục y").uncheck();
+  const [, upsideDown] = await pixel();
+  expect(upsideDown).toBeCloseTo(16 - far.pixel[1], 1);
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

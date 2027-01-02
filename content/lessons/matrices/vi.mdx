@@ -1,0 +1,60 @@
+Đến giờ, vị trí các đỉnh được viết thẳng theo khoảng -1 đến 1 của ảnh. Thế giới trong game thì không bị giới hạn như vậy: nó có chiều sâu, và có một camera nhìn vào. Ba ma trận nối hai thế giới đó lại.
+
+## Ba câu hỏi, ba ma trận
+
+| Ma trận | Trả lời câu hỏi | Trong GLM |
+|---|---|---|
+| **Model** | Vật nằm ở đâu, xoay và to nhỏ thế nào? | `translate`, `rotate`, `scale` |
+| **View** | Camera đứng ở đâu, nhìn về đâu? | `lookAt(from, to, up)` |
+| **Projection** | Ống kính thấy rộng bao nhiêu? Vật ở xa nhỏ đi thế nào? | `perspective(fov, aspect, near, far)` |
+
+Bạn không cần biết các con số bên trong ma trận được tính thế nào. Chỉ cần nhớ thứ tự nhân: ma trận được áp dụng **trước** đứng bên **phải**.
+
+```cpp
+mvp = projection * view * model; // model trước, projection sau cùng
+```
+
+## Vì sao vật ở xa nhỏ đi
+
+Vị trí mà vertex shader trả về có bốn số: x, y, z và `w`. Sau vertex shader, GPU chia x, y và z cho `w`. Ma trận projection đặt khoảng cách đến camera vào `w`. Vật càng xa thì `w` càng lớn, nên sau phép chia nó càng nhỏ và càng gần giữa ảnh. Đó là toàn bộ bí mật của phối cảnh.
+
+Hãy kéo camera ra xa trong Simulation và xem `w` thay đổi.
+
+<MatrixSimulation />
+
+## Hai chỗ Vulkan khác OpenGL
+
+GLM được viết cho OpenGL, nên bạn phải chỉnh hai chỗ. Quên chúng là hai lỗi hay gặp nhất khi chuyển sang Vulkan:
+
+- **Trục y hướng xuống.** Trên ảnh của Vulkan, y = -1 là cạnh trên. Nếu không đảo lại, mọi thứ bị lộn ngược. Cách sửa: `projection[1][1] *= -1`.
+- **Depth đi từ 0 đến 1**, không phải từ -1 đến 1. Nếu không chỉnh, phần gần camera bị cắt mất. Cách sửa: định nghĩa `GLM_FORCE_DEPTH_ZERO_TO_ONE` trước khi include GLM. Starter Code đã có dòng này.
+
+## Gửi ma trận bằng push constant
+
+Ma trận thay đổi theo từng vật, có khi ở mọi frame. **Push constant** là cách gửi nhanh nhất cho lượng dữ liệu nhỏ: nó được ghi thẳng vào command buffer, không cần buffer nào.
+
+1. Pipeline layout khai báo một `VkPushConstantRange`: stage nào đọc, bắt đầu từ đâu, bao nhiêu byte.
+2. `vkCmdPushConstants` gửi dữ liệu, trước lệnh vẽ.
+3. Shader đọc nó qua <Slang>`[[vk::push_constant]]`</Slang><Glsl>`layout(push_constant)`</Glsl>.
+
+Mọi GPU Vulkan 1.4 cho ít nhất 256 byte. Một `mat4` có 16 số float, tức là 64 byte. Ở Vulkan 1.3 trở về trước, mức tối thiểu chỉ là 128 byte.
+
+<OpenGLComparison>
+
+Push constant gần giống `glUniformMatrix4fv`: gửi một ma trận nhỏ ngay trước khi vẽ. Trong Vulkan, bạn phải khai báo trước kích thước của nó trong pipeline layout.
+
+Code ma trận của bạn từ OpenGL dùng lại được, trừ hai chỗ ở trên: trục y và khoảng depth.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: mặt sàn 3D
+
+Chương trình có một mặt sàn 8 x 8 ô và đủ ba ma trận. Shader đã nhân vị trí với `mvp`. Hãy hoàn thành ba chỗ trong `main.cpp`:
+
+1. **`range`**: khai báo push constant cho vertex shader, bắt đầu từ byte 0, dài bằng một `glm::mat4`. Rồi đưa nó vào `layoutInfo`.
+2. **Ma trận**: đảo trục y của `projection`, rồi nhân ba ma trận thành `mvp`.
+3. **Gửi**: gọi `vkCmdPushConstants`. Nó nhận `cmd`, `layout`, stage, offset, số byte và địa chỉ của dữ liệu.

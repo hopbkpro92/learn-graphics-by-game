@@ -64,6 +64,16 @@ export function Choice({ label, value, options, onChange }: { label: string; val
   );
 }
 
+type SliderProps = { label: string; value: number; min: number; max: number; step: number; unit?: string; onChange: (value: number) => void };
+
+export function Slider({ label, value, min, max, step, unit = "", onChange }: SliderProps) {
+  return (
+    <label className="choice">{label}: {value}{unit}
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+    </label>
+  );
+}
+
 /** Names on the left, their values after the current step on the right. */
 export function Facts({ facts }: { facts: [name: string, value: string][] }) {
   return <table><tbody>{facts.map(([name, value]) => <tr key={name}><th scope="row">{name}</th><td>{value}</td></tr>)}</tbody></table>;

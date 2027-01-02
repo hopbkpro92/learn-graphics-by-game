@@ -1,0 +1,110 @@
+[
+  {
+    "text": {
+      "vi": "Bạn viết `mvp = model * view * projection`. Chuyện gì xảy ra?",
+      "en": "You write `mvp = model * view * projection`. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Kết quả như cũ, vì phép nhân không phụ thuộc thứ tự",
+          "en": "The same result, because the order does not matter"
+        },
+        "explanation": {
+          "vi": "Với số thì đúng. Với ma trận, xoay rồi dời khác với dời rồi xoay.",
+          "en": "That is true for numbers. With matrices, turning and then moving is not the same as moving and then turning."
+        }
+      },
+      {
+        "text": {
+          "vi": "Đỉnh bị chiếu trước khi được đặt vào thế giới, nên ảnh sai",
+          "en": "Vertices are projected before they are placed in the world, so the image is wrong"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Ma trận bên phải được áp dụng trước. Validation không báo gì, vì với Vulkan đó chỉ là 64 byte.",
+          "en": "The matrix on the right is applied first. Validation says nothing, because to Vulkan it is just 64 bytes."
+        }
+      },
+      {
+        "text": {
+          "vi": "Chương trình không biên dịch được",
+          "en": "The program does not compile"
+        },
+        "explanation": {
+          "vi": "Cả ba đều là `mat4`, nên thứ tự nào cũng biên dịch được.",
+          "en": "All three are `mat4`, so every order compiles."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Hai vật to bằng nhau. Vật thứ hai ở xa gấp đôi, nên `w` của nó lớn gấp đôi. Trên ảnh, nó cao bằng bao nhiêu so với vật thứ nhất?",
+      "en": "Two objects have the same size. The second is twice as far away, so its `w` is twice as large. How tall is it on the image, compared with the first?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Bằng một nửa", "en": "Half as tall" },
+        "correct": true,
+        "explanation": {
+          "vi": "GPU chia x và y cho `w`. `w` gấp đôi thì kích thước còn một nửa.",
+          "en": "The GPU divides x and y by `w`. Twice the `w` means half the size."
+        }
+      },
+      {
+        "text": { "vi": "Cao gấp đôi", "en": "Twice as tall" },
+        "explanation": {
+          "vi": "`w` nằm ở mẫu số, nên `w` lớn làm vật nhỏ đi.",
+          "en": "`w` is what the GPU divides by, so a larger `w` makes things smaller."
+        }
+      },
+      {
+        "text": { "vi": "Bằng nhau", "en": "The same" },
+        "explanation": {
+          "vi": "Như vậy sẽ không có phối cảnh. Phép chia cho `w` tạo ra khác biệt.",
+          "en": "Then there would be no perspective. Dividing by `w` makes the difference."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Dữ liệu nào hợp với push constant nhất?",
+      "en": "Which data suits a push constant best?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "10.000 đỉnh của một model",
+          "en": "The 10,000 vertices of a model"
+        },
+        "explanation": {
+          "vi": "Quá lớn: push constant chỉ chắc chắn có 256 byte. Đỉnh thuộc về vertex buffer.",
+          "en": "Far too large: a push constant is only sure to have 256 bytes. Vertices belong in a vertex buffer."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ma trận model, khác nhau ở mỗi vật",
+          "en": "The model matrix, which differs for each object"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nhỏ và thay đổi giữa các lệnh vẽ. Đó đúng là việc của push constant.",
+          "en": "It is small and changes between draw commands. That is what push constants are for."
+        }
+      },
+      {
+        "text": {
+          "vi": "Một texture",
+          "en": "A texture"
+        },
+        "explanation": {
+          "vi": "Texture là một image, và lớn hơn nhiều. Bạn sẽ gửi nó ở Lesson 14.",
+          "en": "A texture is an image, and much larger. You will send one in Lesson 14."
+        }
+      }
+    ]
+  }
+]

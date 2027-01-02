@@ -1,0 +1,60 @@
+Until now, you wrote the positions of vertices directly in the range -1 to 1 of the image. The world of a game has no such limit: it has depth, and a camera that looks into it. Three matrices connect the two.
+
+## Three questions, three matrices
+
+| Matrix | The question it answers | In GLM |
+|---|---|---|
+| **Model** | Where is the object, how is it turned, how big is it? | `translate`, `rotate`, `scale` |
+| **View** | Where is the camera, and where does it look? | `lookAt(from, to, up)` |
+| **Projection** | How wide does the lens see? How do far things shrink? | `perspective(fov, aspect, near, far)` |
+
+You do not need to know how the numbers inside them are calculated. Only remember the order: the matrix that is applied **first** stands on the **right**.
+
+```cpp
+mvp = projection * view * model; // model first, projection last
+```
+
+## Why far things are smaller
+
+The position a vertex shader returns has four numbers: x, y, z and `w`. After the vertex shader, the GPU divides x, y and z by `w`. The projection matrix puts the distance to the camera into `w`. The farther away something is, the larger its `w`, so after the division it is smaller and closer to the middle of the image. That is the whole secret of perspective.
+
+Move the camera away in the Simulation and watch `w` change.
+
+<MatrixSimulation />
+
+## Two places where Vulkan differs from OpenGL
+
+GLM was written for OpenGL, so two things need adjusting. Forgetting them is among the most common mistakes when moving to Vulkan:
+
+- **The y axis points down.** On an image in Vulkan, y = -1 is the top edge. Without a flip, everything is upside down. To fix it: `projection[1][1] *= -1`.
+- **Depth goes from 0 to 1**, not from -1 to 1. Otherwise, the part close to the camera is cut off. To fix it, define `GLM_FORCE_DEPTH_ZERO_TO_ONE` before including GLM. The Starter Code already has this line.
+
+## Sending the matrix with a push constant
+
+The matrix is different for each object, and may change in every frame. A **push constant** is the quickest way to send a small amount of data: it is written right into the command buffer, without any buffer of yours.
+
+1. The pipeline layout declares a `VkPushConstantRange`: which stage reads it, where it starts, and how many bytes it has.
+2. `vkCmdPushConstants` sends the data, before the draw command.
+3. The shader reads it through <Slang>`[[vk::push_constant]]`</Slang><Glsl>`layout(push_constant)`</Glsl>.
+
+Every Vulkan 1.4 GPU allows at least 256 bytes. A `mat4` has 16 floats, so 64 bytes. Up to Vulkan 1.3, the minimum was only 128 bytes.
+
+<OpenGLComparison>
+
+A push constant is much like `glUniformMatrix4fv`: it sends a small matrix right before drawing. In Vulkan, you declare its size in the pipeline layout in advance.
+
+Your matrix code from OpenGL still works, except for the two things above: the y axis and the range of depth.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a floor in 3D
+
+The program has a floor of 8 x 8 tiles and all three matrices. The shader already multiplies the position by `mvp`. Complete three places in `main.cpp`:
+
+1. **`range`**: declare a push constant for the vertex shader that starts at byte 0 and is as long as one `glm::mat4`. Then put it into `layoutInfo`.
+2. **The matrices**: flip the y axis of `projection`, then multiply the three matrices into `mvp`.
+3. **Sending**: call `vkCmdPushConstants`. It takes `cmd`, `layout`, the stage, the offset, the number of bytes and the address of the data.

@@ -1,0 +1,47 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "push",
+      "title": {
+        "vi": "Ma trận được gửi bằng vkCmdPushConstants, đủ 64 byte",
+        "en": "The matrix is sent with vkCmdPushConstants, all 64 bytes of it"
+      },
+      "call": "vkCmdPushConstants",
+      "args": {
+        "stageFlags": "VK_SHADER_STAGE_VERTEX_BIT",
+        "offset": 0,
+        "size": 64
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Nếu sàn nằm ở nửa trên của ảnh, bạn chưa đảo trục y. Nếu không thấy sàn đâu, hãy kiểm tra thứ tự nhân: ma trận được áp dụng trước thì đứng bên phải.",
+      "en": "If the floor is in the upper half of the image, you have not flipped the y axis. If there is no floor at all, check the order of the multiplication: the matrix that is applied first stands on the right."
+    },
+    {
+      "vi": "Trong GLM, `m[1][1]` là phần tử thu phóng trục y của phép chiếu. Nhân nó với -1 để đảo. `range` có ba trường: `stageFlags`, `offset`, `size`. Với `layoutInfo`, số lượng là `pushConstantRangeCount` và địa chỉ là `pPushConstantRanges`.",
+      "en": "In GLM, `m[1][1]` is the element of the projection that scales y. Multiply it by -1 to flip the axis. `range` has three fields: `stageFlags`, `offset` and `size`. In `layoutInfo`, the count is `pushConstantRangeCount` and the address is `pPushConstantRanges`."
+    },
+    {
+      "vi": "`mvp` là projection nhân view nhân model, đúng thứ tự đó. `vkCmdPushConstants` nhận `cmd`, `layout`, stage, offset 0, `sizeof(mvp)` và `&mvp`. Stage phải giống trong `range`.",
+      "en": "`mvp` is projection times view times model, in that order. `vkCmdPushConstants` takes `cmd`, `layout`, the stage, the offset 0, `sizeof(mvp)` and `&mvp`. The stage has to be the same as in `range`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Một đỉnh đi từ phải sang trái: `model` đặt nó vào thế giới, `view` đưa nó về góc nhìn của camera, `projection` tạo phối cảnh. Nhân sẵn ba ma trận trên CPU thì mỗi đỉnh chỉ cần một phép nhân trong shader. Dòng đảo trục y là cần thiết vì GLM được viết cho OpenGL, nơi y hướng lên trên ảnh.",
+    "en": "A vertex goes from right to left: `model` places it in the world, `view` moves it to how the camera sees it, and `projection` adds the perspective. With the three multiplied on the CPU, each vertex needs only one multiplication in the shader. The line that flips y is necessary because GLM was written for OpenGL, where y goes up the image."
+  }
+}
