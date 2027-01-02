@@ -1,0 +1,51 @@
+Thùng phuy làm bằng thép, nhưng trông như bìa cứng màu xanh. Còn thiếu một thứ: đốm sáng nơi chiếc đèn phản chiếu. Và một chiếc đèn thì hơi cô đơn.
+
+## Bề mặt bóng hơi giống gương
+
+Ánh sáng khuếch tán rời bề mặt theo mọi hướng. Nhưng một phần ánh sáng nảy ra như quả bóng chạm tường: cùng góc, về phía bên kia. Nếu mắt bạn ở đó, bạn thấy một đốm sáng. Đó là ánh sáng **phản chiếu** (specular), hay highlight.
+
+Vì vậy nó phụ thuộc vào ba hướng: normal, hướng đến đèn, và hướng **đến mắt bạn**.
+
+Có một mẹo gọn để so sánh chúng. Lấy hướng nằm đúng giữa đèn và mắt, gọi là **half vector**. Nếu nó trùng với normal, bề mặt phản chiếu ánh sáng thẳng vào mắt bạn.
+
+<SpecularSimulation />
+
+Dot product của normal và half vector cho biết chúng gần nhau đến mức nào. Lũy thừa nó lên, và chỉ các giá trị gần 1 còn lại. Số mũ đó là **shininess**: số lớn cho đốm nhỏ và sắc, số nhỏ cho vùng sáng rộng và mờ. Cách tính này gọi là Blinn-Phong, theo tên hai người nghĩ ra nó.
+
+## Ánh sáng thì cộng lại
+
+Hai chiếc đèn đơn giản là tổng của từng chiếc. Vì vậy fragment shader đi qua một danh sách đèn, và cộng phần của từng đèn lại.
+
+Phần khuếch tán được nhân với màu của vật. Highlight thì không: nó nảy ra ngay trên lớp sơn mà không đi vào trong, nên giữ nguyên màu của đèn.
+
+## C++ và shader phải thống nhất từng byte
+
+Danh sách đèn nằm trong uniform buffer. Mỗi đèn có hai `vec3`: vị trí và màu. Đây là một cái bẫy nổi tiếng:
+
+- Trong C++, một `glm::vec3` chiếm 12 byte, và cái tiếp theo nằm ngay sau nó.
+- Trong uniform buffer, mỗi `vec3` bắt đầu ở một bội số của **16** byte.
+
+Vì vậy shader tìm màu ở một chỗ khác với chỗ chương trình đã ghi. Không có thông báo lỗi nào, vì với Vulkan đó chỉ là các byte. Bạn chỉ thấy màu sai.
+
+`alignas(16)` đặt trước một trường bảo C++ bắt đầu nó ở một bội số của 16.
+
+## Có gì mới trong chương trình
+
+Thép, gỗ và bê tông có một `Material`: highlight mạnh đến đâu và sắc đến đâu. Nó khác nhau với mỗi vật và rất nhỏ, nên được gửi bằng push constant.
+
+<OpenGLComparison>
+
+OpenGL có cùng quy tắc 16 byte này, với tên `std140`. Đó là cách xếp thông dụng cho uniform block ở cả hai bên.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: ba chiếc đèn và thép bóng
+
+1. **`struct Light`** trong `main.cpp`: làm cho các byte của nó khớp với những gì shader đọc.
+2. **Fragment shader**, <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.frag`</Glsl>: đi qua mọi đèn, và thêm highlight cho từng đèn. Code ở đó hiện chỉ biết chiếc đèn đầu tiên.
+
+Hãy bắt đầu với struct. Nhìn màu của đèn chính là biết nó đúng hay chưa.

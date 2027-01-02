@@ -281,6 +281,21 @@ test("light falls off with the angle and the squared distance", async ({ page })
   await expect(angle).toHaveText("90°");
 });
 
+test("a highlight needs the eye on the other side of the normal, and the bytes have to match", async ({ page }) => {
+  await page.goto("/lessons/specular", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const highlight = stage.getByRole("row", { name: /^Highlight/ }).locator("td");
+  await stage.getByLabel("Góc của mắt").fill("40");
+  await expect(highlight).toHaveText("100%");
+  await stage.getByLabel("Góc của mắt").fill("-40");
+  await expect(highlight).toHaveText("0%");
+  await stage.getByRole("button", { name: "Byte trong buffer" }).click();
+  const reads = stage.getByRole("row", { name: /^Shader đọc màu của đèn 0/ }).locator("td");
+  await expect(reads).toHaveText("sai chỗ");
+  await stage.getByLabel("alignas(16)").check();
+  await expect(reads).toHaveText("đúng");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
