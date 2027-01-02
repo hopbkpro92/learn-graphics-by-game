@@ -129,3 +129,5 @@ Vùng Learner được sửa nằm giữa hai dòng đánh dấu trong Starter C
 VkClearColorValue clearColor = {{0.0f, 0.0f, 0.0f, 1.0f}};
 // <<< edit
 ```
+
+Một file có thể có nhiều vùng, và một Challenge có thể có nhiều file. Mỗi vùng có tên riêng, không trùng nhau trong cả Challenge. Muốn mở toàn bộ file, đặt hai dòng đánh dấu ở dòng đầu và dòng cuối của file.

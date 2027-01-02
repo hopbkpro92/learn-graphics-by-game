@@ -49,6 +49,7 @@ test("an answer is judged and explained at once, and a wrong one blocks nothing"
 test("changing the language keeps the Lesson, the code and the answer, and is remembered", async ({ page, context }) => {
   await page.goto("/lessons/triangle");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await page.getByRole("tab", { name: "shader.slang" }).click();
   await page.getByLabel("Vùng được sửa: fragment").fill("return 1; // mine");
   await page.getByRole("button", { name: "Ba", exact: true }).click();
 
