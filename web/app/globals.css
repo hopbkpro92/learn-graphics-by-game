@@ -254,6 +254,7 @@ article > table code { overflow-wrap: anywhere; }
 .simulation text.small { font-size: 0.72px; font-weight: 600; }
 .simulation text.lane { fill: var(--ink); font-size: 0.8px; text-anchor: start; }
 .simulation path.now { stroke: var(--ink); stroke-width: 0.1; stroke-dasharray: 0.3; }
+.simulation .wire { stroke: #c9d4f5; stroke-width: 0.14; stroke-linecap: round; }
 .simulation .picked { fill: none; stroke: #fff; stroke-width: 0.25; }
 .simulation .viewport { fill: none; stroke: #ffd95c; stroke-width: 0.12; stroke-dasharray: 0.5; }
 .simulation p { overflow-wrap: anywhere; }

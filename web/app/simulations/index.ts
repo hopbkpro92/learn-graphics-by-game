@@ -5,6 +5,7 @@ import { CommandBufferSimulation } from "./command-buffer";
 import { DeviceSimulation } from "./device";
 import { ImageLayoutSimulation } from "./image-layout";
 import { ImageMemorySimulation } from "./image-memory";
+import { MatrixSimulation } from "./matrix";
 import { PipelineSimulation } from "./pipeline";
 import { PipelineStateSimulation } from "./pipeline-state";
 import { ShaderSimulation } from "./shader";
@@ -14,6 +15,6 @@ import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
   CommandBufferSimulation, DeviceSimulation, ImageLayoutSimulation, ImageMemorySimulation,
-  PipelineSimulation, PipelineStateSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
+  MatrixSimulation, PipelineSimulation, PipelineStateSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

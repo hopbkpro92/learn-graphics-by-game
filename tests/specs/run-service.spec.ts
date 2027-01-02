@@ -77,6 +77,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "staging-buffer", name: "nobody waits for the copies, with the right image", region: "barrier", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "staging-buffer", name: "a destination that was not declared", region: "buffers", change: (code) => code.replaceAll(" | VK_BUFFER_USAGE_TRANSFER_DST_BIT", ""), failed: ["validation", "check:destination"], validation: "VUID-vkCmdCopyBuffer-dstBuffer-00120" },
   { lesson: "staging-buffer", name: "indices copied from the start", region: "copy", change: replace("copyIndices{vertexBytes, 0", "copyIndices{0, 0"), failed: ["image"] },
+  { lesson: "matrices", name: "upside down, as in OpenGL", region: "matrices", change: without("*= -1"), failed: ["image"] },
+  { lesson: "matrices", name: "multiplied the wrong way round", region: "matrices", change: replace("projection * view * model", "model * view * projection"), failed: ["image"] },
+  { lesson: "matrices", name: "pushed for a stage that does not read it", region: "push", change: replace("VERTEX", "FRAGMENT"), failed: ["image", "validation", "check:push"], validation: "VUID-vkCmdPushConstants-offset-01796" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {
