@@ -134,6 +134,44 @@ test.describe("grading", () => {
   });
 });
 
+test.describe("what the CPU writes reaches the graded image", () => {
+  const MAP = "VK(vkMapMemory(device, uploadMemory, 0, VK_WHOLE_SIZE, 0, &mapped));";
+  const UNMAP = "vkUnmapMemory(device, uploadMemory);";
+  const SAVE = `static unsigned char pixels[SIZE * SIZE * 4]; paint(pixels);
+    { std::ofstream out("pixels", std::ios::binary); out.write(reinterpret_cast<char*>(pixels), sizeof pixels); }`;
+  const WAYS: [string, string, string][] = [
+    ["from memory unmapped before the submit", "", `${MAP} paint(mapped); ${UNMAP}`],
+    ["from memory that stays mapped", `${MAP} paint(mapped);`, ""],
+    ["when it is written again between two submits", `${MAP} static_cast<char*>(mapped)[0] = 1;`, "paint(mapped);"],
+    ["when it is mapped again between two submits", `${MAP} static_cast<char*>(mapped)[0] = 1; ${UNMAP}`, `${MAP} paint(mapped); ${UNMAP}`],
+    // The kernel writes here, not the program. Learners do this to load a texture.
+    ["when fread reads a file straight into it", `${SAVE} ${MAP}
+      { std::FILE* in = std::fopen("pixels", "rb"); if (std::fread(mapped, 1, sizeof pixels, in) != sizeof pixels) return 1; std::fclose(in); }
+      ${UNMAP}`, ""],
+    ["when an ifstream reads a file straight into it", `${SAVE} ${MAP}
+      { std::ifstream in("pixels", std::ios::binary); if (!in.read(static_cast<char*>(mapped), sizeof pixels)) return 1; }
+      ${UNMAP}`, ""],
+  ];
+  for (const [name, first, second] of WAYS) {
+    test(name, async ({ request }) => {
+      const result = await run(request, "upload", { "first-write": first, "second-write": second });
+      expect(result).toMatchObject({ status: "passed", validationErrors: [] });
+    });
+  }
+
+  test("and the program can save the result straight from mapped memory", async ({ request }) => {
+    const result = await run(request, "upload", { "first-write": `${MAP} paint(mapped); ${UNMAP}`, "second-write": `
+      void* back; VK(vkMapMemory(device, readbackMemory, 0, VK_WHOLE_SIZE, 0, &back));
+      static unsigned char wanted[SIZE * SIZE * 4], got[SIZE * SIZE * 4]; paint(wanted);
+      { std::ofstream out("a", std::ios::binary); if (!out.write(static_cast<char*>(back), sizeof got)) return 1; }
+      { std::ifstream in("a", std::ios::binary); in.read(reinterpret_cast<char*>(got), sizeof got); }
+      vkUnmapMemory(device, readbackMemory);
+      if (std::memcmp(wanted, got, sizeof got)) return 2;` });
+    expect(result.steps.at(-1).exitCode).toBe(0);
+    expect(result.status).toBe("passed");
+  });
+});
+
 test.describe("statuses", () => {
   test("a C++ error is a compile error with its log", async ({ request }) => {
     const result = await run(request, "first-run", { "clear-color": "VkClearColorValue clearColor = oops;" });
