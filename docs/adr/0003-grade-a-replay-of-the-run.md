@@ -17,3 +17,4 @@ Hai layer nhỏ của dự án chạy khi phát lại. `guard` bỏ các cấu h
 - Bản ghi là dữ liệu không đáng tin cậy. Một lỗi trong GFXReconstruct có thể bị lợi dụng để giả kết quả, nhưng container thứ hai vẫn bị khóa như container đầu.
 - Image của Run phải tải Vulkan SDK khi build lần đầu (khoảng 300 MB), và phiên bản GFXReconstruct phải đi cùng phiên bản Vulkan của Debian.
 - Dữ liệu CPU ghi vào bộ nhớ đã map chỉ vào bản ghi nếu GFXReconstruct nhận ra lần ghi đó. Chế độ `page_guard` nhận ra bằng cách khóa trang bộ nhớ, nên chương trình của Learner được link thêm `recordable_io.cpp` để vẫn đọc và ghi file thẳng từ vùng này được. Chế độ `unassisted` làm mất dữ liệu ghi trước `vkUnmapMemory`.
+- Bản ghi có swapchain được phát lại trên headless surface với `--swapchain captured`. Mặc định GFXReconstruct đưa image của riêng nó vào thay, nên present sai layout hoặc quên chờ semaphore sẽ không bị phát hiện.

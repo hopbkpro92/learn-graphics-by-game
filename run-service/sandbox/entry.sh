@@ -49,7 +49,11 @@ replay)
   # The first layer is the closest to the program.
   export VK_INSTANCE_LAYERS=VK_LAYER_LGBG_guard:VK_LAYER_KHRONOS_validation:VK_LAYER_LGBG_readback \
     VK_LAYER_SETTINGS_PATH=/etc/run/vk_layer_settings.txt
-  step replay 10 gfxrecon-replay --log-level warning /work/recording.gfxr
+  # There is no screen. `captured` replays the program's own swapchain: the default puts other images in its place,
+  # so presenting them wrongly would go unnoticed. Only when needed, because it adds an extension to every instance.
+  swapchain=
+  case $LGBG_FRAMES in *present) swapchain="--wsi headless --swapchain captured" ;; esac
+  step replay 10 gfxrecon-replay --log-level warning $swapchain /work/recording.gfxr
   # The same calls as text, for the checks of the Challenge.
   step convert 5 gfxrecon-convert --format jsonl --expand-flags --output /work/calls.jsonl /work/recording.gfxr
   if [ -z "$failed" ] && [ "$(stat -c %s /work/calls.jsonl)" -le $MAX_CALLS_BYTES ]; then
