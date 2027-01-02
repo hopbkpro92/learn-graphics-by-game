@@ -16,7 +16,10 @@ export type Check = { id: string; title: Localized; call: string; args: ArgsPatt
 
 export type Challenge = {
   id: string;
+  /** A file without a region can be read by the Learner, but not changed. */
   files: StarterFile[];
+  /** Names of image files the program finds next to its source files. */
+  assets: string[];
   /** null when the program renders nothing. Then only `checks` and validation decide. */
   image: { width: number; height: number; channelTolerance: number; maxDifferentRatio: number } | null;
   checks: Check[];
@@ -42,6 +45,9 @@ export type Lesson = LessonSummary & { body: string; questions: Question[] };
 export type Question = { text: string; choices: { text: string; correct: boolean; explanation: string }[] };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Files that several Challenges use, next to the Lessons. Not a slug, so it is never taken for a Lesson. */
+const ASSETS = "_assets";
+const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg)$/;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
 const REGION_END = /^\s*\/\/ <<< edit\s*$/;
 
@@ -150,6 +156,7 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
   return {
     id,
     files,
+    assets: readAssetNames(id, config.assets ?? []),
     image: config.image,
     checks: readChecks(id, config),
     hints: config.hints ?? [],
@@ -171,6 +178,26 @@ export async function loadSolution({ files, expectedImagePath }: Challenge): Pro
         return { file: file.name, region, code: await readText(join(dir, name)) };
       }),
     ),
+  );
+}
+
+function readAssetNames(challengeId: string, names: string[]): string[] {
+  const wrong = names.find((name) => !ASSET_NAME.test(name));
+  if (wrong) throw new Error(`${challengeId}: "${wrong}" is not a name like crate.png`);
+  return names;
+}
+
+export async function readAssets({ id, assets }: Challenge): Promise<{ name: string; source: Buffer }[]> {
+  return Promise.all(
+    assets.map(async (name) => {
+      for (const dir of contentDirs()) {
+        const source = await readFile(join(dir, ASSETS, name)).catch((error) => {
+          if (error.code !== "ENOENT") throw error;
+        });
+        if (source) return { name, source };
+      }
+      throw new Error(`${id}: there is no ${name} in ${ASSETS}`);
+    }),
   );
 }
 

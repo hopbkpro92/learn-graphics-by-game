@@ -13,6 +13,8 @@ const lineId = ({ file, line }: Place) => `line-${file}-${line}`;
 
 export const showLine = (place: Place) => document.getElementById(lineId(place))?.scrollIntoView({ block: "center" });
 
+export const isEditable = ({ segments }: Pick<StarterFile, "segments">) => segments.some(({ kind }) => kind === "region");
+
 type CodeEditorProps = {
   t: Messages;
   files: StarterFile[];
@@ -40,7 +42,7 @@ export function CodeEditor({ t, files, regions, errors, current, onShow, onChang
   return (
     <div>
       <div className="file-tabs" role="tablist" aria-label={t.files} ref={tabs} onKeyDown={moveBetweenTabs}>
-        {files.map(({ name }, index) => {
+        {files.map(({ name, segments }, index) => {
           const count = errors.filter(({ file }) => file === name).length;
           return (
             <button
@@ -54,6 +56,7 @@ export function CodeEditor({ t, files, regions, errors, current, onShow, onChang
               onClick={() => onShow(name)}
             >
               {name}
+              {!isEditable({ segments }) && <small>{t.readOnly}</small>}
               {count > 0 && <span className="error-count">{t.errorCount(count)}</span>}
             </button>
           );

@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 import type { Progress } from "../../../server/progress.ts";
 import { useLogin } from "../../login";
 import { MESSAGES, type Messages } from "../../messages";
-import { CodeEditor, showLine, type Place } from "./code-editor";
+import { CodeEditor, isEditable, showLine, type Place } from "./code-editor";
 import { useSavedCode } from "./use-saved-code";
 
 // What the Run service returns; see run-service/src/grade.ts.
@@ -55,7 +55,7 @@ type SampleImage = { src: string; width: number; height: number };
 export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles, passedNote }: ChallengePanelProps) {
   const t = MESSAGES[locale];
   const code = useSavedCode(challengeId, regionsOf(files));
-  const [file, setFile] = useState(files[0].name);
+  const [file, setFile] = useState((files.find(isEditable) ?? files[0]).name);
   const login = useLogin();
   const router = useRouter();
   /** Set while a Run is waiting or going. */

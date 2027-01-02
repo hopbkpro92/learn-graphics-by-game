@@ -172,6 +172,41 @@ test.describe("what the CPU writes reaches the graded image", () => {
   });
 });
 
+test.describe("what a Challenge gives the program", () => {
+  test("an image file, a function to read it, and GLM", async ({ request }) => {
+    const result = await run(request, "upload", { "first-write": "", "second-write": `
+      if (loadImage("crate.png").width != 256) return 2;
+      const glm::vec4 turned = glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(0, 0, 1)) * glm::vec4(1, 0, 0, 1);
+      if (glm::distance(turned, glm::vec4(0, 1, 0, 1)) > 0.001f) return 3;
+      const Image pattern = loadImage("pattern.png"); // What the Challenge expects, so reading it wrong fails.
+      VK(vkMapMemory(device, uploadMemory, 0, VK_WHOLE_SIZE, 0, &mapped));
+      std::memcpy(mapped, pattern.pixels.data(), pattern.pixels.size());
+      vkUnmapMemory(device, uploadMemory);` });
+    expect(result).toMatchObject({ status: "passed", validationErrors: [] });
+  });
+
+  test("a missing image file is named", async ({ request }) => {
+    const result = await run(request, "upload", { "first-write": "", "second-write": 'loadImage("nothing.png");' });
+    expect(result.status).toBe("failed");
+    expect(logOf(result, "run")).toContain('loadImage("nothing.png")');
+  });
+
+  test("an error in a file the Learner cannot change is reported there", async ({ request }) => {
+    const regions = { "first-write": "", "second-write": 'expectSuccess(std::vector<int>());' };
+    const result = await run(request, "upload", regions);
+    expect(result.status).toBe("compile_error");
+    const line = await lineOf("upload", regions, "helpers.h", "result != VK_SUCCESS");
+    expect(result.diagnostics[0]).toMatchObject({ file: "helpers.h", line });
+  });
+
+  test("which cannot be replaced by a request", async ({ request }) => {
+    for (const name of ["helpers.h", "crate.png"]) {
+      const data = { challengeId: "upload", learner: "someone", regions: { "first-write": "", "second-write": "", [name]: "" } };
+      expect((await request.post(RUNS_URL, { data })).status()).toBe(400);
+    }
+  });
+});
+
 test.describe("statuses", () => {
   test("a C++ error is a compile error with its log", async ({ request }) => {
     const result = await run(request, "first-run", { "clear-color": "VkClearColorValue clearColor = oops;" });

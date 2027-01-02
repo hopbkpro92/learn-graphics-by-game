@@ -4,6 +4,7 @@ Mỗi Lesson là một thư mục trong `content/lessons/`. Tên thư mục là 
 
 ```
 content/lessons/milestones.json   các Milestone, theo thứ tự học
+content/lessons/_assets/          file ảnh dùng chung cho các Challenge
 content/lessons/<slug>/
   lesson.json              số thứ tự, Milestone và tiêu đề
   vi.mdx                   bài viết tiếng Việt, luôn phải có
@@ -136,3 +137,29 @@ VkClearColorValue clearColor = {{0.0f, 0.0f, 0.0f, 1.0f}};
 ```
 
 Một file có thể có nhiều vùng, và một Challenge có thể có nhiều file. Mỗi vùng có tên riêng, không trùng nhau trong cả Challenge. Muốn mở toàn bộ file, đặt hai dòng đánh dấu ở dòng đầu và dòng cuối của file.
+
+## File chỉ đọc
+
+File không có vùng nào là file chỉ đọc: Learner mở xem được nhưng không sửa được. Dùng nó cho phần code đã học ở các Lesson trước, thường là `helpers.h`, để `main.cpp` chỉ còn phần đang học. Khai báo trong `files` như mọi file khác, rồi `#include "helpers.h"` trong `main.cpp`. Lỗi biên dịch nằm trong file này vẫn được chỉ đúng dòng.
+
+Chỉ `main.cpp` và `shader.slang` được biên dịch trực tiếp, nên code C++ dùng chung phải nằm trong header.
+
+## GLM và file ảnh
+
+Code của mọi Challenge dùng được GLM, ví dụ `#include <glm/glm.hpp>`.
+
+Để chương trình đọc một file ảnh, đặt file PNG hoặc JPEG vào `content/lessons/_assets/` và ghi tên trong `challenge.json`:
+
+```json
+"assets": ["crate.png"]
+```
+
+Chương trình thấy file ngay trong thư mục đang chạy:
+
+```cpp
+#include <load_image.h>
+
+Image crate = loadImage("crate.png"); // crate.width, crate.height, crate.pixels (RGBA, 4 byte mỗi pixel)
+```
+
+`crate.png` là ảnh thùng gỗ của dự án, do `scripts/make-crate.mjs` vẽ ra. Repo là công khai, nên chỉ thêm ảnh tự làm hoặc có giấy phép cho phép.
