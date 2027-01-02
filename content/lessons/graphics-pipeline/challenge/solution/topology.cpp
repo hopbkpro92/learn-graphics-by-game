@@ -1,0 +1,1 @@
+    assembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;

@@ -1,0 +1,90 @@
+[
+  {
+    "text": {
+      "vi": "Ảnh 512 x 512, một tam giác phủ kín ảnh. Mỗi shader chạy khoảng bao nhiêu lần?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vertex shader 3 lần, fragment shader khoảng 262.000 lần"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Ba đỉnh, và 512 x 512 pixel. Vì vậy việc nặng nên đặt ở vertex shader nếu được."
+        }
+      },
+      {
+        "text": {
+          "vi": "Mỗi shader một lần"
+        },
+        "explanation": {
+          "vi": "Shader không chạy một lần cho cả ảnh. Nó chạy riêng cho từng đỉnh hoặc từng pixel."
+        }
+      },
+      {
+        "text": {
+          "vi": "Cả hai đều khoảng 262.000 lần"
+        },
+        "explanation": {
+          "vi": "Chỉ fragment shader chạy theo pixel. Vertex shader chạy theo đỉnh."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vertex shader trả về `uv.y` là 0 ở đỉnh trên và 1 ở đỉnh dưới. Một pixel ở chính giữa hai đỉnh đó nhận `uv.y` bằng bao nhiêu?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "0 hoặc 1, tùy đỉnh nào gần hơn"
+        },
+        "explanation": {
+          "vi": "GPU không chọn một đỉnh, nó pha trộn theo khoảng cách."
+        }
+      },
+      {
+        "text": {
+          "vi": "Khoảng 0,5"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Giá trị giữa các đỉnh được nội suy."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không có giá trị, phải tự tính"
+        },
+        "explanation": {
+          "vi": "GPU nội suy sẵn trước khi fragment shader chạy."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Trong Vulkan, đỉnh có vị trí `(0, 1)` nằm ở đâu?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Giữa cạnh trên"
+        },
+        "explanation": {
+          "vi": "Đó là quy ước của OpenGL. Trong Vulkan, y tăng dần xuống dưới."
+        }
+      },
+      {
+        "text": {
+          "vi": "Giữa cạnh dưới"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "x = 0 là chính giữa, y = 1 là cạnh dưới."
+        }
+      }
+    ]
+  }
+]

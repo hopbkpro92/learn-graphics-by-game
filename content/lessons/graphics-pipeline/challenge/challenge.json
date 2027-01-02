@@ -1,0 +1,62 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang"
+  ],
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "formats",
+      "title": {
+        "vi": "Pipeline biết format của image mà nó render vào"
+      },
+      "call": "vkCreateGraphicsPipelines",
+      "args": {
+        "pCreateInfos": [
+          {
+            "pNext": {
+              "colorAttachmentCount": 1,
+              "pColorAttachmentFormats": [
+                "VK_FORMAT_R8G8B8A8_UNORM"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw",
+      "title": {
+        "vi": "Tam giác được vẽ bằng một lệnh vkCmdDraw với 3 đỉnh"
+      },
+      "call": "vkCmdDraw",
+      "args": {
+        "vertexCount": 3,
+        "instanceCount": 1
+      },
+      "max": 1
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Nếu ảnh chỉ có màu nền mà không có lỗi, hãy kiểm tra hai chỗ: `colorWriteMask` và lệnh vẽ."
+    },
+    {
+      "vi": "Topology cần dùng có trong Simulation, với tên đầy đủ bắt đầu bằng `VK_PRIMITIVE_TOPOLOGY_`. Bốn flag màu nối với nhau bằng `|`."
+    },
+    {
+      "vi": "Lệnh bind phải đứng trước lệnh vẽ, và cả hai nằm giữa `vkCmdBeginRendering` và `vkCmdEndRendering`. Với `formats`, số lượng là 1 và địa chỉ là `&FORMAT`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Bốn chỗ này là bốn lý do hay gặp nhất khiến tam giác không hiện ra. `colorWriteMask` bằng 0 khó tìm nhất: giá trị đó hợp lệ nên validation không báo gì, chỉ là không có màu nào được ghi. Còn `formats` mà thiếu thì ảnh có thể vẫn đúng trên server này, nhưng pipeline không khớp với image nó render vào."
+  },
+  "passedNote": {
+    "vi": "Bạn vừa tự vẽ tam giác đầu tiên bằng Vulkan. Từ device, image, command buffer, barrier, shader đến pipeline, phần chính của mỗi bước là do bạn viết. Đây là thành phẩm của Milestone A."
+  }
+}

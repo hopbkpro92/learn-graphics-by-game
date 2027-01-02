@@ -1,0 +1,98 @@
+[
+  {
+    "text": {
+      "vi": "CPU muốn ghi lại command buffer của frame trước. Nó cần chờ gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Fence của lần submit đó"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Fence cho CPU biết GPU đã dùng xong command buffer."
+        }
+      },
+      {
+        "text": {
+          "vi": "Semaphore `renderFinished`"
+        },
+        "explanation": {
+          "vi": "Semaphore này để present chờ. CPU không chờ được nó."
+        }
+      },
+      {
+        "text": {
+          "vi": "Một barrier"
+        },
+        "explanation": {
+          "vi": "Barrier chỉ xếp thứ tự các lệnh trên GPU. CPU không chờ barrier."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Present không chờ `renderFinished`. Người chơi có thể thấy gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Game chạy chậm hơn"
+        },
+        "explanation": {
+          "vi": "Bỏ việc chờ không làm chậm đi. Vấn đề là thứ hiện lên màn hình."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ảnh vẽ dở, lúc có lúc không"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Màn hình có thể đọc image khi GPU chưa vẽ xong. Trên máy nhanh, lỗi này có thể không bao giờ lộ ra."
+        }
+      },
+      {
+        "text": {
+          "vi": "Luôn luôn là màn hình đen"
+        },
+        "explanation": {
+          "vi": "Kết quả không đoán trước được, và thường trông vẫn đúng."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao Run trên trang này không dùng swapchain thật?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì server không có màn hình hay cửa sổ để present"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Chương trình render vào image thường, rồi copy ra để gửi về cho bạn."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì swapchain không dùng được với dynamic rendering"
+        },
+        "explanation": {
+          "vi": "Hai thứ dùng chung với nhau bình thường, và bạn sẽ làm vậy ở Milestone B."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì swapchain chỉ có trong OpenGL"
+        },
+        "explanation": {
+          "vi": "Swapchain của Vulkan nằm trong extension `VK_KHR_swapchain`."
+        }
+      }
+    ]
+  }
+]

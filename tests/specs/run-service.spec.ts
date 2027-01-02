@@ -33,6 +33,46 @@ for (const { slug: id } of await listLessons("vi")) {
   });
 }
 
+/** Mistakes Learners are expected to make: what they change in the Solution, and what the grading says about it. */
+const replace = (from: string, to: string) => (code: string) => code.replaceAll(from, to);
+const without = (text: string) => (code: string) => code.split("\n").filter((line) => !line.includes(text)).join("\n");
+type Mistake = {
+  lesson: string; name: string; region: string; change: (code: string) => string;
+  failed: string[]; validation?: string; log?: string; status?: string;
+};
+const MISTAKES: Mistake[] = [
+  { lesson: "device-and-queue", name: "any queue family will do", region: "queue-family", change: () => "return true;", failed: ["validation", "check:dynamic-rendering", "check:synchronization2", "exit"], log: "canDraw must return false for a queue family that supports only compute and transfer" },
+  { lesson: "device-and-queue", name: "features not connected through pNext", region: "features", change: without("pNext"), failed: ["validation", "check:dynamic-rendering", "check:synchronization2"], validation: "VUID-vkQueueSubmit2-synchronization2-03866" },
+  { lesson: "device-and-queue", name: "only one feature", region: "features", change: without("dynamicRendering"), failed: ["check:dynamic-rendering"] },
+  { lesson: "image-and-view", name: "no memory bound", region: "bind", change: () => "", failed: ["validation", "check:bind"], validation: "VUID-VkImageViewCreateInfo-image-01020" },
+  { lesson: "image-and-view", name: "image not meant for rendering", region: "image", change: replace("VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | ", ""), failed: ["validation", "check:usage"], validation: "VUID-VkImageViewCreateInfo-image-04441" },
+  { lesson: "command-buffer", name: "never submitted", region: "submit", change: () => "", failed: ["image", "check:submit"] },
+  { lesson: "command-buffer", name: "not waiting for the fence", region: "submit", change: without("vkWaitForFences"), failed: ["validation"], validation: "VUID-vkDestroyFence-fence-01120" },
+  { lesson: "command-buffer", name: "a fence nobody signals", region: "submit", change: replace("&submit, fence", "&submit, VK_NULL_HANDLE"), failed: [], status: "timeout" },
+  { lesson: "barrier-and-layout", name: "a barrier that waits for nothing", region: "barrier", change: (code) => replace("VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT", "VK_ACCESS_2_NONE")(replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_NONE")(code)), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-WRITE" },
+  { lesson: "barrier-and-layout", name: "contents thrown away", region: "barrier", change: replace("oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL", "oldLayout = VK_IMAGE_LAYOUT_UNDEFINED"), failed: ["check:layouts"] },
+  { lesson: "slang-shaders", name: "y goes up, as in OpenGL", region: "fragment", change: replace("skyTop, skyBottom", "skyBottom, skyTop"), failed: ["image"] },
+  { lesson: "graphics-pipeline", name: "no color channel written", region: "color-target", change: () => "colorTarget.colorWriteMask = 0;", failed: ["image"] },
+  { lesson: "graphics-pipeline", name: "formats left out, with the right image", region: "formats", change: () => "", failed: ["check:formats"] },
+  { lesson: "synchronization", name: "nobody waits for the semaphore", region: "semaphore", change: without("copySubmit."), failed: ["validation", "check:wait"], validation: "SYNC-HAZARD-WRITE-AFTER-WRITE" },
+  { lesson: "synchronization", name: "waiting at the wrong stage", region: "semaphore", change: replace("VK_PIPELINE_STAGE_2_COPY_BIT", "VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-WRITE" },
+];
+for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
+  test(`${lesson}: ${name}`, async ({ request }) => {
+    const solution = await solutionRegions(lesson);
+    const changed = change(solution[region]);
+    expect(changed).not.toBe(solution[region]);
+    const result = await run(request, lesson, { ...solution, [region]: changed });
+    expect(result.status).toBe(status);
+    if (status === "failed") {
+      expect(result.criteria.filter(({ passed }: { passed: boolean }) => !passed).map(({ id }: { id: string }) => id)).toEqual(failed);
+    }
+    if (validation) expect(result.validationErrors.map(({ id }: { id: string }) => id)).toContain(validation);
+    else if (status === "failed") expect(result.validationErrors).toEqual([]);
+    if (log) expect(logOf(result, "run")).toContain(log);
+  });
+}
+
 test.describe("grading", () => {
   test("a wrong image does not pass, even without validation errors", async ({ request }) => {
     const result = await run(request, "first-run", await starterRegions("first-run"));
@@ -115,6 +155,13 @@ test.describe("statuses", () => {
     expect(result.diagnostics).toEqual([
       { file: "shader.slang", line: await lineOf("triangle", regions, "shader.slang", "oops"), column: 8, message: expect.stringContaining("oops") },
     ]);
+  });
+
+  test("the shader Lesson points at a Slang syntax error", async ({ request }) => {
+    const regions = { ...(await solutionRegions("slang-shaders")), fragment: "float3 sky = lerp(skyTop skyBottom, input.uv.y);\nreturn float4(sky, 1);" };
+    const result = await run(request, "slang-shaders", regions);
+    expect(result.status).toBe("shader_error");
+    expect(result.diagnostics[0]).toMatchObject({ file: "shader.slang", line: await lineOf("slang-shaders", regions, "shader.slang", "skyTop skyBottom") });
   });
 
   test("a shader error is a shader error with its log", async ({ request }) => {

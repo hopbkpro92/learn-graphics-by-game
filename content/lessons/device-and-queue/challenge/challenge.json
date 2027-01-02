@@ -1,0 +1,50 @@
+{
+  "files": [
+    "main.cpp"
+  ],
+  "image": null,
+  "checks": [
+    {
+      "id": "dynamic-rendering",
+      "title": {
+        "vi": "Device bật dynamicRendering"
+      },
+      "call": "vkCreateDevice",
+      "args": {
+        "pCreateInfo": {
+          "pNext": {
+            "dynamicRendering": true
+          }
+        }
+      }
+    },
+    {
+      "id": "synchronization2",
+      "title": {
+        "vi": "Device bật synchronization2"
+      },
+      "call": "vkCreateDevice",
+      "args": {
+        "pCreateInfo": {
+          "pNext": {
+            "synchronization2": true
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "`queueFlags` chứa nhiều flag trong cùng một số. Toán tử `&` cho biết một flag có nằm trong đó hay không."
+    },
+    {
+      "vi": "Lệnh vẽ cần đúng một flag là `VK_QUEUE_GRAPHICS_BIT`. Với feature, chương trình đã có sẵn struct `features`, bạn chỉ cần bật hai trường của nó."
+    },
+    {
+      "vi": "Bật hai trường vẫn chưa đủ: `vkCreateDevice` chỉ nhìn thấy `deviceInfo`. Hãy cho `deviceInfo.pNext` trỏ đến `features`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Phép `&` giữ lại riêng bit graphics, và kết quả khác 0 nghĩa là family vẽ được. Hai feature chỉ có tác dụng khi `features` nằm trong chuỗi `pNext` của `deviceInfo`. Thiếu dòng đó, device vẫn được tạo, nhưng không feature nào được bật."
+  }
+}

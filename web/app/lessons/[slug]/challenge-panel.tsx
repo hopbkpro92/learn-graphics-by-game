@@ -48,10 +48,11 @@ type ChallengePanelProps = {
   sampleImage: SampleImage | null;
   /** By check id. */
   checkTitles: Record<string, string>;
+  passedNote: string | null;
 };
 type SampleImage = { src: string; width: number; height: number };
 
-export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles }: ChallengePanelProps) {
+export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles, passedNote }: ChallengePanelProps) {
   const t = MESSAGES[locale];
   const code = useSavedCode(challengeId, regionsOf(files));
   const [file, setFile] = useState(files[0].name);
@@ -139,7 +140,7 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
           {cancel && <button type="button" className="quiet" onClick={cancel}>{t.cancelRun}</button>}
           <ResetButton t={t} disabled={!code.isChanged} onReset={() => { setEdited(true); code.reset(); }} />
         </div>
-        <div aria-live="polite">{notice && <p className="notice">{notice}</p>}{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}</div>
+        <div aria-live="polite">{notice && <p className="notice">{notice}</p>}{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}{passedNote && result?.status === "passed" && <p className="passed-note">{passedNote}</p>}</div>
         {sampleImage && <Images t={t} actual={result?.image ?? null} sample={sampleImage} />}
         {result && <Details t={t} result={result} onShow={show} />}
       </div>

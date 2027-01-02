@@ -1,0 +1,43 @@
+{
+  "files": [
+    "main.cpp"
+  ],
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "submit",
+      "title": {
+        "vi": "Command buffer được gửi lên queue"
+      },
+      "call": "vkQueueSubmit2",
+      "args": {
+        "pSubmits": [
+          {
+            "pCommandBufferInfos": [
+              {}
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Màu chỉ được dùng khi `loadOp` là `VK_ATTACHMENT_LOAD_OP_CLEAR`. Trường màu viết giống Lesson 1: `{{red, green, blue, alpha}}`."
+    },
+    {
+      "vi": "Nếu Run báo chạy quá thời gian, CPU đang chờ một fence không ai signal. Hãy xem tham số cuối của `vkQueueSubmit2`."
+    },
+    {
+      "vi": "Các chỗ `...` trong mẫu lần lượt là: `cmd`, địa chỉ của `cmdSubmit`, `fence`, và địa chỉ của `fence`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Lần render này không vẽ gì, nhưng `loadOp` đã ghi màu cam lên cả image. `fence` nằm trong lần submit, nên GPU signal nó khi mọi lệnh đã xong. Bỏ `vkWaitForFences` thì ảnh có thể vẫn đúng trên máy này, nhưng chương trình đọc buffer và hủy các đối tượng khi GPU có thể còn đang dùng."
+  }
+}

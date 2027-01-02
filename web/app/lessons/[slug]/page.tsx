@@ -79,6 +79,7 @@ export default async function LessonPage({ params }: Props) {
         challengeId={challenge.id}
         files={challenge.files}
         sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height }}
+        passedNote={challenge.passedNote && localize(challenge.passedNote, lesson.locale, slug)}
         checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
       />
       <Help key={`help-${slug}`} locale={locale} challengeId={challenge.id} help={await openedHelp(challenge, lesson.locale, own)} />

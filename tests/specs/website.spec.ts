@@ -38,6 +38,18 @@ test("the Learner sees not-yet for the Starter Code, edits the region, and passe
   expect(pixel).toEqual([512, 512, 51, 102, 204, 255]);
 });
 
+test("passing the triangle Challenge says that the Milestone is reached", async ({ page }) => {
+  await page.goto("/lessons/graphics-pipeline");
+  const note = page.getByText("Đây là thành phẩm của Milestone A.");
+  for (const [name, code] of Object.entries(await solutionRegions("graphics-pipeline"))) {
+    await page.getByLabel(`Vùng được sửa: ${name}`).fill(code);
+  }
+  await expect(note).toHaveCount(0);
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(challengeStatus(page)).toHaveText("Đạt");
+  await expect(note).toBeVisible();
+});
+
 test("the right image with a validation error is not-yet, and the error is shown", async ({ page }) => {
   const solution = (await solutionRegions("first-run"))["clear-color"];
   // The render that follows does not wait for this layout transition. The final image is the same.

@@ -56,6 +56,44 @@ test("a Simulation fits a narrow screen", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
+test("every Simulation says it runs no Vulkan code, and fits a narrow screen at every step", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const { slug } of (await listLessons("vi")).filter(({ number }) => number < 900)) {
+    await page.goto(`/lessons/${slug}`, { waitUntil: "networkidle" });
+    const stage = page.locator(".simulation");
+    await expect(stage, slug).toContainText("không chạy code Vulkan");
+    const forward = stage.getByRole("button", { name: "Bước sau" });
+    for (let step = 0; step < 6; step++) {
+      expect(await stage.evaluate((element) => element.scrollWidth <= element.clientWidth), `${slug}, step ${step}`).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(320);
+      await forward.press("Enter");
+    }
+  }
+});
+
+test("leaving out the barrier shows what goes wrong", async ({ page }) => {
+  await page.goto("/lessons/barrier-and-layout", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(stage.locator(".data")).toContainText("Lỗi: không có");
+  await stage.getByRole("checkbox").uncheck();
+  await expect(stage.locator(".data")).toContainText("COLOR_ATTACHMENT_OPTIMAL");
+  await expect(stage.locator(".data")).toContainText("copy đọc khi render chưa chắc ghi xong");
+});
+
+test("pipeline state changes what is drawn", async ({ page }) => {
+  await page.goto("/lessons/graphics-pipeline", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const pixels = stage.locator(".fragment");
+  const whole = await pixels.count();
+  await stage.getByLabel("Viewport").selectOption({ index: 2 });
+  expect(await pixels.count()).toBeLessThan(whole / 2);
+  await stage.getByLabel("Topology").selectOption("POINT_LIST");
+  await expect(pixels).toHaveCount(3);
+  await stage.getByLabel("Color write mask").selectOption({ index: 2 });
+  await expect(pixels).toHaveCount(0);
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

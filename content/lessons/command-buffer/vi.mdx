@@ -1,0 +1,58 @@
+Bạn đã có device, queue và image. Giờ là lúc ra lệnh cho GPU và lần đầu thấy ảnh do chính lệnh của mình tạo ra.
+
+## Ghi trước, chạy sau
+
+GPU không nhận từng lệnh một. Bạn ghi cả danh sách lệnh vào một `VkCommandBuffer` rồi gửi đi một lần:
+
+1. `vkBeginCommandBuffer`: bắt đầu ghi.
+2. `vkCmd...`: ghi từng lệnh. Tên luôn bắt đầu bằng `vkCmd`, và **chưa có gì chạy**.
+3. `vkEndCommandBuffer`: ghi xong.
+4. `vkQueueSubmit2`: gửi lên queue. GPU bắt đầu làm việc.
+
+Command buffer được lấy từ một `VkCommandPool`. Pool quản lý bộ nhớ cho chúng và gắn với một queue family.
+
+## Render để xóa màu
+
+Với dynamic rendering, mỗi lần render nằm giữa `vkCmdBeginRendering` và `vkCmdEndRendering`. Bạn mô tả image cần ghi bằng `VkRenderingAttachmentInfo`, trong đó:
+
+- **`loadOp`** là việc làm với nội dung cũ khi bắt đầu. `VK_ATTACHMENT_LOAD_OP_CLEAR` xóa cả image thành `clearValue`.
+- **`storeOp`** là việc làm với kết quả khi kết thúc. `VK_ATTACHMENT_STORE_OP_STORE` giữ nó lại.
+
+Vì vậy chỉ cần bắt đầu rồi kết thúc render, không vẽ gì ở giữa, là đã có một ảnh một màu.
+
+## Gửi đi rồi chờ
+
+`vkQueueSubmit2` trả về ngay, trong khi GPU có thể còn chưa bắt đầu. Nếu CPU đọc ảnh luôn, nó sẽ đọc dữ liệu dở dang. **Fence** giải quyết việc này: bạn đưa một `VkFence` vào lúc submit, GPU signal nó khi làm xong, và `vkWaitForFences` bắt CPU chờ đến lúc đó.
+
+<CommandBufferSimulation />
+
+<OpenGLComparison>
+
+Trong OpenGL, `glClear` trông như chạy ngay. Thực ra driver cũng gom lệnh lại rồi gửi cho GPU sau, chỉ là bạn không thấy và không quyết định được lúc nào.
+
+Vulkan để bạn tự ghi. Nhờ vậy game có thể ghi nhiều command buffer trên nhiều thread cùng lúc.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: nền màu cam
+
+Hãy xóa image thành màu cam: red `1.0`, green `0.5`, blue `0.1`, alpha `1.0`. Có hai chỗ cần viết:
+
+1. **Ghi lệnh.** Đặt `loadOp` và `clearValue.color` cho `attachment`, rồi bắt đầu và kết thúc render. `vkCmdBeginRendering` nhận `cmd` và địa chỉ của `rendering`; `vkCmdEndRendering` chỉ nhận `cmd`.
+2. **Gửi và chờ.** Điền các struct theo mẫu này, rồi chờ `fence`:
+
+```cpp
+VkCommandBufferSubmitInfo cmdSubmit{VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
+cmdSubmit.commandBuffer = ...;
+VkSubmitInfo2 submit{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+submit.commandBufferInfoCount = 1;
+submit.pCommandBufferInfos = ...;
+VK(vkQueueSubmit2(queue, 1, &submit, ...));
+VK(vkWaitForFences(device, 1, ..., VK_TRUE, UINT64_MAX));
+```
+
+Hai lệnh `barrier` có sẵn chuẩn bị image cho từng việc. Lesson sau sẽ giải thích chúng.

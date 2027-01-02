@@ -1,0 +1,60 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang"
+  ],
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "signal",
+      "title": {
+        "vi": "Lần submit render signal một semaphore"
+      },
+      "call": "vkQueueSubmit2",
+      "args": {
+        "pSubmits": [
+          {
+            "pSignalSemaphoreInfos": [
+              {}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wait",
+      "title": {
+        "vi": "Lần submit copy chờ một semaphore"
+      },
+      "call": "vkQueueSubmit2",
+      "args": {
+        "pSubmits": [
+          {
+            "pWaitSemaphoreInfos": [
+              {}
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Cả hai struct dùng chung một semaphore là `renderFinished`. Chúng chỉ khác nhau ở `stageMask` và ở lần submit mà chúng thuộc về."
+    },
+    {
+      "vi": "Nếu đã chờ mà vẫn còn `SYNC-HAZARD`, hãy xem `stageMask` của bên chờ. Nó phải là stage của việc **đứng lại chờ**, không phải của việc được chờ."
+    },
+    {
+      "vi": "Bên signal dùng `VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT`, bên chờ dùng `VK_PIPELINE_STAGE_2_COPY_BIT`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Semaphore tạo ra thứ tự giữa hai lần submit: render ghi màu xong, rồi copy mới bắt đầu. Stage ở bên chờ là `COPY` vì cả lệnh đổi layout lẫn lệnh copy đều nằm ở đó. Nếu chờ ở `COLOR_ATTACHMENT_OUTPUT`, lần submit thứ hai không có việc gì ở stage này, nên phần copy vẫn chạy trước."
+  }
+}

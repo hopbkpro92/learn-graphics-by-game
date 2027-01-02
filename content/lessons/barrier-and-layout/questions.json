@@ -1,0 +1,90 @@
+[
+  {
+    "text": {
+      "vi": "Ảnh của một Run khớp ảnh mẫu, nhưng validation báo `SYNC-HAZARD-READ-AFTER-WRITE`. Nghĩa là gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Một lệnh đọc dữ liệu mà lệnh trước có thể chưa ghi xong"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Lần này may mắn đọc đúng. Không có gì đảm bảo lần sau hoặc máy khác cũng vậy."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ảnh bị đọc hai lần"
+        },
+        "explanation": {
+          "vi": "Đọc nhiều lần không phải là hazard. Hazard cần ít nhất một bên ghi."
+        }
+      },
+      {
+        "text": {
+          "vi": "Validation layers báo nhầm, vì ảnh đúng"
+        },
+        "explanation": {
+          "vi": "Ảnh đúng chỉ cho thấy kết quả trên máy này. Chương trình vẫn không bắt lệnh đọc phải chờ."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Barrier trước khi copy có `oldLayout` là `UNDEFINED`. Điều gì có thể xảy ra?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Không sao, GPU tự biết layout thật"
+        },
+        "explanation": {
+          "vi": "GPU làm theo những gì bạn khai báo. Nó không kiểm tra lại."
+        }
+      },
+      {
+        "text": {
+          "vi": "Kết quả vừa render có thể bị bỏ đi"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "`UNDEFINED` nghĩa là không cần nội dung cũ, nên GPU không có trách nhiệm giữ nó."
+        }
+      },
+      {
+        "text": {
+          "vi": "Image bị xóa thành màu đen"
+        },
+        "explanation": {
+          "vi": "Vulkan không hứa một màu cụ thể. Nội dung trở nên không xác định."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "`srcStageMask` của barrier sau khi render nên là gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Stage của lệnh copy"
+        },
+        "explanation": {
+          "vi": "Đó là bên phải chờ, nên nằm ở `dstStageMask`."
+        }
+      },
+      {
+        "text": {
+          "vi": "Stage ghi màu: `COLOR_ATTACHMENT_OUTPUT`"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "`src` là việc phải xong trước. Ở đây là render ghi màu vào image."
+        }
+      }
+    ]
+  }
+]

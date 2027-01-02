@@ -1,0 +1,66 @@
+{
+  "files": [
+    "main.cpp"
+  ],
+  "image": null,
+  "checks": [
+    {
+      "id": "format",
+      "title": {
+        "vi": "Image có format R8G8B8A8_UNORM"
+      },
+      "call": "vkCreateImage",
+      "args": {
+        "pCreateInfo": {
+          "format": "VK_FORMAT_R8G8B8A8_UNORM"
+        }
+      }
+    },
+    {
+      "id": "usage",
+      "title": {
+        "vi": "Image dùng được để render vào và để sao chép ra"
+      },
+      "call": "vkCreateImage",
+      "args": {
+        "pCreateInfo": {
+          "usage": "VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT"
+        }
+      }
+    },
+    {
+      "id": "bind",
+      "title": {
+        "vi": "Bộ nhớ được gắn vào image"
+      },
+      "call": "vkBindImageMemory",
+      "args": {}
+    },
+    {
+      "id": "view-format",
+      "title": {
+        "vi": "View có cùng format với image"
+      },
+      "call": "vkCreateImageView",
+      "args": {
+        "pCreateInfo": {
+          "format": "VK_FORMAT_R8G8B8A8_UNORM"
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Bảng trong bài cho biết mỗi cách dùng cần usage nào. Bạn cần hai trong số đó."
+    },
+    {
+      "vi": "Nối hai usage bằng toán tử `|`. Lỗi có `VUID-VkImageViewCreateInfo-image-01020` nghĩa là bạn tạo view khi image chưa có bộ nhớ."
+    },
+    {
+      "vi": "Lệnh gắn bộ nhớ cần bốn tham số: `device`, `image`, `imageMemory`, rồi số `0`. View và image dùng chung một format."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Image khai báo cả hai cách dùng ngay từ đầu, vì sau khi tạo thì không thêm được nữa. Bộ nhớ phải được gắn trước khi tạo view. View giữ nguyên format, vì muốn nhìn theo format khác thì image phải được tạo với một flag riêng."
+  }
+}
