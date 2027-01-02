@@ -53,7 +53,8 @@ static void letShadersReadDepth(const Frame& frame) {
     // barrier(frame.cmd, frame.depth.image, old layout, new layout,
     //         stages that wrote the depth, how, stages that use it now, how,
     //         VK_IMAGE_ASPECT_DEPTH_BIT);
-    // The new layout is VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL. Two kinds of stages use the depth now.
+    // The new layout is VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL. Two kinds of stages use the depth now:
+    // DEPTH_TESTS (see helpers.h), and the fragment shader of the smoke.
     // <<< edit
 }
 

@@ -54,7 +54,7 @@ VertexOutput vertexMain(uint vertex : SV_VulkanVertexID, uint id : SV_VulkanInst
     output.color = lerp(float3(1, 0.5, 0.12), float3(1, 0.08, 0.01), life) * (1 - life);
     float3 corner = p.position;
     // >>> edit: billboard
-    // Move the corner away from the middle: to the right by output.corner.x, up by output.corner.y, both times `size`
+    // Move the corner away from the middle: to the right by output.corner.x, up by output.corner.y, each multiplied by `size`
     // <<< edit
     output.position = mul(camera.viewProjection, float4(corner, 1));
     return output;

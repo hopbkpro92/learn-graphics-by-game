@@ -11,7 +11,7 @@ const TEXT = {
   vi: {
     title: "Đường bay của một hạt",
     steps: [
-      { name: "Từng bước", explanation: "Mỗi chấm là vị trí sau một bước, và mũi tên là vận tốc. Kéo để cho hạt bay tiếp. Trong mỗi bước, vận tốc giảm đi một lượng như nhau, rồi cộng vào vị trí." },
+      { name: "Từng bước", explanation: "Mỗi chấm là vị trí sau một bước, và mũi tên là vận tốc. Kéo để cho hạt bay tiếp. Trong mỗi bước, vận tốc giảm đi một lượng như nhau. Sau đó, vận tốc nhân với độ dài của bước được cộng vào vị trí." },
       { name: "Chờ rồi mới vẽ", explanation: "Hai dòng bên dưới là hai việc của GPU trong ba frame. Hãy tắt từng barrier và xem hai việc chồng lên nhau ở đâu." },
     ],
     step: "Số bước", speed: "Vận tốc ban đầu", height: "Độ cao", velocity: "Vận tốc lên trên", drawing: "Hạt và các vị trí trước đó",
@@ -21,7 +21,7 @@ const TEXT = {
   en: {
     title: "The flight of one particle",
     steps: [
-      { name: "Step by step", explanation: "Each dot is a position after one step, and the arrow is the velocity. Drag to let the particle fly on. In each step, the velocity gets smaller by the same amount, and is then added to the position." },
+      { name: "Step by step", explanation: "Each dot is a position after one step, and the arrow is the velocity. Drag to let the particle fly on. In each step, the velocity gets smaller by the same amount. Then the velocity, times the length of the step, is added to the position." },
       { name: "Wait, then draw", explanation: "The two rows below are the two jobs of the GPU in three frames. Turn off each barrier, and see where the jobs overlap." },
     ],
     step: "Steps", speed: "Velocity at the start", height: "Height", velocity: "Velocity upwards", drawing: "The particle and where it was before",

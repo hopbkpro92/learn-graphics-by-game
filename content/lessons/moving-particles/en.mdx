@@ -61,4 +61,4 @@ In OpenGL, this buffer is a shader storage buffer object, or SSBO. Between `glDi
 2. **`vkCmdDispatch`** in `main.cpp`: there are `COUNT` particles, and 64 in one workgroup. The division leaves a rest!
 3. **`memoryBarrier`** in `main.cpp`: the drawing must wait until the compute shader has written the particles.
 
-Press Run after each step.
+Press Run after each step. Until the third one is done, Vulkan reports `SYNC-HAZARD-READ-AFTER-WRITE`: this is the missing barrier. After the first step, only 64 particles fly.

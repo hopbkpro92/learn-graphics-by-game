@@ -61,4 +61,4 @@ Trong OpenGL, buffer này là shader storage buffer object, hay SSBO. Giữa `gl
 2. **`vkCmdDispatch`** trong `main.cpp`: có `COUNT` hạt, mỗi workgroup lo 64 hạt. Phép chia này có dư!
 3. **`memoryBarrier`** trong `main.cpp`: việc vẽ phải chờ compute shader ghi xong các hạt.
 
-Hãy bấm Run sau mỗi bước.
+Hãy bấm Run sau mỗi bước. Đến khi xong bước thứ ba, Vulkan vẫn báo `SYNC-HAZARD-READ-AFTER-WRITE`: đó là do thiếu barrier. Sau bước đầu tiên, chỉ có 64 hạt bay lên.

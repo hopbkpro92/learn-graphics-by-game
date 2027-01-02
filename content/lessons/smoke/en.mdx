@@ -12,7 +12,7 @@ This is **alpha blending**. Unlike adding, the order matters here: each layer di
 
 <SmokeSimulation />
 
-So draw the solid objects first, then the smoke, and then the fire. If the smoke came last, it would dim the fire.
+So draw the solid objects first, then the smoke, and then the fire. If the smoke came last, it would dim the fire. Here, the smoke starts above the flames and drifts away, so the fire should stay bright.
 
 ## Smoke must not end at a line
 
@@ -44,4 +44,6 @@ In OpenGL, alpha blending is `glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)`
 2. **`softness`** <Slang>in `smoke.slang`</Slang><Glsl>in `smoke.frag`</Glsl>: the distance in meters between the smoke and the solid object, divided by `SOFT`, and kept between 0 and 1.
 3. **`letShadersReadDepth`** in `main.cpp`: your shader now reads the depth, so Vulkan reports errors. Add the barrier.
 
-Press Run after each step. This completes Milestone D.
+Press Run after each step. At the start, the smoke is a black block: both factors are still 0, so nothing is left of either color.
+
+This Challenge completes Milestone D.

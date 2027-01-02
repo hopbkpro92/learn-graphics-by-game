@@ -33,8 +33,8 @@
   "checks": [],
   "hints": [
     {
-      "vi": "Cột khói sáng lên hoặc thành hình vuông: hệ số blending chưa đúng. Ảnh đúng nhưng có lỗi về layout hoặc `SYNC-HAZARD-READ-AFTER-WRITE`: thiếu depth barrier, hoặc barrier chưa nhắc đến fragment shader. Chỉ vùng khói gần thùng gỗ bị sai: `softness` vẫn là 1.",
-      "en": "The smoke glows, or has square edges: the blending factors are wrong. The picture is right, but there is an error about a layout, or `SYNC-HAZARD-READ-AFTER-WRITE`: the depth barrier is missing, or does not mention the fragment shader. Only the smoke near the crates is wrong: `softness` is still 1."
+      "vi": "Khói là một khối đen: chưa có hệ số blending nào. Khói sáng lên hoặc có mép vuông: hệ số blending chưa đúng. Ảnh đúng nhưng có lỗi về layout hoặc `SYNC-HAZARD-READ-AFTER-WRITE`: thiếu depth barrier, hoặc barrier chưa nhắc đến fragment shader. Chỉ vùng khói gần thùng gỗ bị sai: `softness` vẫn là 1.",
+      "en": "The smoke is a black block: there are no blending factors yet. The smoke glows, or has square edges: the factors are wrong. The picture is right, but there is an error about a layout, or `SYNC-HAZARD-READ-AFTER-WRITE`: the depth barrier is missing, or does not mention the fragment shader. Only the smoke near the crates is wrong: `softness` is still 1."
     },
     {
       "vi": "`SRC_ALPHA` nhân màu mới với alpha. Phần còn lại là `ONE_MINUS_SRC_ALPHA`. Với barrier, bên ghi là các bước kiểm tra depth. Bên dùng sau đó có hai: kiểm tra depth (đọc), và fragment shader (đọc như texture). Với `softness`, hãy đổi cả hai giá trị sang mét bằng `distanceOf` trước khi trừ.",
