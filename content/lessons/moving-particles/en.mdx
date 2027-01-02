@@ -1,0 +1,64 @@
+Ten thousand sparks fly up and fall down again. If the CPU moved them, it would have to send all of them to the GPU, in every frame. Here, the GPU moves them itself, and the CPU only says "go".
+
+## What a particle knows
+
+A **particle** is a small thing with a position and a velocity. In one frame, its motion takes two steps:
+
+1. Gravity changes the velocity a little.
+2. The velocity changes the position a little.
+
+"A little" means: times the length of one frame, here 1/30 of a second. You know this rule from the camera in Lesson 18. Repeat it, and the particle flies in a curve, although nobody wrote down a curve.
+
+<ParticleSimulation />
+
+## A buffer that a shader may change
+
+All particles are in one buffer. You know vertex buffers and uniform buffers, but shaders can only read those. A **storage buffer** is one that a shader may also write, and it can be much larger.
+
+<Slang>
+
+```hlsl
+[[vk::binding(0, 0)]] RWStructuredBuffer<Particle> particles;
+```
+
+`RW` means: read and write. You use it like an array: `particles[id]`.
+
+</Slang>
+
+<Glsl>
+
+```glsl
+layout(std430, set = 0, binding = 0) buffer Particles { Particle particles[]; };
+```
+
+You use it like an array: `particles[id]`. `std430` is the rule for the layout in memory.
+
+</Glsl>
+
+Each thread moves one particle. The struct must have the same layout in C++ and in the shader. A vector of three numbers starts at a multiple of 16 bytes here, so one more number fits behind it: first the position and the age, then the velocity and the lifetime.
+
+## Move, wait, draw
+
+The same buffer is also the **vertex buffer**: every particle is a vertex, and every vertex is drawn as one pixel. So the GPU first writes the buffer, and then reads it. Without a barrier, it may start to draw while half of the particles have not moved yet.
+
+There is a second danger. Two frames may be in flight, but there is only one buffer. The next frame must not move the particles while the last one still draws them. So there is another barrier at the start of each frame. It is already in the code.
+
+Why not one buffer for each frame, as with the other data? Because every frame continues where the last one stopped.
+
+<OpenGLComparison>
+
+In OpenGL, this buffer is a shader storage buffer object, or SSBO. Between `glDispatchCompute` and `glDrawArrays`, you call `glMemoryBarrier(GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT)`. You say how the data is read afterwards, but not which command wrote it.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a fountain of sparks
+
+1. **`computeMain`** <Slang>in `particles.slang`</Slang><Glsl>in `particles.comp`</Glsl>: change the velocity by gravity, and then the position by the **new** velocity.
+2. **`vkCmdDispatch`** in `main.cpp`: there are `COUNT` particles, and 64 in one workgroup. The division leaves a rest!
+3. **`memoryBarrier`** in `main.cpp`: the drawing must wait until the compute shader has written the particles.
+
+Press Run after each step.

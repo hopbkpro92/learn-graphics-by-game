@@ -1,0 +1,55 @@
+{
+  "files": [
+    "main.cpp",
+    "particles.slang",
+    "helpers.h"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      8,
+      15,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [
+    {
+      "id": "groups",
+      "title": {
+        "vi": "Mọi hạt đều được di chuyển, và không có workgroup thừa",
+        "en": "Every particle is moved, without useless workgroups"
+      },
+      "call": "vkCmdDispatch",
+      "args": {
+        "groupCountX": 157,
+        "groupCountY": 1,
+        "groupCountZ": 1
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Các hạt đứng yên: shader chưa đổi vị trí. Chỉ một ít hạt bay lên: thiếu workgroup. Lỗi `SYNC-HAZARD-READ-AFTER-WRITE` ở `vkCmdDraw`: thiếu barrier, hoặc barrier chờ sai stage. Ảnh chỉ lệch một chút từ frame 8: bạn đổi vị trí trước khi đổi vận tốc.",
+      "en": "The particles stand still: the shader does not change the position yet. Only a few fly up: there are too few workgroups. `SYNC-HAZARD-READ-AFTER-WRITE` at `vkCmdDraw`: the barrier is missing, or waits at the wrong stage. The picture is only slightly off from frame 8 on: you change the position before the velocity."
+    },
+    {
+      "vi": "10000 chia 64 không hết. Chia số nguyên trong C++ bỏ phần dư, nên hãy cộng thêm 63 trước khi chia. Với barrier, bên ghi là compute shader, còn bên đọc là stage lấy dữ liệu đỉnh từ vertex buffer: `VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT`.",
+      "en": "10000 is not a multiple of 64. Dividing integers in C++ drops the rest, so add 63 before you divide. For the barrier, the compute shader writes, and the stage that reads is the one that fetches vertices from the vertex buffer: `VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT`."
+    },
+    {
+      "vi": "Shader: `p.velocity += GRAVITY * STEP;`, rồi `p.position += p.velocity * STEP;`. Dispatch: `(COUNT + 63) / 64`, 1, 1. Barrier: từ `COMPUTE_SHADER` với `SHADER_STORAGE_WRITE`, đến `VERTEX_INPUT` với `VERTEX_ATTRIBUTE_READ`.",
+      "en": "Shader: `p.velocity += GRAVITY * STEP;`, and then `p.position += p.velocity * STEP;`. Dispatch: `(COUNT + 63) / 64`, 1, 1. Barrier: from `COMPUTE_SHADER` with `SHADER_STORAGE_WRITE`, to `VERTEX_INPUT` with `VERTEX_ATTRIBUTE_READ`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "157 workgroup, tức 10.048 thread. 48 thread cuối không có hạt nào, và shader cho chúng dừng ngay.\n\nCPU chỉ tạo các hạt một lần. Sau đó, không một byte nào đi từ CPU sang GPU nữa: GPU tự đọc, tự sửa và tự vẽ. Vì vậy số hạt có thể rất lớn.\n\nCách tính này không chính xác tuyệt đối, vì trong một bước nhỏ ta coi vận tốc là không đổi. Với hiệu ứng thì vậy là đủ. Bước càng nhỏ, kết quả càng sát thực tế.",
+    "en": "157 workgroups are 10,048 threads. The last 48 have no particle, and the shader lets them stop at once.\n\nThe CPU creates the particles only once. After that, not a single byte goes from the CPU to the GPU: the GPU reads, changes and draws them on its own. This is why there can be so many.\n\nThe result is not perfectly exact, because within one small step, the velocity counts as constant. For an effect, this is good enough. The smaller the step, the closer you get to reality."
+  }
+}

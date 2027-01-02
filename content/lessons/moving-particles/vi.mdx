@@ -1,0 +1,64 @@
+Mười nghìn tia lửa bay lên rồi rơi xuống. Nếu CPU di chuyển chúng, nó phải gửi tất cả sang GPU trong mỗi frame. Ở đây GPU tự di chuyển chúng, còn CPU chỉ việc nói "bắt đầu".
+
+## Một hạt biết những gì
+
+**Hạt** (particle) là một vật nhỏ có vị trí và vận tốc. Trong một frame, chuyển động của nó gồm hai bước:
+
+1. Trọng lực làm vận tốc thay đổi một chút.
+2. Vận tốc làm vị trí thay đổi một chút.
+
+"Một chút" nghĩa là nhân với độ dài của một frame, ở đây là 1/30 giây. Bạn đã gặp quy tắc này với camera ở Lesson 18. Lặp lại nhiều lần, hạt sẽ bay theo đường cong, dù không ai viết ra đường cong nào.
+
+<ParticleSimulation />
+
+## Buffer mà shader được sửa
+
+Mọi hạt nằm trong một buffer. Bạn đã biết vertex buffer và uniform buffer, nhưng shader chỉ đọc được chúng. **Storage buffer** là buffer mà shader còn ghi được, và nó có thể lớn hơn nhiều.
+
+<Slang>
+
+```hlsl
+[[vk::binding(0, 0)]] RWStructuredBuffer<Particle> particles;
+```
+
+`RW` nghĩa là đọc và ghi (read, write). Bạn dùng nó như một mảng: `particles[id]`.
+
+</Slang>
+
+<Glsl>
+
+```glsl
+layout(std430, set = 0, binding = 0) buffer Particles { Particle particles[]; };
+```
+
+Bạn dùng nó như một mảng: `particles[id]`. `std430` là quy tắc sắp xếp trong bộ nhớ.
+
+</Glsl>
+
+Mỗi thread di chuyển một hạt. Struct phải được sắp xếp giống nhau trong C++ và trong shader. Ở đây, vector ba số bắt đầu tại bội số của 16 byte, nên phía sau nó còn vừa một số nữa: trước là vị trí và tuổi, sau là vận tốc và thời gian sống.
+
+## Di chuyển, chờ, vẽ
+
+Chính buffer này cũng là **vertex buffer**: mỗi hạt là một đỉnh, và mỗi đỉnh được vẽ thành một pixel. Vậy GPU ghi buffer trước, rồi đọc nó. Nếu không có barrier, GPU có thể bắt đầu vẽ khi một nửa số hạt chưa di chuyển.
+
+Còn một nguy cơ nữa. Hai frame có thể cùng in flight, nhưng chỉ có một buffer. Frame sau không được di chuyển các hạt trong lúc frame trước còn đang vẽ chúng. Vì vậy, đầu mỗi frame có thêm một barrier. Nó đã có sẵn trong code.
+
+Sao không dùng một buffer riêng cho mỗi frame, như với các dữ liệu khác? Vì mỗi frame tính tiếp từ chỗ frame trước dừng lại.
+
+<OpenGLComparison>
+
+Trong OpenGL, buffer này là shader storage buffer object, hay SSBO. Giữa `glDispatchCompute` và `glDrawArrays`, bạn gọi `glMemoryBarrier(GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT)`. Bạn cho biết sau đó dữ liệu được đọc thế nào, nhưng không nói lệnh nào đã ghi nó.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: đài phun tia lửa
+
+1. **`computeMain`** <Slang>trong `particles.slang`</Slang><Glsl>trong `particles.comp`</Glsl>: đổi vận tốc theo trọng lực, rồi đổi vị trí theo vận tốc **mới**.
+2. **`vkCmdDispatch`** trong `main.cpp`: có `COUNT` hạt, mỗi workgroup lo 64 hạt. Phép chia này có dư!
+3. **`memoryBarrier`** trong `main.cpp`: việc vẽ phải chờ compute shader ghi xong các hạt.
+
+Hãy bấm Run sau mỗi bước.
