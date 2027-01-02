@@ -61,8 +61,9 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Files that several Challenges use, next to the Lessons. Not a slug, so it is never taken for a Lesson. */
 const ASSETS = "_assets";
 const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg|glb)$/;
-const SLANG_FILE = "shader.slang";
-const GLSL_FILES = ["shader.vert", "shader.frag"];
+/** In GLSL, each of these that a Challenge has takes its part of the place of shader.slang: shader.vert, shader.frag, shader.comp. */
+const SLANG_FILE = /\.slang$/;
+const GLSL_ENDINGS = [".vert", ".frag", ".comp"];
 const MAX_FRAME_BYTES = 11_000_000;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
 const REGION_END = /^\s*\/\/ <<< edit\s*$/;
@@ -167,7 +168,9 @@ export async function loadChallenge(id: string, shaderLanguage: ShaderLanguage =
   const config = JSON.parse(await readText(join(dir, "challenge.json")));
   const shaderLanguages = readShaderLanguages(id, config);
   const glsl = shaderLanguage === "glsl" && shaderLanguages.includes("glsl") ? config.glsl : null;
-  const names = (config.files as string[]).flatMap((name) => (glsl && name === SLANG_FILE ? GLSL_FILES : [name]));
+  const starters = await readdir(join(dir, "starter"));
+  const inGlsl = (name: string) => GLSL_ENDINGS.map((ending) => name.replace(SLANG_FILE, ending)).filter((file) => starters.includes(file));
+  const names = (config.files as string[]).flatMap((name) => (glsl && SLANG_FILE.test(name) ? inGlsl(name) : [name]));
   const files = await Promise.all(
     names.map(async (name) => ({
       name,
@@ -203,11 +206,12 @@ export async function loadSolution({ files, expectedImagePath }: Challenge): Pro
   );
 }
 
-/** "glsl" in challenge.json says that the Challenge has GLSL_FILES too, and which texts differ for them. */
+/** "glsl" in challenge.json says that the Challenge has GLSL files too, and which texts differ for them. */
 function readShaderLanguages(challengeId: string, { files, glsl, hints = [] }: { files: string[]; glsl?: { hints?: unknown[] }; hints?: unknown[] }): ShaderLanguage[] {
-  if (glsl && !files.includes(SLANG_FILE)) throw new Error(`${challengeId}: "glsl" needs a ${SLANG_FILE} that it replaces`);
+  const slang = files.some((name) => SLANG_FILE.test(name));
+  if (glsl && !slang) throw new Error(`${challengeId}: "glsl" needs a .slang file that it replaces`);
   if (glsl?.hints && glsl.hints.length !== hints.length) throw new Error(`${challengeId}: "glsl" must have as many hints as the Challenge, with null for the same text`);
-  return files.includes(SLANG_FILE) ? (glsl ? ["slang", "glsl"] : ["slang"]) : [];
+  return slang ? (glsl ? ["slang", "glsl"] : ["slang"]) : [];
 }
 
 function readImageRules(challengeId: string, config: Partial<ImageRules>): ImageRules {

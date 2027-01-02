@@ -39,8 +39,8 @@ test("the colored copy lies exactly under the text being edited", async ({ page 
 
 test("a file can be open as a whole", async ({ page }) => {
   await page.goto("/lessons/device");
-  await tab(page, "whole.slang").click();
-  await expect(page.getByLabel("Vùng được sửa: whole")).toHaveValue(/^\[shader[\s\S]*computeMain\(\) \{\}$/);
+  await tab(page, "whole.h").click();
+  await expect(page.getByLabel("Vùng được sửa: whole")).toHaveValue(/^inline int answer[\s\S]*\}$/);
 });
 
 test("code survives a reload, separately for each Challenge", async ({ page }) => {

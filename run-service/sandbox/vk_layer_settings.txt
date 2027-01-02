@@ -2,3 +2,5 @@ khronos_validation.debug_action = VK_DBG_LAYER_ACTION_LOG_MSG
 khronos_validation.report_flags = error
 khronos_validation.log_filename = /work/out/validation.txt
 khronos_validation.validate_sync = true
+# Without it, a missing barrier between two shaders that use the same storage buffer or storage image stays unnoticed
+khronos_validation.syncval_shader_accesses_heuristic = true

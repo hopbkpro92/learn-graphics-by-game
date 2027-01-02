@@ -17,7 +17,7 @@ export function readDiagnostics(step: "shader" | "compile", log: string, files: 
   const found =
     step === "compile"
       ? [...log.matchAll(CPP_ERROR)].map(([, file, line, column, message]) => ({ file, line, column, message }))
-      : files.includes("shader.vert")
+      : files.some((name) => /\.(vert|frag|comp)$/.test(name))
       ? [...log.matchAll(GLSL_ERROR)]
           .map(([, file, line, message]) => ({ file, line, column: 1, message: message.replace(/^'' : +/, "") })) // It names no column.
           .filter(({ message }) => message !== "compilation terminated") // Follows another error.

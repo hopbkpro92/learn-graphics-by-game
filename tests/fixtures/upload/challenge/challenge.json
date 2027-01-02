@@ -1,5 +1,5 @@
 {
   "files": ["helpers.h", "main.cpp"],
-  "assets": ["crate.png", "pattern.png", "barrel.glb"],
+  "assets": ["crate.png", "pattern.png", "barrel.glb", "open-barrel.glb"],
   "image": { "width": 64, "height": 64, "channelTolerance": 0, "maxDifferentRatio": 0 }
 }

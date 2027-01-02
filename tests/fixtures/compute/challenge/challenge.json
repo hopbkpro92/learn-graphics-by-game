@@ -1,0 +1,5 @@
+{
+  "files": ["main.cpp", "shader.slang", "grow.slang"],
+  "glsl": {},
+  "image": { "width": 64, "height": 64, "frames": 3, "channelTolerance": 0, "maxDifferentRatio": 0 }
+}

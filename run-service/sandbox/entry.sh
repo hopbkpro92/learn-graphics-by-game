@@ -25,24 +25,42 @@ step() { # name, seconds, command...
   [ $code -eq 0 ] || failed=1
 }
 
-# GLSL has one file per stage and calls every entry point main. Renaming them and putting both in one shader.spv lets
-# the C++ of a Challenge stay the same as for Slang. Both files are compiled even if the first has errors.
+# Every shader.slang becomes a shader.spv, with the stages it has. A Challenge may have several: particles.slang becomes particles.spv.
+# All files are compiled even if the first has errors.
+compile_slang='
+  result=0
+  for file in *.slang; do
+    entries=
+    for stage in vertex fragment compute; do
+      grep -q "shader(\"$stage\")" "$file" && entries="$entries -entry ${stage}Main"
+    done
+    slangc "$file" -target spirv -profile spirv_1_4 -emit-spirv-directly -fvk-use-entrypoint-name $entries -o "${file%.slang}.spv" || result=1
+  done
+  exit $result'
+
+# GLSL has one file per stage and calls every entry point main. Renaming them and putting shader.vert, shader.frag and
+# shader.comp in one shader.spv lets the C++ of a Challenge stay the same as for Slang.
 compile_glsl='
   result=0
-  for stage in vert:vertexMain frag:fragmentMain; do
-    file=${stage%%:*}
-    log=$(glslangValidator -V --target-env vulkan1.3 --source-entrypoint main -e "${stage#*:}" "shader.$file" -o "$file.spv") ||
-      { echo "$log"; result=1; }
+  for module in $(ls | sed -nE "s/\.(vert|frag|comp)$//p" | sort -u); do
+    compiled=
+    for stage in vert:vertexMain frag:fragmentMain comp:computeMain; do
+      file=$module.${stage%%:*}
+      [ -f "$file" ] || continue
+      compiled="$compiled $file.spv"
+      log=$(glslangValidator -V --target-env vulkan1.3 --source-entrypoint main -e "${stage#*:}" "$file" -o "$file.spv") ||
+        { echo "$log"; result=1; }
+    done
+    [ $result -ne 0 ] || spirv-link $compiled -o "$module.spv" || result=1
   done
-  [ $result -eq 0 ] && spirv-link vert.spv frag.spv -o shader.spv'
+  exit $result'
 
 case $1 in
 program)
   mkdir -p /work/src && cd /work/src && tar -xf - || exit 90
-  if [ -f shader.slang ]; then
-    step shader 10 slangc shader.slang -target spirv -profile spirv_1_4 -emit-spirv-directly \
-      -fvk-use-entrypoint-name -entry vertexMain -entry fragmentMain -o shader.spv
-  elif [ -f shader.vert ]; then
+  if ls | grep -q '\.slang$'; then
+    step shader 10 sh -c "$compile_slang"
+  elif ls | grep -qE '\.(vert|frag|comp)$'; then
     step shader 10 sh -c "$compile_glsl"
   fi
   step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lload_image -lload_model -lvulkan -Wl,--no-as-needed -lrecordable_io
