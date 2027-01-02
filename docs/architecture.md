@@ -110,7 +110,7 @@ Cách viết Lesson nằm trong [authoring.md](authoring.md).
 
 ### Learner Renderer để tải về
 
-`content/learner-renderer/` là một project CMake hoàn chỉnh cho Windows, không dùng code Learner đã viết. `GET /api/learner-renderer` nén nó thành file zip khi được gọi, và chỉ trả về cho Learner đã đạt Lesson 16, vì project chứa lời giải của các Lesson trước. Chương trình này chạy trên máy Learner, không được chấm và không gửi gì về server.
+`content/learner-renderer/` (sau Lesson 16) và `content/warehouse/` (sau Lesson 24) là hai project CMake hoàn chỉnh cho Windows, không dùng code Learner đã viết. `GET /api/downloads/<lesson>` nén project thành file zip khi được gọi, và chỉ trả về cho Learner đã đạt Lesson đó, vì project chứa lời giải của các Lesson trước. Chương trình này chạy trên máy Learner, không được chấm và không gửi gì về server.
 
 Các file trong đó không nằm trong test chung, vì cần Windows và GPU. Workflow `learner-renderer.yml` build nó bằng Visual Studio trên GitHub; việc chạy thử thì làm bằng tay.
 

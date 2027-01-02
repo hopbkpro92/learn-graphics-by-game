@@ -10,7 +10,10 @@ const vi = {
   notSaved: "Kết quả này chưa lưu được vào tiến độ của bạn. Hãy Run lại sau ít phút.",
   download: {
     title: "Chạy trên máy của bạn",
-    what: "Learner Renderer dưới dạng project C++ cho Windows: thùng gỗ xoay trong một cửa sổ, do chính GPU của bạn vẽ.",
+    what: {
+      swapchain: "Learner Renderer dưới dạng project C++ cho Windows: thùng gỗ xoay trong một cửa sổ, do chính GPU của bạn vẽ.",
+      "soft-shadows": "Cả nhà kho dưới dạng project C++ cho Windows, do chính GPU của bạn vẽ. Bạn đi lại trong đó bằng WASD và nhìn quanh bằng chuột.",
+    },
     needs: "Bạn cần Visual Studio và Vulkan SDK. File README.vi.md trong project hướng dẫn từng bước.",
     link: "Tải project",
     closed: "Bạn tải được project sau khi đạt Challenge này, vì nó chứa Solution của các Lesson trước.",
@@ -116,7 +119,10 @@ const en: Messages = {
   notSaved: "This result could not be saved to your progress. Run again in a few minutes.",
   download: {
     title: "Run it on your computer",
-    what: "The Learner Renderer as a C++ project for Windows: the crate turns in a window, drawn by your own GPU.",
+    what: {
+      swapchain: "The Learner Renderer as a C++ project for Windows: the crate turns in a window, drawn by your own GPU.",
+      "soft-shadows": "The whole warehouse as a C++ project for Windows, drawn by your own GPU. Walk through it with WASD, and look around with the mouse.",
+    },
     needs: "You need Visual Studio and the Vulkan SDK. The README.md in the project explains each step.",
     link: "Download the project",
     closed: "You can download the project once you pass this Challenge, because it holds the Solutions of the Lessons before.",
