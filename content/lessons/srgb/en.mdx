@@ -1,0 +1,59 @@
+Before you add lamps, one thing has to be put right. So far, the program has calculated with colors in a way that is wrong. It was hard to notice, but with light it would become obvious.
+
+## Half the number is not half the light
+
+A pixel in a PNG file holds numbers from 0 to 255. You might think that 128 is half as bright as 255. In fact, the screen gives off only about **22%** of the light.
+
+That is on purpose. Your eyes see small differences better in the dark than in bright light. So the **sRGB** standard spends more of its numbers on dark colors. Almost all pictures and screens use it.
+
+It is good for storing colors, but not for calculating. If a surface gets half the light, you have to halve the *light*, not the number in the file.
+
+## Convert twice, calculate in between
+
+Values that stand for an amount of light are called **linear**. The right order is:
+
+1. Read the texture, and turn sRGB into linear.
+2. Calculate: brightness, lamps, shadows.
+3. Turn linear back into sRGB, and write the pixel.
+
+<SrgbSimulation />
+
+## The GPU does it for free
+
+You do not write these conversions in the shader. You choose a format whose name ends in `_SRGB` instead of `_UNORM`:
+
+| Image | What the GPU does with `_SRGB` |
+|---|---|
+| Texture | sRGB to linear, whenever a shader reads it |
+| Target of the rendering | linear to sRGB, whenever a pixel is written |
+
+You need both or neither. With only one of them, the picture is far too dark or far too pale.
+
+Not every picture is a color. Some textures store directions or how rough a surface is. Those stay `_UNORM`, or the GPU would change their numbers.
+
+## Colors in your code
+
+You may also have picked a color in a paint program and typed it into the code, like the yellow line on the floor: `#F2B21B`. That is sRGB as well, but it does not come from a texture, so no format helps you. You convert it once, on the CPU.
+
+The exact formula has two parts: a straight line for very dark colors, and a curve for the rest.
+
+<OpenGLComparison>
+
+In OpenGL, the texture format is `GL_SRGB8_ALPHA8`. For writing, you also have to turn on `glEnable(GL_FRAMEBUFFER_SRGB)`.
+
+In Vulkan, there is no such switch. The format of the image view decides.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the right colors
+
+Two changes in `main.cpp`:
+
+1. Choose the right formats for the textures and for the picture the program draws.
+2. Write `toLinear`, which turns the yellow of the floor marking into a linear color.
+
+The scene gets a little brighter, and the sides that face away from you are less black.

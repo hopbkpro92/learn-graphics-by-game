@@ -1,0 +1,56 @@
+{
+  "files": [
+    "shader.slang",
+    "main.cpp",
+    "helpers.h",
+    "scene.h"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      {
+        "vi": "Trong `shader.vert`: `transpose(inverse(mat3(model))) * normal`. Trong `shader.frag`, các hàm cần dùng là `normalize`, `length`, `dot` và `max`. Nhớ trừ đúng chiều: từ điểm đang vẽ đến đèn.",
+        "en": "In `shader.vert`: `transpose(inverse(mat3(model))) * normal`. In `shader.frag`, the functions you need are `normalize`, `length`, `dot` and `max`. Mind the direction of the subtraction: from this point to the lamp."
+      },
+      {
+        "vi": "`vec3 toLamp = scene.lampPosition - vertexWorld;` và `float distance = length(toLamp);`. Khi đó `facing` là `max(dot(normal, toLamp / distance), 0)`, và ánh sáng là `ambient + scene.lampPower * facing / (distance * distance)`. Cuối cùng nhân với `color`.",
+        "en": "`vec3 toLamp = scene.lampPosition - vertexWorld;` and `float distance = length(toLamp);`. Then `facing` is `max(dot(normal, toLamp / distance), 0)`, and the light is `ambient + scene.lampPower * facing / (distance * distance)`. Finally, multiply by `color`."
+      }
+    ],
+    "solutionNote": {
+      "vi": "Mỗi pixel tự tính ánh sáng của nó. Normal và vị trí được nội suy giữa ba đỉnh, nên thùng phuy trông tròn dù nó gồm các tam giác phẳng.\n\n`transpose(inverse(...))` chạy lại cho mỗi đỉnh, dù kết quả giống nhau cho cả vật. Với cảnh lớn, người ta tính nó một lần trên CPU và gửi kèm ma trận model. Nếu không vật nào bị co giãn không đều, `mat3(model)` là đủ.",
+      "en": "Each pixel calculates its own light. The normal and the position are interpolated between the three vertices, so the barrel looks round although it is made of flat triangles.\n\n`transpose(inverse(...))` runs again for every vertex, although the result is the same for the whole object. In large scenes, it is calculated once on the CPU and sent along with the model matrix. If nothing is scaled unevenly, `mat3(model)` is enough."
+    }
+  },
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [],
+  "hints": [
+    {
+      "vi": "Mọi thứ sáng đều như nhau: chưa có ánh sáng trong fragment shader. Vật sáng ở phía quay lưng với đèn: normal chưa quay theo vật, hoặc phép trừ bị ngược. Chỉ bồn rộng bên phải bị sai: xem lại cách chia cho tỉ lệ.",
+      "en": "Everything is equally bright: there is no light in the fragment shader yet. Objects are bright on the side that faces away from the lamp: the normals do not turn with them, or the subtraction is the wrong way round. Only the wide tank on the right is wrong: check how you divide by the scale."
+    },
+    {
+      "vi": "Trong vertex shader, cộng ba phần: `input.modelX.xyz / dot(input.modelX.xyz, input.modelX.xyz) * input.normal.x`, rồi tương tự với Y và Z. Trong fragment shader, các hàm cần dùng là `normalize`, `length`, `dot` và `max`.",
+      "en": "In the vertex shader, add up three parts: `input.modelX.xyz / dot(input.modelX.xyz, input.modelX.xyz) * input.normal.x`, and the same for Y and Z. In the fragment shader, the functions you need are `normalize`, `length`, `dot` and `max`."
+    },
+    {
+      "vi": "`float3 toLamp = scene.lampPosition - input.world;` và `float distance = length(toLamp);`. Khi đó `facing` là `max(dot(normal, toLamp / distance), 0)`, và ánh sáng là `ambient + scene.lampPower * facing / (distance * distance)`. Cuối cùng nhân với `color`.",
+      "en": "`float3 toLamp = scene.lampPosition - input.world;` and `float distance = length(toLamp);`. Then `facing` is `max(dot(normal, toLamp / distance), 0)`, and the light is `ambient + scene.lampPower * facing / (distance * distance)`. Finally, multiply by `color`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Mỗi pixel tự tính ánh sáng của nó. Normal và vị trí được nội suy giữa ba đỉnh, nên thùng phuy trông tròn dù nó gồm các tam giác phẳng.\n\nChia mỗi cột cho bình phương độ dài của nó là đủ khi ma trận chỉ gồm xoay, co giãn và dời chỗ. Công thức chung là nhân với nghịch đảo chuyển vị của ma trận model; với các ma trận này, hai cách cho cùng kết quả. Nếu không vật nào bị co giãn không đều, bạn bỏ được cả phép chia.",
+    "en": "Each pixel calculates its own light. The normal and the position are interpolated between the three vertices, so the barrel looks round although it is made of flat triangles.\n\nDividing each column by its squared length is enough as long as the matrix only rotates, scales and moves. The general rule is to multiply by the inverse transpose of the model matrix; for these matrices, both give the same result. If nothing is scaled unevenly, you can leave out the division."
+  }
+}

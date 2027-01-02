@@ -1,0 +1,59 @@
+Trước khi thêm đèn, có một việc phải sửa cho đúng. Đến giờ, chương trình vẫn tính toán với màu theo một cách sai. Lỗi này khó nhận ra, nhưng khi có ánh sáng thì nó lộ rõ.
+
+## Một nửa con số không phải một nửa ánh sáng
+
+Một pixel trong file PNG chứa các số từ 0 đến 255. Bạn có thể nghĩ 128 sáng bằng một nửa 255. Thật ra màn hình chỉ phát ra khoảng **22%** lượng ánh sáng.
+
+Người ta cố ý làm vậy. Mắt bạn phân biệt vùng tối tốt hơn vùng sáng. Vì thế chuẩn **sRGB** dành nhiều con số hơn cho màu tối. Hầu hết ảnh và màn hình đều dùng chuẩn này.
+
+Nó hợp để lưu màu, nhưng không hợp để tính toán. Nếu một bề mặt nhận một nửa ánh sáng, bạn phải chia đôi *ánh sáng*, không phải con số trong file.
+
+## Đổi hai lần, tính ở giữa
+
+Giá trị biểu thị lượng ánh sáng gọi là **tuyến tính** (linear). Thứ tự đúng là:
+
+1. Đọc texture, và đổi từ sRGB sang tuyến tính.
+2. Tính toán: độ sáng, đèn, bóng đổ.
+3. Đổi từ tuyến tính về sRGB, rồi ghi pixel.
+
+<SrgbSimulation />
+
+## GPU làm giúp, không tốn gì
+
+Bạn không viết các phép đổi này trong shader. Bạn chọn format có tên kết thúc bằng `_SRGB` thay vì `_UNORM`:
+
+| Image | GPU làm gì khi dùng `_SRGB` |
+|---|---|
+| Texture | sRGB sang tuyến tính, mỗi khi shader đọc |
+| Ảnh được render vào | tuyến tính sang sRGB, mỗi khi ghi một pixel |
+
+Bạn cần cả hai, hoặc không cái nào. Chỉ có một thì ảnh quá tối hoặc quá nhạt.
+
+Không phải ảnh nào cũng là màu. Có texture lưu hướng, hoặc độ nhám của bề mặt. Chúng vẫn dùng `_UNORM`, nếu không GPU sẽ đổi các con số đó.
+
+## Màu viết trong code
+
+Cũng có khi bạn chọn một màu trong phần mềm vẽ rồi gõ vào code, như vạch vàng trên sàn: `#F2B21B`. Đó cũng là sRGB, nhưng nó không đến từ texture, nên không format nào giúp được. Bạn tự đổi nó một lần, trên CPU.
+
+Công thức chính xác gồm hai phần: một đường thẳng cho các màu rất tối, và một đường cong cho phần còn lại.
+
+<OpenGLComparison>
+
+Trong OpenGL, format của texture là `GL_SRGB8_ALPHA8`. Khi ghi, bạn còn phải bật `glEnable(GL_FRAMEBUFFER_SRGB)`.
+
+Vulkan không có công tắc đó. Format của image view quyết định.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: màu cho đúng
+
+Hai thay đổi trong `main.cpp`:
+
+1. Chọn đúng format cho texture và cho ảnh mà chương trình vẽ.
+2. Viết `toLinear`, hàm đổi màu vàng của vạch kẻ trên sàn sang màu tuyến tính.
+
+Cảnh sẽ sáng hơn một chút, và các mặt khuất bớt đen.
