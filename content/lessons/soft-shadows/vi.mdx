@@ -1,0 +1,60 @@
+Hãy bấm Run với code bên dưới trước khi sửa gì. Nhà kho phủ đầy sọc tối. Vậy mà đây vẫn là shadow map bạn đã làm, chỉ bị lấy đi một dòng.
+
+## Bề mặt tự che chính mình
+
+Shadow map có các pixel, và mỗi pixel chỉ giữ **một** độ sâu. Nhưng nó phủ lên một mảng nhỏ của sàn, và đèn nhìn mảng đó theo góc nghiêng: một đầu gần hơn, đầu kia xa hơn.
+
+Đầu xa hơn sâu hơn con số trong map. Nó kết luận rằng có gì đó chắn ở giữa, dù thứ đó chính là mặt sàn. Hiện tượng này gọi là **shadow acne**.
+
+<SoftShadowSimulation />
+
+## Đẩy map lùi lại một chút
+
+Cách chữa là **depth bias**: khi vẽ từ đèn, GPU cộng thêm một chút vào mỗi độ sâu. Nó có hai phần:
+
+- một phần cố định, như nhau cho mọi bề mặt
+- một phần tăng theo **độ dốc**, vì bề mặt càng dốc thì độ sâu thay đổi càng nhiều trong một pixel
+
+Ít quá thì vẫn còn sọc. Nhiều quá thì bóng tách khỏi vật, và vật trông như đang bay. Vì vậy bạn tìm giá trị nhỏ nhất mà vẫn đủ.
+
+Lesson trước đã làm sẵn việc này. Giờ bạn tự đặt nó, bằng `vkCmdSetDepthBias`.
+
+## Mép bóng không còn bậc thang
+
+Bóng còn có mép cứng với những bậc nhỏ: đó là các pixel của map. Để làm mềm, đừng chỉ hỏi một pixel. Hãy hỏi vài pixel, rồi lấy trung bình của các **câu trả lời**. Nếu 6 trong 9 chỗ được chiếu sáng, điểm đó nhận hai phần ba ánh sáng. Cách này gọi là **percentage-closer filtering**, hay PCF.
+
+Vulkan hỗ trợ bằng một sampler biết so sánh. Bạn đưa vào một vị trí và một độ sâu, và nhận về phần được chiếu sáng. Với filter tuyến tính, nó so với 4 pixel gần nhất rồi trộn kết quả, tất cả trong một lần đọc.
+
+<Slang>
+
+Trong Slang, texture như vậy là `Sampler2DShadow`, và bạn đọc nó bằng `SampleCmpLevelZero(uv, depth)`.
+
+</Slang>
+
+<Glsl>
+
+Trong GLSL, texture như vậy là `sampler2DShadow`, và bạn đọc nó bằng `texture(shadowMap, vec3(uv, depth))`.
+
+</Glsl>
+
+## Mỗi frame một shadow map
+
+Lần này lại có 30 frame, và hai frame có thể cùng in flight. Mỗi frame vẽ shadow map của mình, nên cần ảnh riêng. Nếu không, một frame sẽ ghi đè lên map trong lúc frame kia còn đang đọc.
+
+<OpenGLComparison>
+
+Trong OpenGL, những thứ này tên là `glPolygonOffset` và `GL_TEXTURE_COMPARE_MODE`. Driver lo để hai frame không dùng chung một ảnh cùng lúc.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: nhà kho hoàn chỉnh
+
+1. **`setDepthBias`** trong `main.cpp`: làm mất các sọc. Dùng 2 cho phần cố định và 3 cho phần theo độ dốc.
+2. **`createShadowSampler`** trong `main.cpp`: để GPU trộn 4 phép so sánh.
+3. **`litByLamp`** <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.frag`</Glsl>: lấy trung bình của 3 x 3 chỗ.
+
+Hãy bấm Run sau mỗi bước. Xong bài này là bạn hoàn thành Milestone C.

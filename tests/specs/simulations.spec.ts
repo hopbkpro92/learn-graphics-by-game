@@ -307,6 +307,22 @@ test("a point is in shadow when the shadow map holds a smaller depth", async ({ 
   }
 });
 
+test("a bias removes the stripes, and more places make the edge softer", async ({ page }) => {
+  await page.goto("/lessons/soft-shadows", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const stripes = stage.getByRole("row", { name: /^Phần bị tối oan/ }).locator("td");
+  await expect(stripes).toHaveText("50%");
+  await stage.getByLabel("Depth bias").fill("0.5");
+  await expect(stripes).toHaveText("0%");
+  await stage.getByLabel("Độ dốc").fill("2");
+  await expect(stripes).toHaveText("25%");
+  await stage.getByRole("button", { name: "Mép bóng" }).click();
+  const levels = stage.getByRole("row", { name: /^Số mức sáng/ }).locator("td");
+  await expect(levels).toHaveText("2");
+  await stage.getByLabel("Số chỗ được hỏi").selectOption({ label: "3 x 3" });
+  await expect(levels).toHaveText("4");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
