@@ -1,0 +1,29 @@
+#version 460
+layout(local_size_x = 64) in;
+
+// 32 bytes, in the same order as in main.cpp
+struct Particle {
+    vec3 position;
+    float age; // In seconds. Below 0, the particle is still waiting for its start.
+    vec3 velocity;
+    float lifetime; // At this age, the spark has gone out
+};
+
+const uint COUNT = 10000;
+const float STEP = 1.0 / 30; // One frame, in seconds
+const vec3 GRAVITY = vec3(0, -9.8, 0);
+
+layout(std430, set = 0, binding = 0) buffer Particles { Particle particles[]; };
+
+// Lesson 26
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= COUNT) return;
+    Particle p = particles[id];
+    p.age += STEP;
+    if (p.age > 0) {
+        p.velocity += GRAVITY * STEP;
+        p.position += p.velocity * STEP;
+    }
+    particles[id] = p;
+}

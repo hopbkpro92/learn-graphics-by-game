@@ -124,6 +124,10 @@ const MISTAKES: Mistake[] = [
   { lesson: "moving-particles", name: "drawing while the particles still move", region: "barrier", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "moving-particles", name: "a barrier for the vertex shader, which does not read the buffer itself", region: "barrier", change: (code) => replace("VERTEX_INPUT", "VERTEX_SHADER")(replace("VERTEX_ATTRIBUTE_READ", "SHADER_STORAGE_READ")(code)), failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "moving-particles", name: "moving with the velocity of a whole second", region: "move", change: replace("p.velocity * STEP", "p.velocity"), failed: ["image"] },
+  { lesson: "drawing-particles", name: "sparks that hide each other", region: "blending", change: without("depthWriteEnable"), failed: ["image", "check:depth"] },
+  { lesson: "drawing-particles", name: "sparks that replace what is behind them", region: "blending", change: without("colorTarget"), failed: ["image", "check:depth"] },
+  { lesson: "drawing-particles", name: "a barrier for a vertex buffer that no longer exists", region: "barrier", change: (code) => replace("VERTEX_SHADER", "VERTEX_INPUT")(replace("SHADER_STORAGE_READ", "VERTEX_ATTRIBUTE_READ")(code)), failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
+  { lesson: "drawing-particles", name: "a square that does not turn with the camera", region: "billboard", change: () => "corner += float3(output.corner, 0) * size * 2;", failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

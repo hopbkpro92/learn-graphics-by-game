@@ -1,0 +1,87 @@
+{
+  "files": [
+    "main.cpp",
+    "particles.slang",
+    "helpers.h",
+    "warehouse.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "barrel.glb",
+    "open-barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      null,
+      {
+        "vi": "Shader: `corner += (camera.right * place.x + camera.up * place.y) * size;`. Blending: `blendEnable = VK_TRUE`, hai hệ số màu đều là `VK_BLEND_FACTOR_ONE`, và `depthWriteEnable = VK_FALSE`. Barrier: từ `COMPUTE_SHADER` với `SHADER_STORAGE_WRITE`, đến `VERTEX_SHADER` với `SHADER_STORAGE_READ`.",
+        "en": "Shader: `corner += (camera.right * place.x + camera.up * place.y) * size;`. Blending: `blendEnable = VK_TRUE`, `VK_BLEND_FACTOR_ONE` for both color factors, and `depthWriteEnable = VK_FALSE`. Barrier: from `COMPUTE_SHADER` with `SHADER_STORAGE_WRITE`, to `VERTEX_SHADER` with `SHADER_STORAGE_READ`."
+      }
+    ]
+  },
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      8,
+      15,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [
+    {
+      "id": "depth",
+      "title": {
+        "vi": "Một pipeline cộng màu, và không ghi depth",
+        "en": "A pipeline adds colors, and does not write depth"
+      },
+      "call": "vkCreateGraphicsPipelines",
+      "args": {
+        "pCreateInfos": [
+          {
+            "pColorBlendState": {
+              "pAttachments": [
+                {
+                  "blendEnable": true,
+                  "srcColorBlendFactor": "VK_BLEND_FACTOR_ONE",
+                  "dstColorBlendFactor": "VK_BLEND_FACTOR_ONE"
+                }
+              ]
+            },
+            "pDepthStencilState": {
+              "depthWriteEnable": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Không thấy tia lửa nào: bốn góc của hình vuông vẫn nằm cùng một chỗ. Hình vuông có viền đen: blending chưa bật. Có màu cộng nhưng nhiều hạt bị cắt góc: depth vẫn đang được ghi. Lỗi `SYNC-HAZARD-READ-AFTER-WRITE`: barrier còn thiếu, hoặc chờ sai stage.",
+      "en": "No sparks at all: the corners of each square are still in the same place. Squares with black edges: blending is off. The colors add up, but many sparks have missing corners: depth is still written. `SYNC-HAZARD-READ-AFTER-WRITE`: the barrier is missing, or waits at the wrong stage."
+    },
+    {
+      "vi": "Từ giữa hình vuông, đi sang phải theo `camera.right` và đi lên theo `camera.up`. Trong `colorTarget`, màu mới là `src`, màu đã có là `dst`. Muốn cộng, hãy nhân cả hai với 1. Kiểm tra depth vẫn bật; chỉ tắt việc **ghi**.",
+      "en": "From the middle of the square, go right along `camera.right` and up along `camera.up`. In `colorTarget`, the new color is `src`, and the one in the picture is `dst`. To add them, multiply both by 1. The depth test stays on. Only switch off **writing**."
+    },
+    {
+      "vi": "Shader: `corner += (camera.right * output.corner.x + camera.up * output.corner.y) * size;`. Blending: `blendEnable = VK_TRUE`, hai hệ số màu đều là `VK_BLEND_FACTOR_ONE`, và `depthWriteEnable = VK_FALSE`. Barrier: từ `COMPUTE_SHADER` với `SHADER_STORAGE_WRITE`, đến `VERTEX_SHADER` với `SHADER_STORAGE_READ`.",
+      "en": "Shader: `corner += (camera.right * output.corner.x + camera.up * output.corner.y) * size;`. Blending: `blendEnable = VK_TRUE`, `VK_BLEND_FACTOR_ONE` for both color factors, and `depthWriteEnable = VK_FALSE`. Barrier: from `COMPUTE_SHADER` with `SHADER_STORAGE_WRITE`, to `VERTEX_SHADER` with `SHADER_STORAGE_READ`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Khi cộng màu, thứ tự không quan trọng: 2 + 3 cũng bằng 3 + 2. Vì vậy bạn không phải sắp xếp 10.000 tia lửa, dù chúng đổi chỗ trong mỗi frame.\n\nCàng nhiều tia chồng lên nhau, chỗ đó càng sáng, cho đến khi thành trắng. Đó cũng là cách mắt ta nhìn thấy tâm của ngọn lửa.\n\nCách này chỉ hợp với những thứ phát sáng. Khói thì làm cảnh phía sau tối đi, nên cần cách khác. Bạn sẽ gặp nó ở Lesson 29.",
+    "en": "When colors are added, the order does not matter: 2 + 3 is also 3 + 2. So there is no need to sort 10,000 sparks, although they change places in every frame.\n\nThe more sparks overlap, the brighter it gets, until it is white. This is also how our eyes see the middle of a fire.\n\nIt only works for things that glow. Smoke makes what is behind it darker, so it needs something else. You will get to it in Lesson 29."
+  }
+}

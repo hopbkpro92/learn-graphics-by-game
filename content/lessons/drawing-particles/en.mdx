@@ -1,0 +1,50 @@
+A spark of one pixel does not look like fire. Here, each one becomes a small glowing spot, and where many of them overlap, it gets white-hot. This needs 10,000 squares and one new idea: blending.
+
+## A square that always faces you
+
+A spark has no shape, only a position. So you build a square around it, in the vertex shader. It lies along two directions of the **camera**: right and up. Wherever the camera goes, you see the square from the front. This is called a **billboard**.
+
+There is no vertex buffer this time. The vertex shader reads the particle from the storage buffer itself:
+
+- The number of the **instance** says which particle it is.
+- The number of the **vertex**, from 0 to 5, says which corner of the two triangles.
+
+The glow of Lesson 25 makes the square round: outside of the circle, its color is 0.
+
+<BlendingSimulation />
+
+## Blending: mixing with what is there
+
+Until now, a new color always replaced the old one. With **blending**, the GPU calculates with both:
+
+```
+result = new color * srcFactor + old color * dstFactor
+```
+
+Light adds up, so sparks need `ONE` and `ONE`. This is **additive blending**. Where the glow is 0, nothing is added, and you see the scene behind it.
+
+## Test depth, but do not write it
+
+A spark behind a crate must be hidden, so the depth **test** stays on. But a spark must not hide another one. If it wrote its depth, its whole square would do so, even the corners where you see nothing. So you turn off depth **writing**.
+
+This also means: draw the solid objects first, and the sparks last.
+
+<OpenGLComparison>
+
+In OpenGL, this is `glBlendFunc(GL_ONE, GL_ONE)` and `glDepthMask(GL_FALSE)`. You can change both between two draw calls. In Vulkan, they are part of the pipeline, so the sparks get their own one.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: sparks from the drum
+
+The warehouse is now in `warehouse.h`, and one of the drums is open. The sparks are already inside of it.
+
+1. **`vertexMain`** <Slang>in `particles.slang`</Slang><Glsl>in `particles.vert`</Glsl>: move each corner away from the middle, along the directions of the camera.
+2. **`createSparkPipeline`** in `main.cpp`: add the colors, and do not write depth.
+3. **`memoryBarrier`** in `main.cpp`: as in the last Lesson, but now the vertex **shader** reads the particles.
+
+Press Run after each step.
