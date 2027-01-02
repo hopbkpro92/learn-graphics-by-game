@@ -47,7 +47,7 @@ const containerArgs = (name: string, mode: ContainerMode) => [
   IMAGE, mode,
 ];
 
-export async function runInSandbox(files: { name: string; source: string }[], signal: AbortSignal): Promise<SandboxResult> {
+export async function runInSandbox(files: { name: string; source: string | Buffer }[], signal: AbortSignal): Promise<SandboxResult> {
   const deadline = Date.now() + TOTAL_LIMIT_MS;
   const sources = pack();
   for (const file of files) sources.entry({ name: file.name }, file.source);

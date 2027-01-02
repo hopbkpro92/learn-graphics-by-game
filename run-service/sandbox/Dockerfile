@@ -13,21 +13,24 @@ RUN mkdir /sdk && tar -xJf /sdk.tar.xz -C /sdk --strip-components 2 --wildcards 
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      g++ libvulkan-dev vulkan-validationlayers mesa-vulkan-drivers \
+      g++ libvulkan-dev libglm-dev libstb-dev vulkan-validationlayers mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=slang /opt/slang/bin /opt/slang/bin
 COPY --from=slang /opt/slang/lib /opt/slang/lib
 COPY --from=gfxreconstruct /sdk/bin/ /usr/local/bin/
 COPY --from=gfxreconstruct /sdk/lib/libVkLayer_gfxreconstruct.so /usr/local/lib/
 COPY --from=gfxreconstruct /sdk/share/vulkan/explicit_layer.d/VkLayer_gfxreconstruct.json /usr/share/vulkan/explicit_layer.d/
-COPY guard_layer.cpp readback_layer.cpp recordable_io.cpp /usr/local/src/
+COPY include/ /usr/local/include/
+COPY guard_layer.cpp readback_layer.cpp recordable_io.cpp load_image.cpp /usr/local/src/
 COPY VkLayer_LGBG_guard.json VkLayer_LGBG_readback.json /usr/share/vulkan/explicit_layer.d/
 RUN for layer in guard readback; do \
       g++ -std=c++20 -O2 -Wall -Wextra -Werror -Wno-missing-field-initializers -shared -fPIC -fvisibility=hidden \
         /usr/local/src/${layer}_layer.cpp -o /usr/local/lib/libVkLayer_LGBG_$layer.so || exit 1; \
     done && \
     g++ -std=c++20 -O2 -Wall -Wextra -Werror -shared -fPIC -fvisibility=hidden \
-      /usr/local/src/recordable_io.cpp -o /usr/local/lib/librecordable_io.so && ldconfig
+      /usr/local/src/recordable_io.cpp -o /usr/local/lib/librecordable_io.so && \
+    g++ -std=c++20 -O2 -c /usr/local/src/load_image.cpp -o /tmp/load_image.o && \
+    ar rcs /usr/local/lib/libload_image.a /tmp/load_image.o && rm /tmp/load_image.o && ldconfig
 COPY vk_layer_settings.txt /etc/run/vk_layer_settings.txt
 COPY entry.sh /usr/local/bin/entry.sh
 ENV PATH=/opt/slang/bin:/usr/local/bin:/usr/bin:/bin \

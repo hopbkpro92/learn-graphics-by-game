@@ -1,19 +1,7 @@
 // Pixels written by the CPU go through a buffer into an image, twice, and the image is read back each time.
-#include <vulkan/vulkan.h>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <fstream>
-#define VK(call) do { VkResult r = (call); if (r != VK_SUCCESS) { \
-    std::fprintf(stderr, "%d: %s -> VkResult %d\n", __LINE__, #call, r); std::exit(1); } } while (0)
-
-static const uint32_t SIZE = 64;
-
-// Every pixel is different, so nothing but these bytes gives the expected image
-static void paint(void* to) {
-    unsigned char* p = static_cast<unsigned char*>(to);
-    for (uint32_t i = 0; i < SIZE * SIZE; i++, p += 4) { p[0] = i % SIZE * 4; p[1] = i / SIZE * 4; p[2] = 128; p[3] = 255; }
-}
+#include "helpers.h"
+#include <glm/gtc/matrix_transform.hpp>
+#include <load_image.h>
 
 int main() {
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO}; app.apiVersion = VK_API_VERSION_1_4;

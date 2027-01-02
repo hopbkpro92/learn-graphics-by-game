@@ -114,3 +114,18 @@ test("an error in the other file is counted on its tab, and leads there", async 
   await page.getByRole("button", { name: /^shader\.slang, dòng \d+$/ }).first().click();
   await expect(page.locator(".line-number.error").first()).toBeInViewport();
 });
+
+test("a file without a region can only be read, and an error in it leads there", async ({ page }) => {
+  await logInAsNewLearner(page);
+  await page.goto("/lessons/upload");
+  await expect(tab(page, "main.cpp")).toHaveAttribute("aria-selected", "true"); // where there is something to do
+  await expect(tab(page, "main.cpp")).not.toContainText("chỉ đọc");
+  await expect(tab(page, "helpers.h")).toContainText("chỉ đọc");
+  await page.getByLabel("Vùng được sửa: second-write").fill("expectSuccess(std::vector<int>());");
+  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: /^helpers\.h, dòng \d+$/ }).first().click();
+  const helpers = page.getByRole("group", { name: "helpers.h" });
+  await expect(helpers.locator(".line-number.error").first()).toBeInViewport();
+  await expect(helpers).toContainText("template <class Result> void expectSuccess(Result result)");
+  await expect(helpers.getByRole("textbox")).toHaveCount(0);
+});

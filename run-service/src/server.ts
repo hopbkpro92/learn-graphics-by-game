@@ -9,7 +9,7 @@
 //   GET  /runs -> { containers }, the number of containers that exist right now
 //   GET  /health
 import { createServer, type IncomingMessage } from "node:http";
-import { assemble, loadChallenge, regionsOf, type Challenge } from "@lgbg/content";
+import { assemble, loadChallenge, readAssets, regionsOf, type Challenge } from "@lgbg/content";
 import { grade, withoutGrade } from "./grade.ts";
 import { RunQueue, type Refusal } from "./queue.ts";
 import { countContainers, removeContainers, runInSandbox } from "./sandbox.ts";
@@ -114,7 +114,7 @@ const server = createServer(async (request, response) => {
     await Promise.race([ticket.turn, gaveUp]);
     if (cancelled.signal.aborted) return;
     say({ started: true });
-    const run = await runInSandbox(assemble(challenge.files, regions), cancelled.signal);
+    const run = await runInSandbox([...assemble(challenge.files, regions), ...(await readAssets(challenge))], cancelled.signal);
     say({ result: await grade(challenge, run) });
   } catch (error) {
     console.error(error);

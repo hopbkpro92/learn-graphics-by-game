@@ -1,4 +1,5 @@
 {
-  "files": ["main.cpp"],
+  "files": ["helpers.h", "main.cpp"],
+  "assets": ["crate.png", "pattern.png"],
   "image": { "width": 64, "height": 64, "channelTolerance": 0, "maxDifferentRatio": 0 }
 }
