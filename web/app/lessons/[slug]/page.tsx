@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
 import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
+import { SIMULATIONS } from "../../simulations";
 import { ChallengePanel } from "./challenge-panel";
+import { OpenGLComparison } from "./opengl-comparison";
 import { Questions } from "./questions";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,11 @@ export default async function LessonPage({ params }: Props) {
   const [lesson, challenge, lessons] = await Promise.all([loadLesson(slug, locale), loadChallenge(slug), listLessons(locale)]);
   if (!lesson || !challenge) notFound();
   const { default: Body } = await evaluate(lesson.body, jsxRuntime);
+  const components = {
+    OpenGLComparison,
+    Questions: () => <Questions locale={locale} questions={lesson.questions} />,
+    ...Object.fromEntries(Object.entries(SIMULATIONS).map(([name, Simulation]) => [name, () => <Simulation locale={locale} />])),
+  };
   const position = lessons.findIndex((other) => other.slug === slug);
   const previous = lessons[position - 1];
   const next = lessons[position + 1];
@@ -35,7 +42,7 @@ export default async function LessonPage({ params }: Props) {
       <article lang={lesson.locale}>
         <h1>{lesson.title}</h1>
         <p className="lesson-number" lang={locale}>{t.position(position + 1, lessons.length)}</p>
-        <Body components={{ Questions: () => <Questions locale={locale} questions={lesson.questions} /> }} />
+        <Body components={components} />
       </article>
       <ChallengePanel
         key={slug}

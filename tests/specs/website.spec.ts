@@ -76,7 +76,7 @@ test("a compile error is shown with the compiler's log", async ({ page }) => {
 
 test("only the marked region can be edited", async ({ page }) => {
   await expect(page.getByText("int main() {")).toBeVisible();
-  await expect(page.locator("textarea, input, [contenteditable]")).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "Challenge" }).locator("textarea, input, [contenteditable]")).toHaveCount(1);
 });
 
 test("the sample image is shown before the Run, and next to the result after it", async ({ page }) => {

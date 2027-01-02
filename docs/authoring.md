@@ -47,6 +47,43 @@ Mỗi Lesson có 2-3 Question. Learner trả lời sai vẫn đi tiếp được
 
 Đúng một lựa chọn có `"correct": true`. Mọi lựa chọn đều cần `explanation`: với lựa chọn sai, hãy giải thích vì sao nó sai thay vì chỉ nhắc lại đáp án.
 
+## Simulation
+
+Đặt tên Simulation vào chỗ muốn hiện trong bài viết, ví dụ `<PipelineSimulation />`. Các Simulation có sẵn nằm trong `web/app/simulations/index.ts`. Tên viết sai làm Lesson báo lỗi.
+
+Simulation mới là một React component, nên đây là phần duy nhất của Lesson cần viết code:
+
+1. Chép `web/app/simulations/pipeline.tsx` thành một file mới cùng thư mục.
+2. Viết chữ cho cả `vi` và `en` trong `TEXT`. TypeScript báo lỗi nếu thiếu.
+3. Dùng `SteppedSimulation` làm khung. Nó lo phần tiêu đề, ghi chú "không chạy code Vulkan", các bước và bàn phím. Bạn chỉ vẽ nội dung của từng bước.
+4. Thêm component vào `web/app/simulations/index.ts`.
+
+Vài điều cần giữ:
+
+- Tính kết quả thật từ dữ liệu thay vì vẽ sẵn, để Learner thay đổi dữ liệu thì thấy kết quả đổi theo.
+- Đừng chỉ dùng màu để truyền đạt: viết cả bằng chữ hoặc số.
+- Dùng `button` và `input` có sẵn của trình duyệt để bàn phím hoạt động.
+- Chuyển động đặt bằng CSS `transition`. Khung tự tắt nó khi Learner chọn giảm chuyển động.
+
+## OpenGL Comparison
+
+Dùng khi OpenGL làm hộ một việc mà Vulkan bắt Learner tự làm. Để một dòng trống sau thẻ mở và trước thẻ đóng:
+
+```mdx
+<OpenGLComparison>
+
+Trong OpenGL, driver tự chờ GPU.
+
+</OpenGLComparison>
+```
+
+## Hint và Solution
+
+Khai báo trong `challenge.json`:
+
+- `hints`: 2-3 Hint, từ gợi nhẹ đến gần như chỉ thẳng chỗ sửa. Hint cuối vẫn không đưa code hoàn chỉnh.
+- `solutionNote`: giải thích vì sao lời giải đúng. Code của lời giải nằm trong `challenge/solution/`.
+
 ## Dịch sang tiếng Anh
 
 Viết tiếng Việt trước. Thuật ngữ Vulkan và thuật ngữ trong CONTEXT.md giữ nguyên tiếng Anh.

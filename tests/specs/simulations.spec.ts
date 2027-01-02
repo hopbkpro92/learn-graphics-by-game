@@ -1,0 +1,79 @@
+// Simulations run in the browser alone. The pipeline one stands for all: they share the same frame.
+import { expect, test, type Page } from "@playwright/test";
+import { listLessons, loadChallenge } from "../../packages/content/src/index.ts";
+
+const simulation = (page: Page) => page.getByRole("region", { name: "Một tam giác đi qua graphics pipeline" });
+
+test("the Learner steps through the pipeline with the keyboard and sees the data change, without the server", async ({ page }) => {
+  await page.goto("/lessons/first-run", { waitUntil: "networkidle" });
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  const stage = simulation(page);
+  await expect(stage).toContainText("không chạy code Vulkan");
+  const data = stage.locator(".data strong");
+  const forward = stage.getByRole("button", { name: "Bước sau" });
+  await forward.focus();
+  const seen = [await data.textContent()];
+  for (let step = 1; step < 6; step++) {
+    await page.keyboard.press("Enter");
+    await expect(data).not.toHaveText(seen.at(-1)!);
+    seen.push(await data.textContent());
+  }
+  expect(seen[0]).toBe("3 đỉnh: vị trí và màu");
+  expect(seen[5]).toMatch(/^256 pixel/);
+  await page.keyboard.press("Enter"); // Nothing after the last step, and the focus stays.
+  await expect(data).toHaveText(seen[5]!);
+  await expect(forward).toBeFocused();
+
+  await stage.getByRole("button", { name: "Bước trước" }).press("Enter");
+  await expect(data).toHaveText(seen[4]!);
+  await stage.getByRole("button", { name: "Rasterizer" }).press("Enter");
+  await expect(data).toHaveText(seen[3]!);
+  const count = Number.parseInt(seen[3]!);
+  await expect(stage.locator('.fragment[opacity="1"]')).toHaveCount(count);
+
+  const before = await stage.locator(".fragment").evaluateAll((all) => all.map((f) => `${f.getAttribute("x")},${f.getAttribute("y")}`));
+  await stage.getByRole("slider").press("End");
+  await expect(stage.getByRole("row", { name: /^A/ })).toContainText("14.4, 1.6");
+  const after = await stage.locator(".fragment").evaluateAll((all) => all.map((f) => `${f.getAttribute("x")},${f.getAttribute("y")}`));
+  expect(after).not.toEqual(before);
+  expect(requests).toEqual([]);
+});
+
+test("a Simulation follows the chosen language and keeps its step", async ({ page }) => {
+  await page.goto("/lessons/triangle");
+  await simulation(page).getByRole("button", { name: "Rasterizer" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  const stage = page.getByRole("region", { name: "One triangle going through the graphics pipeline" });
+  await expect(stage).toContainText("does not run any Vulkan code");
+  await expect(stage.locator(".data strong")).toHaveText(/^\d+ fragments$/);
+});
+
+test("a Simulation fits a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/lessons/first-run");
+  expect(await simulation(page).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lessons/first-run");
+  await expect(simulation(page).locator(".fragment").first()).toHaveCSS("transition-duration", "0s");
+});
+
+test("every real Lesson has Questions, a Simulation, Hints and an explained Solution", async ({ page }) => {
+  const real = (await listLessons("vi")).filter(({ number }) => number < 900);
+  expect(real.length).toBeGreaterThan(0);
+  for (const { slug } of real) {
+    const challenge = (await loadChallenge(slug))!;
+    expect(challenge.hints.length, slug).toBeGreaterThanOrEqual(2);
+    expect(challenge.solutionNote?.vi, slug).toBeTruthy();
+    await page.goto(`/lessons/${slug}`);
+    await expect(page.locator(".simulation"), slug).not.toHaveCount(0);
+    expect(await page.locator(".question").count(), slug).toBeGreaterThanOrEqual(2);
+    // Neither may reach the browser before the Learner opens it.
+    const html = await page.content();
+    for (const { vi } of [...challenge.hints, challenge.solutionNote!]) expect(html, slug).not.toContain(vi.slice(0, 30));
+  }
+});
