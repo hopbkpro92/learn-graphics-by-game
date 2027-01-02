@@ -79,39 +79,39 @@
   },
   {
     "text": {
-      "vi": "Vì sao Run trên trang này không dùng swapchain thật?",
-      "en": "Why does a Run on this page not use a real swapchain?"
+      "vi": "Trong Challenge này, phần nào đóng vai của present?",
+      "en": "In this Challenge, what plays the part of presenting?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Vì server không có màn hình hay cửa sổ để present",
-          "en": "Because the server has no screen or window to present to"
+          "vi": "Lần submit render tam giác",
+          "en": "The submit that renders the triangle"
+        },
+        "explanation": {
+          "vi": "Đây là bên phải xong trước. Present là bên chờ nó.",
+          "en": "This is the side that has to finish first. Presenting is the side that waits for it."
+        }
+      },
+      {
+        "text": {
+          "vi": "Lần submit copy image",
+          "en": "The submit that copies the image"
         },
         "correct": true,
         "explanation": {
-          "vi": "Chương trình render vào image thường, rồi copy ra để gửi về cho bạn.",
-          "en": "The program renders into an ordinary image, then copies it out to send it back to you."
+          "vi": "Giống present, nó đọc image đã render xong, nên phải chờ semaphore `renderFinished`.",
+          "en": "Like presenting, it reads the finished image, so it has to wait for the semaphore `renderFinished`."
         }
       },
       {
         "text": {
-          "vi": "Vì swapchain không dùng được với dynamic rendering",
-          "en": "Because a swapchain does not work with dynamic rendering"
+          "vi": "Fence mà CPU chờ",
+          "en": "The fence the CPU waits for"
         },
         "explanation": {
-          "vi": "Hai thứ dùng chung với nhau bình thường, và bạn sẽ làm vậy ở Milestone B.",
-          "en": "The two work together without trouble, and you will do just that in Milestone B."
-        }
-      },
-      {
-        "text": {
-          "vi": "Vì swapchain chỉ có trong OpenGL",
-          "en": "Because only OpenGL has a swapchain"
-        },
-        "explanation": {
-          "vi": "Swapchain của Vulkan nằm trong extension `VK_KHR_swapchain`.",
-          "en": "Vulkan's swapchain is in the extension `VK_KHR_swapchain`."
+          "vi": "Fence chỉ báo cho CPU biết GPU đã xong. Nó không đọc image, và GPU không chờ nó.",
+          "en": "The fence only tells the CPU that the GPU is done. It does not read the image, and the GPU does not wait for it."
         }
       }
     ]
