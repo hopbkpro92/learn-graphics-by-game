@@ -18,7 +18,7 @@ Không cần cấu hình gì thêm. Nếu muốn đổi cổng, mật khẩu dat
 
 Cách chạy này dành cho development: các tài khoản bên dưới ai cũng đọc được, nên trang web chỉ mở trên `127.0.0.1`. Đừng đổi địa chỉ này để mở ra mạng.
 
-Để cài lên server cho nhiều người dùng, làm theo [docs/deploy.md](docs/deploy.md).
+Để cài lên server cho nhiều người dùng, làm theo [docs/deploy.md](docs/deploy.md). Để mời người học thử, làm theo [docs/trial](docs/trial/README.md).
 
 ## Đăng nhập
 

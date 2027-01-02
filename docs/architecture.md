@@ -143,7 +143,7 @@ erDiagram
 
 - `challenge_id` là tên thư mục của Lesson. Đổi tên thư mục làm mất liên kết với tiến độ cũ.
 - Đã đạt thì luôn là đạt, dù các Run sau có hỏng.
-- Không có hàm nào đọc tiến độ của nhiều Learner.
+- Không có hàm nào đọc tiến độ của nhiều Learner. Người vận hành xem được tổng của từng Lesson, không kèm tên, bằng `deploy/trial.sql`.
 - Bảng được nâng cấp khi có truy vấn đầu tiên. Danh sách trong `web/server/db.ts` chỉ được thêm vào cuối.
 
 Những thứ **không** nằm trong database:
