@@ -1,0 +1,70 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "textures",
+      "title": {
+        "vi": "GPU đổi cả 3 texture sang màu tuyến tính khi đọc",
+        "en": "The GPU turns all 3 textures into linear colors when reading them"
+      },
+      "call": "vkCreateImage",
+      "args": {
+        "pCreateInfo": {
+          "format": "VK_FORMAT_R8G8B8A8_SRGB",
+          "usage": "VK_IMAGE_USAGE_SAMPLED_BIT"
+        }
+      },
+      "min": 3
+    },
+    {
+      "id": "target",
+      "title": {
+        "vi": "GPU đổi kết quả về sRGB khi ghi vào ảnh",
+        "en": "The GPU turns the result back into sRGB when writing the picture"
+      },
+      "call": "vkCreateImage",
+      "args": {
+        "pCreateInfo": {
+          "format": "VK_FORMAT_R8G8B8A8_SRGB",
+          "usage": "VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT"
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Ảnh quá tối: texture đã được đổi sang tuyến tính, nhưng kết quả chưa được đổi lại. Ảnh nhạt như có sương: ngược lại. Chỉ vạch vàng trên sàn bị sai: xem `toLinear`.",
+      "en": "The picture is too dark: the textures were turned into linear colors, but the result was not turned back. It is pale, as if in fog: the other way round. Only the yellow line on the floor is wrong: look at `toLinear`."
+    },
+    {
+      "vi": "Mỗi format có bản `_UNORM` và bản `_SRGB` với cùng số byte. Cả texture và ảnh kết quả đều chứa màu để hiện lên màn hình. Trong `toLinear`, lặp qua `color[0]`, `color[1]`, `color[2]`.",
+      "en": "Each of these formats has a `_UNORM` and an `_SRGB` version with the same number of bytes. The textures and the target both hold colors for a screen. In `toLinear`, go through `color[0]`, `color[1]` and `color[2]`."
+    },
+    {
+      "vi": "Cả hai hằng số là `VK_FORMAT_R8G8B8A8_SRGB`. Với mỗi kênh: nếu không quá `0.04045f` thì chia cho `12.92f`, ngược lại dùng `std::pow((c + 0.055f) / 1.055f, 2.4f)`.",
+      "en": "Both constants are `VK_FORMAT_R8G8B8A8_SRGB`. For each part: divide by `12.92f` if it is at most `0.04045f`, or else use `std::pow((c + 0.055f) / 1.055f, 2.4f)`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Shader không đổi dòng nào. Hai format nói cho GPU biết các byte nghĩa là gì: nó đổi sang tuyến tính mỗi lần đọc texture, và đổi về sRGB mỗi lần ghi pixel. Việc này do phần cứng làm, trước khi lọc và trộn màu, nên mipmap cũng đúng.\n\nMàu do bạn viết trong code không đi qua texture, nên bạn phải tự đổi. Màu xóa nền trong `beginRendering` cũng vậy: với ảnh `SRGB`, Vulkan coi nó là màu tuyến tính.\n\nTừ giờ, \"nhân đôi ánh sáng\" thật sự là nhân với 2. Hai Lesson tới dựa vào điều đó.",
+    "en": "Not one line of the shader has changed. The two formats tell the GPU what the bytes mean: it turns them into linear colors whenever it reads a texture, and back into sRGB whenever it writes a pixel. The hardware does this before it filters and blends, so the mipmaps are right too.\n\nColors that you write in the code do not come from a texture, so you have to convert them yourself. The same goes for the clear color in `beginRendering`: for an `SRGB` image, Vulkan takes it as a linear color.\n\nFrom now on, \"twice the light\" really is a multiplication by 2. The next two Lessons depend on that."
+  }
+}

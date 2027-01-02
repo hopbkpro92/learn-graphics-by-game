@@ -100,6 +100,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "camera", name: "degrees taken for radians", region: "view", change: replace("glm::radians", ""), failed: ["image"] },
   { lesson: "loading-a-model", name: "indices read with the wrong type", region: "upload", change: replace("UINT32", "UINT16"), failed: ["image", "check:index-type"] },
   { lesson: "loading-a-model", name: "barrels with the texture of the crates", region: "draw-barrels", change: without("vkCmdBindDescriptorSets"), failed: ["image"] },
+  { lesson: "srgb", name: "only the textures are converted", region: "formats", change: replace("TARGET_FORMAT = VK_FORMAT_R8G8B8A8_SRGB", "TARGET_FORMAT = VK_FORMAT_R8G8B8A8_UNORM"), failed: ["image", "check:target"] },
+  { lesson: "srgb", name: "only the result is converted", region: "formats", change: replace("TEXTURE_FORMAT = VK_FORMAT_R8G8B8A8_SRGB", "TEXTURE_FORMAT = VK_FORMAT_R8G8B8A8_UNORM"), failed: ["image", "check:textures"] },
+  { lesson: "srgb", name: "a color from the code that is not converted", region: "to-linear", change: () => "return color;", failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

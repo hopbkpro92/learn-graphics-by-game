@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Một pixel trong file PNG có giá trị 128 trên 255. Trên màn hình, nó phát ra bao nhiêu ánh sáng so với màu trắng?",
+      "en": "A pixel in a PNG file has the value 128 out of 255. On the screen, how much light does it give off, compared to white?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Khoảng 50%",
+          "en": "About 50%"
+        },
+        "explanation": {
+          "vi": "Nó trông như xám vừa, vì mắt nhạy với vùng tối hơn. Nhưng lượng ánh sáng thật thì khác.",
+          "en": "It looks like a medium gray, because the eye is more sensitive in the dark. But the real amount of light is different."
+        }
+      },
+      {
+        "text": {
+          "vi": "Khoảng 22%",
+          "en": "About 22%"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "sRGB dùng nhiều con số hơn cho vùng tối, nơi mắt phân biệt tốt hơn.",
+          "en": "sRGB spends more of its numbers on dark colors, where the eye sees differences better."
+        }
+      },
+      {
+        "text": {
+          "vi": "Khoảng 75%",
+          "en": "About 75%"
+        },
+        "explanation": {
+          "vi": "Đó là chiều ngược lại: 50% ánh sáng được lưu thành khoảng 188.",
+          "en": "That is the other direction: 50% of the light is stored as about 188."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn nạp texture với format `SRGB`, nhưng ảnh kết quả vẫn là `UNORM`. Kết quả trông thế nào?",
+      "en": "You load the textures with an `SRGB` format, but the target is still `UNORM`. What does the result look like?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Quá tối",
+          "en": "Too dark"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Màu tuyến tính được ghi thẳng vào ảnh. Màn hình tưởng đó là sRGB nên làm tối thêm lần nữa.",
+          "en": "Linear colors go straight into the picture. The screen takes them for sRGB, and darkens them once more."
+        }
+      },
+      {
+        "text": {
+          "vi": "Quá nhạt",
+          "en": "Too pale"
+        },
+        "explanation": {
+          "vi": "Nhạt là khi chỉ đổi ở đầu ra mà quên đổi ở đầu vào.",
+          "en": "It is pale when you convert the output but forget the input."
+        }
+      },
+      {
+        "text": {
+          "vi": "Đúng, vì texture đã được đổi",
+          "en": "Right, because the textures were converted"
+        },
+        "explanation": {
+          "vi": "Đổi một chiều thì phải có chiều ngược lại ở cuối.",
+          "en": "If you convert in one direction, you have to convert back at the end."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Một normal map là ảnh lưu hướng của bề mặt thay vì màu. Nên nạp nó với format nào?",
+      "en": "A normal map is a picture that stores directions of the surface instead of colors. Which format should it have?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "`SRGB`, như mọi ảnh khác",
+          "en": "`SRGB`, like any other picture"
+        },
+        "explanation": {
+          "vi": "GPU sẽ bẻ cong các con số, và mọi hướng đều bị lệch.",
+          "en": "The GPU would bend the numbers, and all directions would be off."
+        }
+      },
+      {
+        "text": {
+          "vi": "`UNORM`, vì các byte của nó không phải màu",
+          "en": "`UNORM`, because its bytes are not colors"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Chỉ dữ liệu là màu dành cho màn hình mới dùng `SRGB`. Hướng, độ nhám và độ cao thì không.",
+          "en": "Only colors made for a screen use `SRGB`. Directions, roughness and heights do not."
+        }
+      },
+      {
+        "text": {
+          "vi": "Format nào cũng như nhau",
+          "en": "It makes no difference"
+        },
+        "explanation": {
+          "vi": "Cùng số byte, nhưng shader đọc ra các giá trị khác nhau.",
+          "en": "They have the same number of bytes, but the shader reads different values."
+        }
+      }
+    ]
+  }
+]

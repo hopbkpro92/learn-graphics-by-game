@@ -249,6 +249,19 @@ test("a model shares vertices, except at sharp edges, and large numbers do not f
   await expect(stage.getByRole("row", { name: /^uint16_t/ })).toContainText("4464");
 });
 
+test("converting a color only once makes it too dark or too pale", async ({ page }) => {
+  await page.goto("/lessons/srgb", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Ghi vào ảnh" }).click();
+  const verdict = stage.getByRole("row", { name: /^So với ánh sáng thật/ }).locator("td");
+  await expect(verdict).toHaveText("đúng");
+  await stage.getByLabel("Texture là SRGB").uncheck();
+  await expect(verdict).toHaveText("quá sáng");
+  await stage.getByLabel("Texture là SRGB").check();
+  await stage.getByLabel("Ảnh kết quả là SRGB").uncheck();
+  await expect(verdict).toHaveText("quá tối");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
