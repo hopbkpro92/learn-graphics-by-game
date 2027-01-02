@@ -1,16 +1,103 @@
 :root {
+  color-scheme: light;
   /* The three corners of the first triangle, each with one meaning. */
   --action: #2450c8;
   --passed: #14703d;
   --error: #b3202a;
+  --on-action: #fff;
+  --on-passed: #fff;
+  --on-error: #fff;
+  --passed-soft: #e5f5eb;
+  --error-soft: #fdecec;
 
   --paper: #f4f6fb;
   --surface: #fff;
   --ink: #141a2e;
   --muted: #56607a;
   --line: #ccd3e3;
+  --off: #d9dfec;
   --editable: #fff3c9;
+  --aside: #e6ebf7;
+  --header: #141a2e;
+
+  --tok-comment: #56607a;
+  --tok-string: #14703d;
+  --tok-keyword: #2450c8;
+  --tok-number: #99400a;
+  --tok-type: #7a2a96;
+  --tok-constant: #0b6572;
+
+  /* Lightness of a vertex that is not passed yet, whose hue depends on the Lesson. */
+  --open-fill: 0.93;
+  --open-edge: 0.85;
+  --open-text: 0.4;
+
+  --round: 12px;
+  --round-large: 16px;
+  --round-vertex: 50%;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --action: #8fb0ff;
+  --passed: #6fd39a;
+  --error: #ff9494;
+  --on-action: #101629;
+  --on-passed: #0b2316;
+  --on-error: #2b0d10;
+  --passed-soft: #17352a;
+  --error-soft: #43212c;
+  --paper: #141a2e;
+  --surface: #1c2440;
+  --ink: #e6ebf7;
+  --muted: #a8b3cf;
+  --line: #3f4b70;
+  --off: #323d60;
+  --editable: #3a3418;
+  --aside: #222c4e;
+  --header: #0d1222;
+  --tok-comment: #a8b3cf;
+  --tok-string: #8fdcab;
+  --tok-keyword: #a9c0ff;
+  --tok-number: #ffb07a;
+  --tok-type: #dda6f5;
+  --tok-constant: #7fd6de;
+  --open-fill: 0.32;
+  --open-edge: 0.25;
+  --open-text: 0.87;
+}
+/* The sixteen colors of a fantasy console, mostly. */
+:root[data-theme="retro"] {
+  color-scheme: dark;
+  --action: #ffec27;
+  --passed: #00e436;
+  --error: #ff8fb8;
+  --on-action: #1d2b53;
+  --on-passed: #06260f;
+  --on-error: #2b0614;
+  --passed-soft: #0c4034;
+  --error-soft: #4f1d46;
+  --paper: #1d2b53;
+  --surface: #0e1633;
+  --ink: #fff1e8;
+  --muted: #c2c3d7;
+  --line: #83769c;
+  --off: #40406e;
+  --editable: #40265a;
+  --aside: #33265c;
+  --header: #0e1633;
+  --tok-comment: #b3b1cd;
+  --tok-string: #00e436;
+  --tok-keyword: #6cc6ff;
+  --tok-number: #ffa300;
+  --tok-type: #ff8fb8;
+  --tok-constant: #ffccaa;
+  --open-fill: 0.38;
+  --open-edge: 0.28;
+  --open-text: 0.92;
+  --round: 0;
+  --round-large: 0;
+  --round-vertex: 0;
 }
 
 * { box-sizing: border-box; }
@@ -24,7 +111,7 @@ body {
 
 main { max-width: 90rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
 article { max-width: 42rem; }
-::selection { background: #ffd95c; color: var(--ink); }
+::selection { background: #ffd95c; color: #141a2e; }
 
 h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 0.75rem; text-wrap: balance; }
 h2 { font-size: 1.375rem; font-weight: 800; text-wrap: balance; margin: 2.5rem 0 0.5rem; }
@@ -40,20 +127,22 @@ button {
   min-width: 9rem;
   padding: 0.5rem 1.5rem;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--round);
   background: var(--action);
-  color: #fff;
+  color: var(--on-action);
   cursor: pointer;
 }
 a { color: var(--action); }
-.site { background: var(--ink); }
+.site { background: var(--header); }
 .site > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; max-width: 90rem; margin: 0 auto; padding: 0.875rem 1.5rem; }
 .site a { color: #fff; font-weight: 800; text-decoration: none; }
 .languages { display: flex; gap: 1rem; }
 .languages button { min-width: 0; padding: 0.25rem 0; border-radius: 0; background: none; color: #b9c3de; font-weight: 400; }
 .languages button[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px #fff; }
 .site-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; color: #b9c3de; }
-.site-actions > button { min-width: 0; padding: 0.25rem 0; border-radius: 0; background: none; text-decoration: underline; text-underline-offset: 0.25em; }
+.site-actions > button { min-width: 0; padding: 0.25rem 0; border-radius: 0; background: none; color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+.theme select { padding: 0.25rem 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+.theme option { background: var(--surface); color: var(--ink); }
 .site :focus-visible { outline-color: #fff; }
 
 .home { text-align: center; }
@@ -78,7 +167,7 @@ a { color: var(--action); }
   width: var(--size);
   height: var(--size);
   padding-bottom: 6px;
-  border-radius: 50%;
+  border-radius: var(--round-vertex);
   background: oklch(0.55 0.17 var(--hue));
   box-shadow: inset 0 -6px oklch(0.42 0.14 var(--hue)), 0 0 0 6px var(--paper);
   color: #fff;
@@ -87,11 +176,11 @@ a { color: var(--action); }
   transition: translate 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms;
 }
 /* Not passed yet, once the Learner's progress is known. */
-.path .open .vertex { background: oklch(0.93 0.05 var(--hue)); box-shadow: inset 0 -6px oklch(0.85 0.08 var(--hue)), 0 0 0 6px var(--paper); color: oklch(0.4 0.13 var(--hue)); }
-.path .next .vertex { box-shadow: inset 0 -6px oklch(0.85 0.08 var(--hue)), 0 0 0 4px var(--paper), 0 0 0 8px oklch(0.55 0.17 var(--hue)); }
-.passed-mark { position: absolute; right: -0.25rem; bottom: -0.125rem; width: 1.75rem; fill: var(--passed); stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.path .open .vertex { background: oklch(var(--open-fill) 0.05 var(--hue)); box-shadow: inset 0 -6px oklch(var(--open-edge) 0.08 var(--hue)), 0 0 0 6px var(--paper); color: oklch(var(--open-text) 0.13 var(--hue)); }
+.path .next .vertex { box-shadow: inset 0 -6px oklch(var(--open-edge) 0.08 var(--hue)), 0 0 0 4px var(--paper), 0 0 0 8px oklch(0.55 0.17 var(--hue)); }
+.passed-mark { position: absolute; right: -0.25rem; bottom: -0.125rem; width: 1.75rem; fill: var(--passed); stroke: var(--on-passed); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .passed-mark path { fill: none; }
-.passed-mark.with-solution { fill: #fff; stroke: var(--passed); }
+.passed-mark.with-solution { fill: var(--surface); stroke: var(--passed); }
 .path a:hover .vertex { translate: 0 -3px; filter: brightness(1.1); }
 .path a:active .vertex { translate: 0 2px; }
 .path a:focus-visible { outline: none; }
@@ -111,19 +200,19 @@ a { color: var(--action); }
 .goal.left .goal-picture { right: calc(50% + var(--gap) / 2 - 3.75rem); }
 .first-triangle polygon { mix-blend-mode: screen; }
 
-.note { max-width: 42rem; margin: 0 0 2rem; padding: 0.75rem 1rem; border-radius: 12px; background: var(--editable); }
+.note { max-width: 42rem; margin: 0 0 2rem; padding: 0.75rem 1rem; border-radius: var(--round); background: var(--editable); }
 
 .question { margin: 1.5rem 0; }
 .question > p { margin: 0 0 0.5rem; }
 .question > p:first-child { font-weight: 600; }
-.question button { display: block; width: 100%; margin-bottom: 0.5rem; padding: 0.75rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 400; text-align: left; }
+.question button { display: block; width: 100%; margin-bottom: 0.5rem; padding: 0.75rem 1rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--surface); color: var(--ink); font-weight: 400; text-align: left; }
 .question button:hover { border-color: var(--muted); }
-.question button.passed { border-color: var(--passed); background: #e5f5eb; }
-.question button.not-passed { border-color: var(--error); background: #fdecec; }
+.question button.passed { border-color: var(--passed); background: var(--passed-soft); }
+.question button.not-passed { border-color: var(--error); background: var(--error-soft); }
 
-article > pre, .opengl pre { overflow-x: auto; margin: 1rem 0; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+article > pre, .opengl pre { overflow-x: auto; margin: 1rem 0; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); }
 
-.simulation { margin: 2rem 0; padding: 1.5rem; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); }
+.simulation { margin: 2rem 0; padding: 1.5rem; border: 2px solid var(--line); border-radius: var(--round-large); background: var(--surface); }
 .simulation h3 { margin: 0; font-size: 1.125rem; }
 .simulation p { margin: 0; }
 .simulation .not-a-run { color: var(--muted); font-size: 0.9375rem; }
@@ -131,7 +220,7 @@ article > pre, .opengl pre { overflow-x: auto; margin: 1rem 0; padding: 0.875rem
 .simulation li { margin: 0; counter-increment: step; }
 .simulation li button { min-width: 0; padding: 0.375rem 0.75rem; border: 2px solid var(--line); background: none; color: var(--ink); font-size: 0.9375rem; }
 .simulation li button::before { content: counter(step) ". "; }
-.simulation li button[aria-current] { border-color: var(--action); background: var(--action); color: #fff; }
+.simulation li button[aria-current] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 /* Room for the longest explanation, so the picture stays put from step to step. */
 .simulation .explanation { min-height: 3lh; margin-bottom: 1.5rem; }
 .simulation .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
@@ -147,12 +236,16 @@ article > table code { overflow-wrap: anywhere; }
 .simulation thead th { color: var(--muted); }
 .simulation input { width: 100%; accent-color: var(--action); }
 .simulation .fragment { transition: opacity 240ms, fill 240ms; }
+/* A drawn image looks the same in every theme. */
+.simulation .canvas { --ink: #141a2e; --line: #ccd3e3; }
 .simulation .grid { fill: none; stroke: var(--line); stroke-width: 0.04; }
 .simulation .edges { fill: none; stroke: var(--ink); stroke-width: 0.16; stroke-linejoin: round; }
 .simulation text { fill: #fff; font-size: 0.95px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
 .simulation .box rect { fill: #5b6685; transition: fill 240ms; }
 .simulation .box.now rect { fill: var(--action); }
+.simulation .box.now text { fill: var(--on-action); }
 .simulation .box.failed rect { fill: var(--error); }
+.simulation .box.failed text { fill: var(--on-error); }
 .simulation .box.later rect { fill: none; stroke: var(--line); stroke-width: 0.08; stroke-dasharray: 0.3; }
 .simulation .box.later text { fill: var(--muted); }
 .simulation .arrow { stroke: var(--muted); stroke-width: 0.12; }
@@ -167,11 +260,11 @@ article > table code { overflow-wrap: anywhere; }
 .simulation .check { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 600; }
 .simulation .check input { width: auto; flex: none; }
 .simulation .choice { display: block; font-weight: 600; }
-.simulation select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; font-weight: 400; }
+.simulation select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--surface); color: inherit; font: inherit; font-weight: 400; }
 .step-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-button[aria-disabled="true"] { background: var(--line); color: var(--muted); cursor: default; }
+button[aria-disabled="true"] { background: var(--off); color: var(--muted); cursor: default; }
 
-.opengl { margin: 2.5rem 0; padding: 1.5rem; border-radius: 16px; background: #e6ebf7; }
+.opengl { margin: 2.5rem 0; padding: 1.5rem; border-radius: var(--round-large); background: var(--aside); }
 .opengl h2 { margin-top: 0; }
 .opengl > :last-child { margin-bottom: 0; }
 
@@ -184,7 +277,7 @@ button[aria-disabled="true"] { background: var(--line); color: var(--muted); cur
 .help [role="alert"] { margin: 0.75rem 0 0; color: var(--error); font-weight: 600; }
 .solution figure { margin: 1rem 0; }
 .solution figcaption { margin-bottom: 0.25rem; color: var(--muted); font-size: 0.9375rem; }
-.solution pre { overflow-x: auto; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.solution pre { overflow-x: auto; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); }
 
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .lesson-nav span { display: block; color: var(--ink); }
@@ -199,28 +292,28 @@ button[aria-disabled="true"] { background: var(--line); color: var(--muted); cur
 
 .challenge > * { min-width: 0; }
 .file-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.file-tabs button { min-width: 0; padding: 0.375rem 1rem; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; color: var(--muted); font: 0.875rem/1.5 var(--mono); }
+.file-tabs button { min-width: 0; padding: 0.375rem 1rem; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--round) var(--round) 0 0; background: none; color: var(--muted); font: 0.875rem/1.5 var(--mono); }
 .file-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
 .file-tabs small { margin-left: 0.5rem; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-weight: 400; color: var(--muted); }
 .error-count { margin-left: 0.5rem; color: var(--error); font-weight: 600; }
 .file-body { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr); max-height: 75vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); padding-block: 0.75rem; tab-size: 4; }
 .code-line { display: block; min-height: 1lh; }
-.tok-comment { color: #56607a; }
-.tok-string { color: #14703d; }
-.tok-keyword { color: #2450c8; }
-.tok-number { color: #99400a; }
-.tok-type { color: #7a2a96; }
-.tok-constant { color: #0b6572; }
+.tok-comment { color: var(--tok-comment); }
+.tok-string { color: var(--tok-string); }
+.tok-keyword { color: var(--tok-keyword); }
+.tok-number { color: var(--tok-number); }
+.tok-type { color: var(--tok-type); }
+.tok-constant { color: var(--tok-constant); }
 .segment { display: flex; }
 .segment.region { background: var(--editable); box-shadow: inset 3px 0 var(--action); }
 .line-numbers { flex: none; width: 3.5rem; padding-right: 1rem; text-align: right; color: var(--muted); user-select: none; }
 .line-number { display: block; }
-.line-number.error { margin-right: -0.5rem; padding-right: 0.5rem; background: var(--error); color: #fff; }
+.line-number.error { margin-right: -0.5rem; padding-right: 0.5rem; background: var(--error); color: var(--on-error); }
 /* The text area lies exactly over its colored copy. Only the caret and the selection come from it. */
 .editable { flex: 1; display: grid; }
 .editable > * { grid-area: 1 / 1; padding-right: 2ch; }
 textarea { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; caret-color: var(--ink); tab-size: inherit; white-space: pre; resize: none; overflow: hidden; }
-textarea::selection { background: rgb(36 80 200 / 0.28); color: transparent; }
+textarea::selection { background: color-mix(in srgb, var(--action) 28%, transparent); color: transparent; }
 @media (forced-colors: active) {
   textarea { color: CanvasText; }
   .editable pre { visibility: hidden; }
@@ -229,12 +322,12 @@ textarea::selection { background: rgb(36 80 200 / 0.28); color: transparent; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 button.quiet { min-width: 0; background: none; box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
 button.quiet[aria-disabled="true"] { color: var(--muted); }
-dialog { max-width: 28rem; padding: 1.5rem; border: 0; border-radius: 16px; color: var(--ink); }
+dialog { max-width: 28rem; padding: 1.5rem; border: 0; border-radius: var(--round-large); background: var(--surface); color: var(--ink); }
 dialog p { margin: 0 0 1.25rem; }
 .login { width: min(26rem, calc(100vw - 2rem)); }
 .login h2 { margin: 0 0 0.5rem; }
 .login label { display: block; margin-bottom: 1rem; font-weight: 600; }
-.login input { display: block; width: 100%; margin-top: 0.25rem; padding: 0.625rem 0.75rem; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; font-weight: 400; }
+.login input { display: block; width: 100%; margin-top: 0.25rem; padding: 0.625rem 0.75rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--surface); color: inherit; font: inherit; font-weight: 400; }
 .login [role="alert"] { margin: 0; color: var(--error); font-weight: 600; }
 .login [role="alert"]:not(:empty) { margin-bottom: 1rem; }
 dialog::backdrop { background: rgb(20 26 46 / 0.5); }
@@ -250,7 +343,7 @@ button:disabled { background: var(--muted); cursor: progress; }
 .verdict { font-size: 1.25rem; font-weight: 600; margin: 1rem 0 0.25rem; }
 .verdict.passed { color: var(--passed); }
 .verdict.not-passed { color: var(--error); }
-.passed-note { margin: 0.5rem 0 1rem; padding: 0.875rem 1rem; border: 2px solid var(--passed); border-radius: 12px; background: #e5f5eb; }
+.passed-note { margin: 0.5rem 0 1rem; padding: 0.875rem 1rem; border: 2px solid var(--passed); border-radius: var(--round); background: var(--passed-soft); }
 .criteria { margin: 0 0 1rem; padding: 0; list-style: none; }
 .criteria .passed strong { color: var(--passed); }
 .criteria .not-passed strong { color: var(--error); }
@@ -304,4 +397,40 @@ button:disabled { background: var(--muted); cursor: progress; }
   h1 { font-size: 1.75rem; }
   .challenge { grid-template-columns: minmax(0, 1fr); }
   .output { position: static; max-height: none; }
+}
+
+/* Retro: the path is a world map with a dotted road, and panels are the dialog boxes of an old console game.
+   Only short texts use the pixel font. Lesson text and code stay easy to read. */
+[data-theme="retro"] {
+  --pixel: VT323, var(--mono);
+  --bevel: color-mix(in srgb, #000 32%, transparent);
+}
+[data-theme="retro"] :is(h1, h2, h3, .vertex, .verdict, .site, .path .label, .lesson-number) { font-family: var(--pixel); font-weight: 400; letter-spacing: 0; font-variant-ligatures: none; }
+[data-theme="retro"] h1 { font-size: 3.25rem; line-height: 1; }
+[data-theme="retro"] h2 { font-size: 2rem; line-height: 1.1; }
+[data-theme="retro"] .home h2 { font-size: 2.5rem; line-height: 1; }
+[data-theme="retro"] :is(h3, .simulation h3, .verdict) { font-size: 1.625rem; line-height: 1.2; }
+[data-theme="retro"] :is(.site, .lesson-number) { font-size: 1.375rem; line-height: 1.3; }
+[data-theme="retro"] .site :is(a, button) { font-weight: 400; }
+[data-theme="retro"] .site a { color: var(--action); }
+[data-theme="retro"] .path .label { font-size: 1.5rem; line-height: 1.05; }
+[data-theme="retro"] .path small { font-size: 1.25rem; }
+
+[data-theme="retro"] .path .vertex { --frame: var(--ink); padding: 0 0 4px; box-shadow: inset -6px -6px var(--bevel), 0 -4px var(--frame), 0 4px var(--frame), -4px 0 var(--frame), 4px 0 var(--frame); font-size: 2.75rem; line-height: 1; }
+[data-theme="retro"] .path .open .vertex { --frame: var(--line); }
+[data-theme="retro"] .path .next .vertex { --frame: var(--action); }
+[data-theme="retro"] .strip line { stroke: var(--ink); stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: 8 10; }
+[data-theme="retro"] .passed-mark { right: -0.75rem; bottom: -0.75rem; }
+
+[data-theme="retro"] :is(.actions, .step-buttons, .player) button, [data-theme="retro"] .simulation li button { font: 400 1.375rem/1.2 var(--pixel); font-variant-ligatures: none; }
+[data-theme="retro"] .simulation .box rect { rx: 0; }
+[data-theme="retro"] :is(.actions, .step-buttons, .player) button { box-shadow: inset -4px -4px var(--bevel); }
+[data-theme="retro"] :is(.actions, .step-buttons, .player) button:active { box-shadow: inset 4px 4px var(--bevel); }
+[data-theme="retro"] :is(.actions, .player) button.quiet { box-shadow: inset 0 0 0 2px var(--line); }
+
+[data-theme="retro"] :is(.simulation, .opengl, .note, .passed-note, dialog) { border: 0; box-shadow: 0 -4px var(--line), 0 4px var(--line), -4px 0 var(--line), 4px 0 var(--line); }
+[data-theme="retro"] .passed-note { --line: var(--passed); margin-block: 1rem 1.5rem; }
+@media (max-width: 60rem) {
+  [data-theme="retro"] h1 { font-size: 2.25rem; }
+  [data-theme="retro"] .home h2 { font-size: 2rem; }
 }

@@ -48,7 +48,7 @@ export function ShaderSimulation({ locale }: { locale: Locale }) {
     <SteppedSimulation locale={locale} title={t.title} steps={t.steps}>
       {(step) => (
         <>
-          <svg viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} role="img" aria-label={`${t.picture}. ${t.steps[step].name}`}>
+          <svg className="canvas" viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} role="img" aria-label={`${t.picture}. ${t.steps[step].name}`}>
             <rect width={SIZE} height={SIZE} fill={step === 0 ? "#fff" : "#aab6d3"} />
             {step === 3 && Array.from({ length: SIZE }, (_, row) => <rect key={row} y={row} width={SIZE} height="1.01" fill={rgb(skyAt(uvOf(row)))} />)}
             <path className="grid" d={Array.from({ length: SIZE + 1 }, (_, i) => `M${i} 0V${SIZE}M0 ${i}H${SIZE}`).join("")} />

@@ -82,7 +82,7 @@ export function PipelineSimulation({ locale }: { locale: Locale }) {
     <SteppedSimulation locale={locale} title={t.title} steps={t.steps}>
       {(step) => (
         <>
-          <svg viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} role="img" aria-label={`${t.picture}. ${t.results(fragments.length)[step]}`}>
+          <svg className="canvas" viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} role="img" aria-label={`${t.picture}. ${t.results(fragments.length)[step]}`}>
             <rect width={SIZE} height={SIZE} fill={step === 5 ? CLEAR_COLOR : "#fff"} />
             {fragments.map(({ x, y, weights }) => (
               <rect key={`${x},${y}`} className="fragment" x={x} y={y} width="1" height="1" opacity={step >= 3 ? 1 : 0} fill={step >= 4 ? colorOf(weights) : "#aab6d3"} />
