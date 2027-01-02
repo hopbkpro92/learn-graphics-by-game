@@ -1,15 +1,17 @@
-import { listLessons, loadChallenge, loadLesson, localize } from "@lgbg/content";
+import { listLessons, loadChallenge, loadLesson, loadSolution, localize, type Challenge, type Locale } from "@lgbg/content";
 import { evaluate } from "@mdx-js/mdx";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
+import { runsUntilSolution, type Progress } from "../../../server/progress.ts";
 import { CodeLines, highlight } from "../../highlight";
 import { currentProgress } from "../../current-progress";
 import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
 import { SIMULATIONS } from "../../simulations";
 import { ChallengePanel } from "./challenge-panel";
+import { Help, type HelpContent } from "./help";
 import { OpenGLComparison } from "./opengl-comparison";
 import { Questions } from "./questions";
 
@@ -19,6 +21,21 @@ export const dynamic = "force-dynamic";
 function LessonCode({ className, children }: { className?: string; children?: unknown }) {
   const text = String(children);
   return <code>{className ? <CodeLines lines={highlight(text.trimEnd())} /> : text}</code>;
+}
+
+/** Whatever this returns reaches the browser, so nothing that is still closed may be in it. */
+async function openedHelp(challenge: Challenge, locale: Locale, progress: Progress | undefined): Promise<HelpContent> {
+  const textOf = (text: Challenge["hints"][number]) => localize(text, locale, challenge.id);
+  return {
+    locale,
+    hints: challenge.hints.slice(0, progress?.hintsOpened ?? 0).map(textOf),
+    hintCount: challenge.hints.length,
+    solution: progress?.solutionOpened
+      ? { note: challenge.solutionNote && textOf(challenge.solutionNote), parts: await loadSolution(challenge) }
+      : null,
+    runsUntilSolution: runsUntilSolution(progress),
+    passed: progress?.status.startsWith("passed") ?? false,
+  };
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -64,6 +81,7 @@ export default async function LessonPage({ params }: Props) {
         sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height }}
         checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
       />
+      <Help key={`help-${slug}`} locale={locale} challengeId={challenge.id} help={await openedHelp(challenge, lesson.locale, own)} />
       <nav className="lesson-nav" aria-label="Lesson">
         {previous && <Link href={`/lessons/${previous.slug}`}>{t.previousLesson}<span lang={previous.locale}>{previous.title}</span></Link>}
         <Link href="/">{t.lessonList}</Link>

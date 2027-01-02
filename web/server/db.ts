@@ -18,7 +18,7 @@ const MIGRATIONS = [
      name text NOT NULL,
      expires_at timestamptz NOT NULL
    );`,
-  // A row exists from the first Run on. "passed" says how: on the Learner's own, or after opening the Solution.
+  // A row exists from the first Run or Hint on. "passed" says how: on the Learner's own, or after opening the Solution.
   `CREATE TABLE progress (
      learner_id integer NOT NULL REFERENCES learners ON DELETE CASCADE,
      challenge_id text NOT NULL,
@@ -27,6 +27,7 @@ const MIGRATIONS = [
      solution_opened boolean NOT NULL DEFAULT false,
      PRIMARY KEY (learner_id, challenge_id)
    );`,
+  `ALTER TABLE progress ADD COLUMN hints_opened integer NOT NULL DEFAULT 0;`,
 ];
 
 async function migrate() {

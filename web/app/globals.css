@@ -150,6 +150,17 @@ button[aria-disabled="true"] { background: var(--line); color: var(--muted); cur
 .opengl h2 { margin-top: 0; }
 .opengl > :last-child { margin-bottom: 0; }
 
+.help { max-width: 42rem; margin-top: 2.5rem; }
+.help h2 { margin-top: 0; }
+.hints { padding-left: 1.5rem; }
+.help .actions { margin-top: 1rem; }
+.help .actions:empty { display: none; }
+.help .later { margin: 0.75rem 0 0; color: var(--muted); }
+.help [role="alert"] { margin: 0.75rem 0 0; color: var(--error); font-weight: 600; }
+.solution figure { margin: 1rem 0; }
+.solution figcaption { margin-bottom: 0.25rem; color: var(--muted); font-size: 0.9375rem; }
+.solution pre { overflow-x: auto; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .lesson-nav span { display: block; color: var(--ink); }
 

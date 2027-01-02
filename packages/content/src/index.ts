@@ -1,6 +1,6 @@
 // Reads Lessons and Challenges from content files. Shared by web (to show) and the Run service (to assemble).
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, parse } from "node:path";
 
 export type Segment =
   | { kind: "fixed"; text: string }
@@ -132,6 +132,21 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
     solutionNote: config.solutionNote ?? null,
     expectedImagePath: join(dir, "expected.png"),
   };
+}
+
+/** One file per region, named after the region, in the order of the Starter Code. */
+export async function loadSolution({ files, expectedImagePath }: Challenge): Promise<{ file: string; region: string; code: string }[]> {
+  const dir = join(dirname(expectedImagePath), "solution");
+  const names = new Map((await readdir(dir)).map((name) => [parse(name).name, name]));
+  return Promise.all(
+    files.flatMap((file) =>
+      Object.keys(regionsOf([file])).map(async (region) => {
+        const name = names.get(region);
+        if (!name) throw new Error(`The Solution in ${dir} has nothing for region ${region}`);
+        return { file: file.name, region, code: await readText(join(dir, name)) };
+      }),
+    ),
+  );
 }
 
 function readChecks(challengeId: string, config: { image: unknown; checks?: Partial<Check>[] }): Check[] {

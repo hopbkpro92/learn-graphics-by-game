@@ -1,20 +1,13 @@
-import { readdir, readFile } from "node:fs/promises";
-import { parse } from "node:path";
-import { loadChallenge, regionsOf } from "../../packages/content/src/index.ts";
+import { loadChallenge, loadSolution, regionsOf } from "../../packages/content/src/index.ts";
 
-export async function starterRegions(challengeId: string) {
+async function load(challengeId: string) {
   const challenge = await loadChallenge(challengeId);
   if (!challenge) throw new Error(`No Challenge ${challengeId}`);
-  return regionsOf(challenge.files);
+  return challenge;
 }
 
-/** A Solution is one file per region, named after the region. */
+export const starterRegions = async (challengeId: string) => regionsOf((await load(challengeId)).files);
+
 export async function solutionRegions(challengeId: string): Promise<Record<string, string>> {
-  const challenge = await loadChallenge(challengeId);
-  if (!challenge) throw new Error(`No Challenge ${challengeId}`);
-  const dir = new URL("solution/", `file://${challenge.expectedImagePath}`);
-  const files = await readdir(dir);
-  return Object.fromEntries(
-    await Promise.all(files.map(async (file) => [parse(file).name, await readFile(new URL(file, dir), "utf8")])),
-  );
+  return Object.fromEntries((await loadSolution(await load(challengeId))).map(({ region, code }) => [region, code]));
 }
