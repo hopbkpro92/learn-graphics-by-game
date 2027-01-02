@@ -12,7 +12,7 @@ kết quả = màu mới * alpha + màu cũ * (1 - alpha)
 
 <SmokeSimulation />
 
-Vì vậy hãy vẽ vật rắn trước, rồi đến khói, rồi đến lửa. Nếu vẽ khói sau cùng, nó sẽ làm ngọn lửa tối đi.
+Vì vậy hãy vẽ vật rắn trước, rồi đến khói, rồi đến lửa. Nếu vẽ khói sau cùng, nó sẽ làm ngọn lửa tối đi. Ở đây khói bắt đầu phía trên ngọn lửa rồi trôi đi, nên lửa phải giữ nguyên độ sáng.
 
 ## Khói không được dừng lại ở một đường thẳng
 
@@ -44,4 +44,6 @@ Trong OpenGL, alpha blending là `glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALP
 2. **`softness`** <Slang>trong `smoke.slang`</Slang><Glsl>trong `smoke.frag`</Glsl>: khoảng cách tính bằng mét giữa khói và vật rắn, chia cho `SOFT`, và giữ trong khoảng từ 0 đến 1.
 3. **`letShadersReadDepth`** trong `main.cpp`: giờ shader của bạn đọc depth, nên Vulkan báo lỗi. Hãy thêm barrier.
 
-Hãy bấm Run sau mỗi bước. Xong bài này là bạn hoàn thành Milestone D.
+Hãy bấm Run sau mỗi bước. Lúc đầu, khói là một khối đen: cả hai hệ số vẫn bằng 0, nên không còn lại gì của cả hai màu.
+
+Xong bài này là bạn hoàn thành Milestone D.

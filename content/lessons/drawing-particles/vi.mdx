@@ -23,6 +23,8 @@ kết quả = màu mới * srcFactor + màu cũ * dstFactor
 
 Ánh sáng thì cộng vào nhau, nên tia lửa cần `ONE` và `ONE`. Đây là **additive blending**. Chỗ nào độ sáng bằng 0 thì không có gì được cộng vào, và bạn nhìn thấy cảnh phía sau.
 
+Trong pipeline, bạn bật nó bằng `blendEnable`. Hai hệ số có tên là `srcColorBlendFactor` và `dstColorBlendFactor`.
+
 ## Kiểm tra depth, nhưng không ghi
 
 Tia lửa ở sau thùng gỗ phải bị che, nên việc **kiểm tra** depth vẫn bật. Nhưng tia này không được che tia khác. Nếu nó ghi depth, cả hình vuông sẽ ghi, kể cả những góc mà bạn không nhìn thấy gì. Vì vậy bạn tắt việc **ghi** depth.
@@ -47,4 +49,4 @@ Nhà kho giờ nằm trong `warehouse.h`, và một thùng phuy đã mở nắp.
 2. **`createSparkPipeline`** trong `main.cpp`: cộng màu, và không ghi depth.
 3. **`memoryBarrier`** trong `main.cpp`: như ở Lesson trước, nhưng giờ vertex **shader** là bên đọc các hạt.
 
-Hãy bấm Run sau mỗi bước.
+Hãy bấm Run sau mỗi bước. Sau bước đầu tiên, tia lửa là những hình vuông viền đen, vì màu chưa được cộng. Đến khi xong bước thứ ba, Vulkan vẫn báo thiếu barrier.

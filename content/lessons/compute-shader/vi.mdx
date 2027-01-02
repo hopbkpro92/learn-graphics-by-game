@@ -35,7 +35,7 @@ layout(local_size_x = 8, local_size_y = 8) in;
 void main() { ... gl_GlobalInvocationID.xy ... }
 ```
 
-`gl_GlobalInvocationID` là số thứ tự của thread tính trên mọi workgroup, nên nó cũng chính là pixel.
+`gl_GlobalInvocationID` là số thứ tự của thread tính trên mọi workgroup, nên nó cũng chính là pixel. Server biên dịch `main` với tên `computeMain`, nên `main.cpp` dùng tên đó.
 
 </Glsl>
 
@@ -73,4 +73,4 @@ Chương trình tô xanh cả ảnh trước. Chỗ nào còn xanh là chỗ ch�
 2. **`vkCmdDispatch`** trong `main.cpp`: khởi động vừa đúng số workgroup mà ảnh cần.
 3. **`glow`** <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.comp`</Glsl>: bằng 1 ở giữa, giảm dần về 0 ở khoảng cách 1, rồi bình phương.
 
-Hãy bấm Run sau mỗi bước.
+Hãy bấm Run sau mỗi bước. Sau bước đầu tiên, chỉ một góc rất nhỏ chuyển sang đen. Sau bước thứ hai, cả ảnh đều đen. Như vậy là đúng: mọi pixel đã được tính, nhưng `glow` vẫn bằng 0.

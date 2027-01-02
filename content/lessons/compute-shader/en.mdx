@@ -35,7 +35,7 @@ layout(local_size_x = 8, local_size_y = 8) in;
 void main() { ... gl_GlobalInvocationID.xy ... }
 ```
 
-`gl_GlobalInvocationID` is the number of the thread across all workgroups, so it is also the pixel.
+`gl_GlobalInvocationID` is the number of the thread across all workgroups, so it is also the pixel. Our server compiles `main` under the name `computeMain`, so `main.cpp` uses that name.
 
 </Glsl>
 
@@ -73,4 +73,4 @@ The program first fills the picture with blue. Whatever stays blue, nobody has c
 2. **`vkCmdDispatch`** in `main.cpp`: start exactly as many workgroups as the picture needs.
 3. **`glow`** <Slang>in `shader.slang`</Slang><Glsl>in `shader.comp`</Glsl>: 1 in the middle, going down to 0 at a distance of 1, and squared.
 
-Press Run after each step.
+Press Run after each step. After the first one, only a tiny corner turns black. After the second one, the whole picture is black. That is right: every pixel is calculated, but `glow` is still 0.

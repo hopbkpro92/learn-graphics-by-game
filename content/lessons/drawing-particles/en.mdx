@@ -23,6 +23,8 @@ result = new color * srcFactor + old color * dstFactor
 
 Light adds up, so sparks need `ONE` and `ONE`. This is **additive blending**. Where the glow is 0, nothing is added, and you see the scene behind it.
 
+In the pipeline, you switch this on with `blendEnable`. The two factors are called `srcColorBlendFactor` and `dstColorBlendFactor`.
+
 ## Test depth, but do not write it
 
 A spark behind a crate must be hidden, so the depth **test** stays on. But a spark must not hide another one. If it wrote its depth, its whole square would do so, even the corners where you see nothing. So you turn off depth **writing**.
@@ -47,4 +49,4 @@ The warehouse is now in `warehouse.h`, and one of the drums is open. The sparks 
 2. **`createSparkPipeline`** in `main.cpp`: add the colors, and do not write depth.
 3. **`memoryBarrier`** in `main.cpp`: as in the last Lesson, but now the vertex **shader** reads the particles.
 
-Press Run after each step.
+Press Run after each step. After the first one, the sparks are squares with black edges, because nothing is added yet. Until the third one is done, Vulkan reports the missing barrier.

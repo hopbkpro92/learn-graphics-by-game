@@ -30,7 +30,7 @@ void main() {
     color = mix(vec3(1, 0.5, 0.12), vec3(1, 0.08, 0.01), life) * (1 - life);
     vec3 corner = p.position;
     // >>> edit: billboard-glsl
-    // Move the corner away from the middle: to the right by place.x, up by place.y, both times `size`
+    // Move the corner away from the middle: to the right by place.x, up by place.y, each multiplied by `size`
     // <<< edit
     gl_Position = camera.viewProjection * vec4(corner, 1);
 }

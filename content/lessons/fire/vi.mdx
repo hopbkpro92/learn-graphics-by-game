@@ -16,7 +16,7 @@ Cùng đầu vào thì luôn cùng kết quả. Điều đó có ích: lần Run
 
 ## Hạt già trông khác hạt trẻ
 
-`life` đi từ 0 lúc sinh ra đến 1 lúc tắt. Có hai thứ phụ thuộc vào nó:
+`life` là tuổi chia cho thời gian sống. Nó đi từ 0 lúc sinh ra đến 1 lúc tắt. Có hai thứ phụ thuộc vào nó:
 
 - **Màu**: lúc đầu vàng cam, về sau đỏ sẫm. Nó cũng mờ dần về 0, để không hạt nào biến mất đột ngột.
 - **Kích thước**: lúc đầu lớn, về cuối nhỏ. Nhờ vậy ngọn lửa nhọn dần lên trên.
@@ -43,4 +43,4 @@ Nếu thùng gỗ không được chiếu sáng, ngọn lửa trông như dán l
 2. **`vertexMain`** <Slang>trong `particles.slang`</Slang><Glsl>trong `particles.vert`</Glsl>: cho màu và kích thước phụ thuộc vào `life`.
 3. **`fireLight`** trong `main.cpp`: cho ánh sáng nhấp nháy, bằng hai sóng sin.
 
-Hãy bấm Run sau mỗi bước. Sau bước đầu tiên, bạn sẽ thấy một cột sáng chói: lửa trông như vậy khi không có gì mờ đi.
+Hãy bấm Run sau mỗi bước. Sau bước đầu tiên, bạn sẽ thấy một cột sáng chói: lửa trông như vậy khi không có gì mờ đi. Sau bước thứ hai, ngọn lửa trông đã xong, nhưng ánh sáng của nó chưa nhấp nháy.

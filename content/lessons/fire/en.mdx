@@ -16,7 +16,7 @@ The same input always gives the same result. This is useful: every Run draws exa
 
 ## Old particles look different
 
-`life` goes from 0 at birth to 1 at the end. Two things depend on it:
+`life` is the age divided by the lifetime. It goes from 0 at birth to 1 at the end. Two things depend on it:
 
 - **Color**: yellow-orange in the beginning, dark red later. It also fades to 0, so that no particle disappears suddenly.
 - **Size**: large in the beginning, small at the end. This makes the flame pointed.
@@ -43,4 +43,4 @@ Nothing here is special to Vulkan. In OpenGL, you would write the same compute s
 2. **`vertexMain`** <Slang>in `particles.slang`</Slang><Glsl>in `particles.vert`</Glsl>: let its color and its size depend on `life`.
 3. **`fireLight`** in `main.cpp`: let the light flicker, with two sine waves.
 
-Press Run after each step. After the first one, you get a blinding column: that is what fire looks like when nothing fades.
+Press Run after each step. After the first one, you get a blinding column: that is what fire looks like when nothing fades. After the second one, the fire looks finished, but its light does not flicker yet.
