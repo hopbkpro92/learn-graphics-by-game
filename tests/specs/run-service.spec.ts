@@ -115,6 +115,8 @@ const MISTAKES: Mistake[] = [
   { lesson: "soft-shadows", name: "no depth bias", region: "depth-bias", change: replace("2.0f, 0.0f, 3.0f", "0.0f, 0.0f, 0.0f"), failed: ["image"] },
   { lesson: "soft-shadows", name: "a sampler that does not blend", region: "shadow-sampler", change: replace("LINEAR", "NEAREST"), failed: ["image", "check:blend"] },
   { lesson: "soft-shadows", name: "only one place in the map", region: "soft", change: () => "return shadowMap.SampleCmpLevelZero(seen.xy * 0.5 + 0.5, seen.z);", failed: ["image"] },
+  { lesson: "compute", name: "drawing while the compute shader still writes", region: "before-drawing", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
+  { lesson: "compute", name: "changing the buffer while the last frame still reads it", region: "after-last-frame", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {
@@ -246,9 +248,9 @@ test.describe("what a Challenge gives the program", () => {
     expect(result).toMatchObject({ status: "passed", validationErrors: [] });
   });
 
-  test("a 3D model and a function to read it", async ({ request }) => {
+  for (const open of [false, true]) test(`a 3D model and a function to read it: ${open ? "the open drum" : "the drum"}`, async ({ request }) => {
     const result = await run(request, "upload", { "first-write": "", "second-write": `
-      const Model barrel = loadModel("barrel.glb");
+      const Model barrel = loadModel("${open ? "open-barrel" : "barrel"}.glb");
       if (barrel.vertices.empty() || barrel.indices.empty() || barrel.indices.size() / 3 > 10000) return 2;
       float top = 0;
       for (uint32_t index : barrel.indices) if (index >= barrel.vertices.size()) return 3;
@@ -263,7 +265,10 @@ test.describe("what a Challenge gives the program", () => {
         const glm::vec3 a = glm::make_vec3(corner[0]->position), b = glm::make_vec3(corner[1]->position), c = glm::make_vec3(corner[2]->position);
         for (const ModelVertex* vertex : corner) if (glm::dot(glm::cross(b - a, c - a), glm::make_vec3(vertex->normal)) <= 0) return 6;
       }
-      if (std::abs(top - 1.2f) > 0.001f) return 7;` });
+      if (std::abs(top - 1.2f) > 0.001f) return 7;
+      const bool hollow = std::any_of(barrel.vertices.begin(), barrel.vertices.end(), [](const ModelVertex& vertex) { // The inside of the wall, near the bottom
+        return std::abs(vertex.position[1] - 0.05f) < 0.001f && vertex.position[0] * vertex.normal[0] + vertex.position[2] * vertex.normal[2] < -0.1f; });
+      if (hollow != ${open}) return 8;` });
     expect(result.steps.at(-1)).toMatchObject({ name: "run", exitCode: 0 });
   });
 
@@ -422,6 +427,17 @@ test.describe("statuses", () => {
     expect(result.diagnostics).toEqual([
       { file: "shader.vert", line: await lineOf("slang-shaders", regions, "shader.vert", "nope", "glsl"), column: 1, message: "'nope' : undeclared identifier" },
       { file: "shader.frag", line: await lineOf("slang-shaders", regions, "shader.frag", "oops", "glsl"), column: 1, message: "'oops' : undeclared identifier" },
+    ]);
+  });
+
+  test("errors in a second shader file, with a compute shader, point at the lines the Learner sees", async ({ request }) => {
+    const slang = { ...(await solutionRegions("compute")), grow: "bars[id.x] += oops;" };
+    expect((await run(request, "compute", slang)).diagnostics).toEqual([
+      { file: "grow.slang", line: await lineOf("compute", slang, "grow.slang", "oops"), column: 15, message: expect.stringContaining("oops") },
+    ]);
+    const glsl = { ...(await solutionRegions("compute", "glsl")), "grow-glsl": "\nbars[0] = uint(oops);" };
+    expect((await run(request, "compute", glsl, "glsl")).diagnostics).toEqual([
+      { file: "grow.comp", line: await lineOf("compute", glsl, "grow.comp", "oops", "glsl"), column: 1, message: "'oops' : undeclared identifier" },
     ]);
   });
 

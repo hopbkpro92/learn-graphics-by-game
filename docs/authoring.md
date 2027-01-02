@@ -174,9 +174,9 @@ Chỉ `main.cpp` và các file shader được biên dịch trực tiếp, nên 
 
 Learner chọn viết shader bằng Slang hay GLSL, nên mọi Lesson có `shader.slang` phải có cả bản GLSL. Test báo lỗi nếu thiếu.
 
-1. Viết `starter/shader.vert` và `starter/shader.frag` cạnh `shader.slang`. Cả hai bắt đầu từ `main`.
+1. Viết `starter/shader.vert` và `starter/shader.frag` cạnh `shader.slang`, và `starter/shader.comp` nếu có compute shader. File nào cũng bắt đầu từ `main`. Challenge chỉ có compute shader thì chỉ cần `shader.comp`.
 2. Đặt tên vùng được sửa khác với bản Slang, thường là thêm `-glsl`, và viết lời giải cho nó: `solution/fragment-glsl.frag`.
-3. Thêm `"glsl": {}` vào `challenge.json`. `files` vẫn ghi `shader.slang`; trang tự thay bằng hai file GLSL.
+3. Thêm `"glsl": {}` vào `challenge.json`. `files` vẫn ghi `shader.slang`; trang tự thay bằng các file GLSL có trong `starter/`.
 4. Nếu Hint hoặc lời giải thích nhắc đến cú pháp, ghi bản GLSL vào đó. `null` nghĩa là dùng lại Hint chung:
 
 ```json
@@ -186,7 +186,9 @@ Learner chọn viết shader bằng Slang hay GLSL, nên mọi Lesson có `shade
 }
 ```
 
-`main.cpp` dùng chung cho cả hai: nó đọc `shader.spv`, trong đó có `vertexMain` và `fragmentMain`. Hai bản phải vẽ ra cùng một ảnh, vì chúng dùng chung `expected.png`.
+`main.cpp` dùng chung cho cả hai: nó đọc `shader.spv`, trong đó có `vertexMain` và `fragmentMain`, và `computeMain` nếu có compute shader. Nếu cần hai bộ shader, thêm file khác vào `files`: `particles.slang` (hoặc `particles.vert`, `particles.frag`, `particles.comp`) thành `particles.spv`. Với Slang, mỗi hàm chính phải có `[shader("vertex")]`, `[shader("fragment")]` hoặc `[shader("compute")]`. Hai bản phải vẽ ra cùng một ảnh, vì chúng dùng chung `expected.png`.
+
+Validation tìm barrier còn thiếu theo cách shader khai báo buffer, không theo việc shader thật sự làm gì. Nên shader nào chỉ đọc một storage buffer thì khai báo nó là chỉ đọc: `StructuredBuffer` trong Slang, `readonly buffer` trong GLSL. Nếu không, validation coi như shader đó cũng ghi và báo lỗi. Nếu cả hai nằm trong một file Slang, khai báo hai biến với hai binding cùng trỏ đến buffer đó, một cho compute shader (`RWStructuredBuffer`) và một cho shader vẽ (`StructuredBuffer`).
 
 Trong bài viết, đặt phần chỉ đúng với một ngôn ngữ vào `<Slang>...</Slang>` hoặc `<Glsl>...</Glsl>`. Thẻ dùng được giữa câu; nếu bên trong có nhiều đoạn thì để một dòng trống sau thẻ mở và trước thẻ đóng. `<ShaderLanguage />` đặt thêm một nút chọn vào bài viết.
 
@@ -218,4 +220,4 @@ Model 3D cũng khai báo trong `assets`, ở dạng glTF một file (`.glb`):
 Model barrel = loadModel("barrel.glb"); // barrel.vertices (position, normal, uv), barrel.indices (uint32_t)
 ```
 
-`loadModel` chỉ đọc mesh đầu tiên và bỏ qua vật liệu, nên texture là một file ảnh riêng. `barrel.glb` và `barrel.png` là thùng phuy của dự án, do `scripts/make-barrel.mjs` tạo ra.
+`loadModel` chỉ đọc mesh đầu tiên và bỏ qua vật liệu, nên texture là một file ảnh riêng. `barrel.glb` và `barrel.png` là thùng phuy của dự án, `open-barrel.glb` là chiếc thùng đó không có nắp, dùng chung ảnh. Cả ba do `scripts/make-barrel.mjs` tạo ra.
