@@ -1,0 +1,63 @@
+Đến giờ, độ sáng của mỗi mặt là con số ai đó gõ vào. Lần này cảnh có một chiếc đèn thật, và shader tự tính mỗi pixel sáng bao nhiêu.
+
+## Hai yếu tố quyết định lượng ánh sáng
+
+Hãy cầm một tờ giấy dưới đèn bàn:
+
+- **Góc.** Nghiêng tờ giấy, cùng lượng ánh sáng đó trải ra nhiều chỗ hơn. Giấy tối đi.
+- **Khoảng cách.** Đưa nó ra xa, nó tối rất nhanh. Xa gấp đôi thì chỉ còn một phần tư ánh sáng.
+
+Bề mặt mờ như gỗ và bê tông tán ánh sáng này đều ra mọi hướng. Bạn đứng đâu cũng thấy chúng sáng như nhau. Đó là ánh sáng **khuếch tán** (diffuse).
+
+<DiffuseSimulation />
+
+## Góc là một dot product
+
+Bạn cần hai hướng, đều dài đúng 1: **normal** của bề mặt, và hướng từ bề mặt **đến đèn**.
+
+Dot product của chúng là 1 khi bề mặt nhìn thẳng vào đèn, và là 0 khi ánh sáng chỉ lướt ngang. Dưới 0 thì đèn ở phía sau bề mặt, nên `max` đổi các giá trị đó thành 0.
+
+Chia cho bình phương khoảng cách, bạn có ánh sáng của chiếc đèn này. Trong phòng thật, còn có ánh sáng dội lại từ các bức tường. Ta thay tất cả phần đó bằng một hằng số nhỏ, gọi là **ambient**.
+
+## Normal phải quay cùng với vật
+
+Các normal trong file thuộc về một thùng phuy đứng thẳng. Khi thùng nằm ngang, normal của nó cũng phải nằm theo. Vì vậy vertex shader quay chúng bằng ma trận model. Nó bỏ cột cuối, vì một hướng thì không có vị trí.
+
+Có một cái bẫy. Khi bạn kéo thùng cho rộng ra, normal không được kéo theo. Nếu kéo, chúng không còn vuông góc với bề mặt nữa. Vật giãn ở đâu thì normal phải co lại ở đó.
+
+<Slang>
+
+Mỗi cột của ma trận model là một trục của vật, và độ dài của cột là tỉ lệ. Hãy chia cột cho **bình phương** độ dài của nó: một lần để bỏ tỉ lệ đi, một lần nữa để co normal lại.
+
+</Slang>
+
+<Glsl>
+
+Ma trận làm được việc này là **chuyển vị của nghịch đảo** (transpose của inverse) của ma trận model. GLSL có sẵn cả hai hàm.
+
+</Glsl>
+
+Với thùng gỗ chỉ bị xoay, phép tính vẫn như vậy. Ở đó, nó không làm thay đổi gì.
+
+## Chương trình phải gửi thêm gì
+
+Shader cần biết vị trí của đèn, nên nó vào uniform buffer cùng với camera. Mỗi đỉnh giờ có normal thay cho màu. Cả hai thay đổi đã có sẵn trong `helpers.h`.
+
+<OpenGLComparison>
+
+Trong OpenGL, code shader giống hệt. OpenGL đời rất cũ có sẵn đèn, với `glLight`. Ngày nay, cả OpenGL lẫn Vulkan đều không biết đèn là gì. Ánh sáng chỉ là thứ shader của bạn tính ra.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: bật đèn lên
+
+Lần này bạn chỉ viết shader, <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.vert` và `shader.frag`</Glsl>:
+
+1. **Vertex shader**: quay normal cùng với vật.
+2. **Fragment shader**: tính ánh sáng từ đèn, rồi cộng ánh sáng ambient.
+
+Hãy nhìn thùng phuy nằm trên sàn và bồn chứa rộng. Chúng cho biết normal của bạn đúng hay chưa.

@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Dot product giữa normal và hướng đến đèn là -0.5. Điều đó nghĩa là gì?",
+      "en": "The dot product of the normal and the direction to the lamp is -0.5. What does that mean?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Bề mặt nhận một nửa ánh sáng",
+          "en": "The surface gets half the light"
+        },
+        "explanation": {
+          "vi": "Đó là +0.5. Dấu trừ cho biết đèn ở phía sau bề mặt.",
+          "en": "That would be +0.5. The minus sign says that the lamp is behind the surface."
+        }
+      },
+      {
+        "text": {
+          "vi": "Bề mặt quay lưng với đèn, nên không nhận ánh sáng từ nó",
+          "en": "The surface faces away from the lamp, and gets no light from it"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Vì vậy bạn dùng `max(..., 0)`. Ánh sáng không thể âm.",
+          "en": "That is why you use `max(..., 0)`. Light cannot be negative."
+        }
+      },
+      {
+        "text": {
+          "vi": "Normal bị sai",
+          "en": "The normal is wrong"
+        },
+        "explanation": {
+          "vi": "Giá trị âm là bình thường: thùng nào cũng có những mặt quay lưng với đèn.",
+          "en": "Negative values are normal: every crate has sides that face away from the lamp."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn treo đèn cao gấp đôi so với sàn. Chỗ ngay dưới đèn nhận bao nhiêu ánh sáng so với trước?",
+      "en": "You hang the lamp twice as high above the floor. How much light does the spot right below it get, compared to before?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Một phần tư",
+          "en": "A quarter"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Cùng lượng ánh sáng trải ra một diện tích lớn gấp bốn.",
+          "en": "The same light spreads over an area that is four times as large."
+        }
+      },
+      {
+        "text": {
+          "vi": "Một nửa",
+          "en": "Half"
+        },
+        "explanation": {
+          "vi": "Ánh sáng trải ra theo cả hai chiều, nên phải chia hai lần.",
+          "en": "The light spreads in two directions, so you have to halve it twice."
+        }
+      },
+      {
+        "text": {
+          "vi": "Như cũ, vì góc không đổi",
+          "en": "The same, because the angle has not changed"
+        },
+        "explanation": {
+          "vi": "Góc chỉ là một trong hai yếu tố. Yếu tố kia là khoảng cách.",
+          "en": "The angle is only one of two things that matter. The other one is the distance."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao fragment shader phải normalize lại normal, dù vertex shader đã nhận normal dài đúng 1?",
+      "en": "Why does the fragment shader have to normalize the normal again, although the vertices have normals of length 1?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì nội suy giữa hai hướng khác nhau cho một vector ngắn hơn",
+          "en": "Because a mix of two different directions is a shorter vector"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Điểm giữa của hai mũi tên nằm bên trong vòng tròn. Ngoài ra, co giãn trong vertex shader cũng làm đổi độ dài.",
+          "en": "The point halfway between two arrow tips lies inside the circle. Scaling in the vertex shader changes the length as well."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì GPU làm tròn các số",
+          "en": "Because the GPU rounds numbers"
+        },
+        "explanation": {
+          "vi": "Sai số làm tròn nhỏ đến mức không thấy được ở đây.",
+          "en": "Rounding errors are far too small to see here."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì texture làm đổi normal",
+          "en": "Because the texture changes the normal"
+        },
+        "explanation": {
+          "vi": "Texture ở đây chỉ chứa màu.",
+          "en": "The texture only holds colors here."
+        }
+      }
+    ]
+  }
+]

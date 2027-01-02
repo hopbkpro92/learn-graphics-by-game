@@ -1,0 +1,63 @@
+Until now, every face had a brightness that somebody typed in. Now the scene gets a real lamp, and the shader works out how bright each pixel is.
+
+## Two things decide how much light arrives
+
+Hold a sheet of paper under a desk lamp:
+
+- **The angle.** Tilt the paper, and the same light spreads over more of it. It gets darker.
+- **The distance.** Move it away, and it gets darker quickly. Twice as far means only a quarter of the light.
+
+Matte surfaces such as wood and concrete scatter this light evenly in all directions. They look equally bright from wherever you stand. This is called **diffuse** light.
+
+<DiffuseSimulation />
+
+## The angle is a dot product
+
+You need two directions, both with length 1: the **normal** of the surface, and the direction from the surface **to the lamp**.
+
+Their dot product is 1 when the surface faces the lamp, and 0 when the light only grazes it. Below 0, the lamp is behind the surface, so `max` turns those values into 0.
+
+Divide by the squared distance, and you have the light of this lamp. In a real room, some light also bounces off the walls. We replace all of that with a small constant, called **ambient**.
+
+## Normals have to turn with the object
+
+The normals in the file belong to a barrel that stands upright. If the barrel lies on its side, its normals have to lie down too. So the vertex shader turns them with the model matrix. It leaves out the last column, because a direction has no place.
+
+There is one trap. Stretch a barrel to make it wider, and its normals must not be stretched along with it. They would no longer be at a right angle to the surface. They have to shrink where the object grows.
+
+<Slang>
+
+Each column of the model matrix holds one axis of the object, and its length is the scale. Divide the column by its **squared** length: once to undo the scale, and once more to shrink the normal.
+
+</Slang>
+
+<Glsl>
+
+The matrix that does this is the **transpose of the inverse** of the model matrix. GLSL has both functions built in.
+
+</Glsl>
+
+The step is the same for a crate that is only turned. There, it changes nothing.
+
+## What the program has to send
+
+The shader needs the position of the lamp, so it joins the camera in the uniform buffer. Each vertex now has a normal instead of a color. Both changes are already in `helpers.h`.
+
+<OpenGLComparison>
+
+The shader code is the same in OpenGL. Very old OpenGL had lamps built in, with `glLight`. Today, neither OpenGL nor Vulkan knows what a lamp is. Light is just what your shader calculates.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: switch on the lamp
+
+This time you only write shader code, <Slang>in `shader.slang`</Slang><Glsl>in `shader.vert` and `shader.frag`</Glsl>:
+
+1. **Vertex shader**: turn the normal together with the object.
+2. **Fragment shader**: calculate the light from the lamp, and add the ambient light.
+
+Look at the barrel that lies on the floor and at the wide tank. They show whether your normals are right.

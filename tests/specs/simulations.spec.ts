@@ -262,6 +262,25 @@ test("converting a color only once makes it too dark or too pale", async ({ page
   await expect(verdict).toHaveText("quá tối");
 });
 
+test("light falls off with the angle and the squared distance", async ({ page }) => {
+  await page.goto("/lessons/diffuse-light", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const arrives = stage.getByRole("row", { name: /^Ánh sáng tới/ }).locator("td");
+  await stage.getByLabel("Góc của đèn").fill("60");
+  await expect(arrives).toHaveText("50%");
+  await stage.getByLabel("Góc của đèn").fill("100");
+  await expect(arrives).toHaveText("0%");
+  await stage.getByRole("button", { name: "Khoảng cách" }).click();
+  await stage.getByLabel("Góc của đèn").fill("0");
+  await stage.getByLabel("Khoảng cách").fill("2");
+  await expect(arrives).toHaveText("25%");
+  await stage.getByRole("button", { name: "Kéo giãn vật" }).click();
+  const angle = stage.getByRole("row", { name: /^Góc với bề mặt/ }).locator("td");
+  await expect(angle).not.toHaveText("90°");
+  await stage.getByLabel("Co normal lại").check();
+  await expect(angle).toHaveText("90°");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
