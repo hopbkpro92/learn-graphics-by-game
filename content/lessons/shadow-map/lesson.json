@@ -1,0 +1,8 @@
+{
+  "number": 23,
+  "milestone": "c",
+  "title": {
+    "vi": "Bóng đổ với shadow map",
+    "en": "Shadows with a shadow map"
+  }
+}

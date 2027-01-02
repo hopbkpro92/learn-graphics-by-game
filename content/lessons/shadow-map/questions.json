@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Shadow map chứa gì?",
+      "en": "What does a shadow map hold?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Các vùng tối trên màn hình",
+          "en": "The dark areas of the screen"
+        },
+        "explanation": {
+          "vi": "Nó không biết gì về màn hình. Nó được vẽ từ chỗ của đèn.",
+          "en": "It knows nothing about the screen. It is drawn from where the lamp is."
+        }
+      },
+      {
+        "text": {
+          "vi": "Với mỗi hướng từ đèn, khoảng cách đến bề mặt đầu tiên",
+          "en": "For each direction from the lamp, how far the first surface is"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Bất cứ thứ gì xa hơn trên cùng hướng đó đều nằm trong bóng.",
+          "en": "Anything further away in the same direction is in shadow."
+        }
+      },
+      {
+        "text": {
+          "vi": "Màu của ánh sáng tại mỗi điểm",
+          "en": "The color of the light at each point"
+        },
+        "explanation": {
+          "vi": "Lượt vẽ đó không có màu, chỉ có depth.",
+          "en": "That pass has no color at all, only depth."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Đèn di chuyển, nhưng bạn không vẽ lại shadow map. Chuyện gì xảy ra?",
+      "en": "The lamp moves, but you do not draw the shadow map again. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Bóng đứng yên ở chỗ cũ hoặc nằm sai chỗ",
+          "en": "The shadows stay behind, or are in the wrong place"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Map vẫn mô tả những gì đèn thấy từ chỗ cũ.",
+          "en": "The map still describes what the lamp saw from its old place."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không sao, vì ma trận của đèn được cập nhật",
+          "en": "Nothing, because the matrix of the lamp is updated"
+        },
+        "explanation": {
+          "vi": "Ma trận mới và ảnh cũ không khớp nhau.",
+          "en": "The new matrix and the old picture do not match."
+        }
+      },
+      {
+        "text": {
+          "vi": "Validation báo lỗi",
+          "en": "Validation reports an error"
+        },
+        "explanation": {
+          "vi": "Với Vulkan, đọc một ảnh cũ là hoàn toàn hợp lệ.",
+          "en": "To Vulkan, reading an old image is perfectly valid."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao cần barrier giữa hai lượt vẽ?",
+      "en": "Why is there a barrier between the two passes?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì mỗi lượt vẽ dùng một pipeline khác",
+          "en": "Because each pass uses another pipeline"
+        },
+        "explanation": {
+          "vi": "Đổi pipeline không cần barrier.",
+          "en": "Changing the pipeline does not need a barrier."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì CPU phải đọc map trước",
+          "en": "Because the CPU has to read the map first"
+        },
+        "explanation": {
+          "vi": "CPU không bao giờ chạm vào map. Cả hai bên đều ở trên GPU.",
+          "en": "The CPU never touches the map. Both sides are on the GPU."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì fragment shader không được đọc map trước khi depth được ghi xong",
+          "en": "Because the fragment shader must not read the map before the depth is written"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "GPU có thể chạy hai lượt chồng lên nhau. Barrier cũng đổi layout để shader đọc được.",
+          "en": "The GPU may run both passes at the same time. The barrier also changes the layout so that shaders can read it."
+        }
+      }
+    ]
+  }
+]

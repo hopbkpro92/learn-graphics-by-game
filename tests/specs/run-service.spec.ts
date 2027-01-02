@@ -109,6 +109,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "specular", name: "a struct that C++ packs differently from the shader", region: "light-struct", change: replace("alignas(16) ", ""), failed: ["image"] },
   { lesson: "specular", name: "a highlight in the color of the object", region: "light", change: replace("color * diffuse + highlight", "color * (diffuse + highlight)"), failed: ["image"] },
   { lesson: "specular", name: "only one lamp", region: "light", change: replace("i < LIGHT_COUNT", "i < 1"), failed: ["image"] },
+  { lesson: "shadow-map", name: "no barrier before the map is read", region: "shadow-barrier", change: () => "", failed: ["validation"], validation: "VUID-VkDescriptorImageInfo-imageLayout-00344" },
+  { lesson: "shadow-map", name: "a shadow map that may be thrown away", region: "shadow-pass", change: replace("STORE_OP_STORE", "STORE_OP_DONT_CARE"), failed: ["check:keep-depth"] },
+  { lesson: "shadow-map", name: "no division by w", region: "lit", change: replace("clip.xyz / clip.w", "clip.xyz"), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

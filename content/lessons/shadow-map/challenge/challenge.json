@@ -1,0 +1,66 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang",
+    "helpers.h",
+    "scene.h"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      null,
+      {
+        "vi": "`vec4 clip = scene.lampMatrix * vec4(world, 1);` rồi `vec3 seen = clip.xyz / clip.w;`. Tọa độ texture là `seen.xy * 0.5 + 0.5`. Hàm trả về 1 nếu `seen.z > 1` hoặc `seen.z <= texture(shadowMap, ...).r`, ngược lại là 0.",
+        "en": "`vec4 clip = scene.lampMatrix * vec4(world, 1);` and then `vec3 seen = clip.xyz / clip.w;`. The texture coordinates are `seen.xy * 0.5 + 0.5`. Return 1 if `seen.z > 1` or `seen.z <= texture(shadowMap, ...).r`, and 0 otherwise."
+      }
+    ]
+  },
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "keep-depth",
+      "title": {
+        "vi": "Depth nhìn từ đèn được giữ lại sau khi vẽ",
+        "en": "The depth seen from the lamp is kept after drawing"
+      },
+      "call": "vkCmdBeginRendering",
+      "args": {
+        "pRenderingInfo": {
+          "colorAttachmentCount": 0,
+          "pDepthAttachment": {
+            "storeOp": "VK_ATTACHMENT_STORE_OP_STORE"
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Không có bóng nào: map trống, hoặc `litByLamp` vẫn trả về 1. Mọi thứ đều nằm trong bóng: phép so sánh bị ngược. Validation báo sai layout hoặc hazard: xem lại barrier. Bóng nằm sai chỗ: thiếu phép chia cho w, hoặc thiếu bước đổi sang 0 đến 1.",
+      "en": "No shadows at all: the map is empty, or `litByLamp` still returns 1. Everything is in shadow: the comparison is the wrong way round. Validation reports a wrong layout or a hazard: check the barrier. The shadows are in the wrong place: you forgot to divide by w, or to go from 0 to 1."
+    },
+    {
+      "vi": "Lượt vẽ này giống `beginRendering` trong `helpers.h`, nhưng chỉ có `pDepthAttachment`, và `storeOp` là `VK_ATTACHMENT_STORE_OP_STORE`. Barrier đi từ `DEPTH_TESTS` với quyền ghi depth đến fragment shader với `VK_ACCESS_2_SHADER_SAMPLED_READ_BIT`. Nhớ ghi `VK_IMAGE_ASPECT_DEPTH_BIT` ở cuối.",
+      "en": "This pass is like `beginRendering` in `helpers.h`, but with `pDepthAttachment` only, and `storeOp` is `VK_ATTACHMENT_STORE_OP_STORE`. The barrier goes from `DEPTH_TESTS` and writing depth to the fragment shader and `VK_ACCESS_2_SHADER_SAMPLED_READ_BIT`. Do not forget `VK_IMAGE_ASPECT_DEPTH_BIT` at the end."
+    },
+    {
+      "vi": "`float4 clip = mul(scene.lampMatrix, float4(world, 1));` rồi `float3 seen = clip.xyz / clip.w;`. Tọa độ texture là `seen.xy * 0.5 + 0.5`. Hàm trả về 1 nếu `seen.z > 1` hoặc `seen.z <= shadowMap.Sample(...)`, ngược lại là 0.",
+      "en": "`float4 clip = mul(scene.lampMatrix, float4(world, 1));` and then `float3 seen = clip.xyz / clip.w;`. The texture coordinates are `seen.xy * 0.5 + 0.5`. Return 1 if `seen.z > 1` or `seen.z <= shadowMap.Sample(...)`, and 0 otherwise."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Một shadow map chỉ là một ảnh depth, vẽ từ chỗ khác. Bạn không cần shader mới: cùng vertex shader đó chạy với một uniform buffer khác, trong đó camera treo ở chỗ của đèn.\n\n`storeOp` là chỗ dễ quên. Với `DONT_CARE`, GPU được phép vứt kết quả đi. Trên nhiều máy bóng vẫn hiện ra, nhưng trên GPU khác nó có thể hỏng.\n\nTrong Lesson này chỉ đèn chính có bóng. Mỗi đèn có bóng cần map riêng và thêm một lượt vẽ toàn cảnh, nên game chọn kỹ đèn nào đáng được có bóng.",
+    "en": "A shadow map is just a depth image, drawn from somewhere else. You did not need a new shader: the same vertex shader runs with another uniform buffer, in which the camera hangs where the lamp is.\n\n`storeOp` is easy to forget. With `DONT_CARE`, the GPU may throw the result away. On many machines, the shadows still show up, but on another GPU they can break.\n\nIn this Lesson, only the main lamp casts shadows. Every lamp with shadows needs a map of its own, and has to draw the whole scene once more. So games choose carefully which lamps are worth it."
+  }
+}
