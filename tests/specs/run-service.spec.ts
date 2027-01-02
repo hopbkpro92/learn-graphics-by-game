@@ -10,8 +10,8 @@ const VALIDATION_FAILED = { id: "validation", passed: false };
 const ONE_DRAW_PASSED = { id: "check:one-draw", passed: true };
 
 /** Where a text is in the file the Learner sees, counted from 1. */
-async function lineOf(challengeId: string, regions: Record<string, string>, file: string, text: string) {
-  const files = assemble((await loadChallenge(challengeId))!.files, regions);
+async function lineOf(challengeId: string, regions: Record<string, string>, file: string, text: string, language?: "glsl") {
+  const files = assemble((await loadChallenge(challengeId, language))!.files, regions);
   return files.find(({ name }) => name === file)!.source.split("\n").findIndex((line) => line.includes(text)) + 1;
 }
 
@@ -30,6 +30,21 @@ for (const { slug: id } of await listLessons("vi")) {
 
   test(`${id}: the Starter Code does not pass`, async ({ request }) => {
     expect((await run(request, id, await starterRegions(id))).status).toBe("failed");
+  });
+}
+
+for (const { slug: id } of await listLessons("vi")) {
+  const { shaderLanguages } = (await loadChallenge(id))!;
+  if (shaderLanguages.length === 0) continue;
+
+  test(`${id}: the Solution passes with GLSL shaders, and the Starter Code does not`, async ({ request }) => {
+    expect(shaderLanguages).toEqual(["slang", "glsl"]);
+    const { files } = (await loadChallenge(id, "glsl"))!;
+    expect(files.map(({ name }) => name)).not.toContain("shader.slang");
+    const result = await run(request, id, await solutionRegions(id, "glsl"), "glsl");
+    expect(result).toMatchObject({ status: "passed", validationErrors: [] });
+    expect(logOf(result, "shader")).toBe(""); // The Learner would wonder about anything here.
+    expect((await run(request, id, await starterRegions(id, "glsl"), "glsl")).status).toBe("failed");
   });
 }
 
@@ -319,6 +334,21 @@ test.describe("statuses", () => {
     const result = await run(request, "slang-shaders", regions);
     expect(result.status).toBe("shader_error");
     expect(result.diagnostics[0]).toMatchObject({ file: "shader.slang", line: await lineOf("slang-shaders", regions, "shader.slang", "skyTop skyBottom") });
+  });
+
+  test("errors in both GLSL files point at the lines the Learner sees", async ({ request }) => {
+    const regions = { "vertex-glsl": "uv = corners[gl_VertexIndex];\ngl_Position = vec4(nope, 0, 1);", "fragment-glsl": "\ncolor = vec4(oops, 1);" };
+    const result = await run(request, "slang-shaders", regions, "glsl");
+    expect(result.status).toBe("shader_error");
+    expect(result.diagnostics).toEqual([
+      { file: "shader.vert", line: await lineOf("slang-shaders", regions, "shader.vert", "nope", "glsl"), column: 1, message: "'nope' : undeclared identifier" },
+      { file: "shader.frag", line: await lineOf("slang-shaders", regions, "shader.frag", "oops", "glsl"), column: 1, message: "'oops' : undeclared identifier" },
+    ]);
+  });
+
+  test("an unknown shader language is refused", async ({ request }) => {
+    const response = await request.post(RUNS_URL, { data: { challengeId: "triangle", shaderLanguage: "hlsl", regions: {}, learner: "x" } });
+    expect(response.status()).toBe(400);
   });
 
   test("a shader error is a shader error with its log", async ({ request }) => {

@@ -8,13 +8,19 @@ export type Diagnostic = { file: string; line: number; column: number; message: 
 //            |
 //         19 | return oops;
 //            |        ^^^^ undefined identifier 'oops'.
+// glslang: ERROR: shader.frag:7: 'oops' : undeclared identifier
 const CPP_ERROR = /^([\w.-]+):(\d+):(\d+): (?:fatal )?error: (.*)$/gm;
 const SLANG_ERROR = /^error\[\w+\]: (.*)\n\s*--> ([\w.-]+):(\d+):(\d+)((?:\n\s*\d*\s*\|.*)*)/gm;
+const GLSL_ERROR = /^ERROR: ([\w.-]+):(\d+): (.*?) *$/gm;
 
 export function readDiagnostics(step: "shader" | "compile", log: string, files: string[]): Diagnostic[] {
   const found =
     step === "compile"
       ? [...log.matchAll(CPP_ERROR)].map(([, file, line, column, message]) => ({ file, line, column, message }))
+      : files.includes("shader.vert")
+      ? [...log.matchAll(GLSL_ERROR)]
+          .map(([, file, line, message]) => ({ file, line, column: 1, message: message.replace(/^'' : +/, "") })) // It names no column.
+          .filter(({ message }) => message !== "compilation terminated") // Follows another error.
       : [...log.matchAll(SLANG_ERROR)].map(([, title, file, line, column, excerpt]) => ({
           file, line, column, message: excerpt.match(/\|\s*\^+ +(.+)$/m)?.[1] ?? title,
         }));

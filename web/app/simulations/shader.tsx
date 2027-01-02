@@ -15,22 +15,22 @@ const TEXT = {
   vi: {
     title: "Từ ba đỉnh đến màu của từng pixel",
     steps: [
-      { name: "Vertex shader", explanation: "Vertex shader chạy ba lần, mỗi lần nhận một SV_VertexID. Nó trả về uv và vị trí của đỉnh, với vị trí = uv * 2 - 1." },
+      { name: "Vertex shader", explanation: "Vertex shader chạy ba lần, mỗi lần nhận số thứ tự của một đỉnh. Nó trả về uv và vị trí của đỉnh, với vị trí = uv * 2 - 1." },
       { name: "Tam giác", explanation: "Ba vị trí tạo thành một tam giác lớn hơn cả image. Phần nằm ngoài bị bỏ đi, phần còn lại phủ kín image." },
       { name: "Nội suy", explanation: "GPU tự tính uv cho từng pixel từ uv của ba đỉnh. Chọn một pixel để xem uv của nó." },
       { name: "Fragment shader", explanation: "Fragment shader chạy cho từng pixel, nhận uv đã nội suy và trả về màu. Ở đây uv.y càng lớn thì màu càng ngả cam." },
     ],
-    vertex: "SV_VertexID", position: "Vị trí", x: "Pixel theo chiều ngang", y: "Pixel theo chiều dọc", pixel: "Pixel", uv: "uv của pixel", color: "Màu trả về", picture: `Ảnh ${SIZE} x ${SIZE} pixel`, later: "chưa có",
+    vertex: "Đỉnh", position: "Vị trí", x: "Pixel theo chiều ngang", y: "Pixel theo chiều dọc", pixel: "Pixel", uv: "uv của pixel", color: "Màu trả về", picture: `Ảnh ${SIZE} x ${SIZE} pixel`, later: "chưa có",
   },
   en: {
     title: "From three vertices to the color of every pixel",
     steps: [
-      { name: "Vertex shader", explanation: "The vertex shader runs three times, each time with another SV_VertexID. It returns the vertex's uv and position, where position = uv * 2 - 1." },
+      { name: "Vertex shader", explanation: "The vertex shader runs three times, each time with the number of another vertex. It returns the vertex's uv and position, where position = uv * 2 - 1." },
       { name: "Triangle", explanation: "The three positions form a triangle larger than the image. What lies outside is dropped, and the rest covers the whole image." },
       { name: "Interpolation", explanation: "The GPU works out uv for every pixel from the uv of the three vertices. Pick a pixel to see its uv." },
       { name: "Fragment shader", explanation: "The fragment shader runs for every pixel, takes the interpolated uv and returns a color. Here a larger uv.y means more orange." },
     ],
-    vertex: "SV_VertexID", position: "Position", x: "Pixel across", y: "Pixel down", pixel: "Pixel", uv: "uv of the pixel", color: "Returned color", picture: `Image of ${SIZE} x ${SIZE} pixels`, later: "not yet",
+    vertex: "Vertex", position: "Position", x: "Pixel across", y: "Pixel down", pixel: "Pixel", uv: "uv of the pixel", color: "Returned color", picture: `Image of ${SIZE} x ${SIZE} pixels`, later: "not yet",
   },
 };
 

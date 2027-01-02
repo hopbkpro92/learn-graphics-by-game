@@ -14,8 +14,13 @@ export type ArgsPattern = { [name: string]: Pattern };
 /** A Vulkan call the program must make. Passes when between `min` and `max` successful calls match `args`. */
 export type Check = { id: string; title: Localized; call: string; args: ArgsPattern; min: number; max: number };
 
+export const SHADER_LANGUAGES = ["slang", "glsl"] as const;
+export type ShaderLanguage = (typeof SHADER_LANGUAGES)[number];
+
 export type Challenge = {
   id: string;
+  /** The ones its shaders are written in, so that the Learner can choose. Empty without a shader. */
+  shaderLanguages: ShaderLanguage[];
   /** A file without a region can be read by the Learner, but not changed. */
   files: StarterFile[];
   /** Names of image files the program finds next to its source files. */
@@ -55,6 +60,8 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Files that several Challenges use, next to the Lessons. Not a slug, so it is never taken for a Lesson. */
 const ASSETS = "_assets";
 const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg)$/;
+const SLANG_FILE = "shader.slang";
+const GLSL_FILES = ["shader.vert", "shader.frag"];
 const MAX_FRAME_BYTES = 11_000_000;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
 const REGION_END = /^\s*\/\/ <<< edit\s*$/;
@@ -149,26 +156,30 @@ export function localize(text: Localized, locale: Locale, where: string): string
   return result;
 }
 
-/** A Lesson has exactly one Challenge, so the Challenge id is the Lesson's slug. */
-export async function loadChallenge(id: string): Promise<Challenge | null> {
+/** A Lesson has exactly one Challenge, so the Challenge id is the Lesson's slug. In `shaderLanguage` if it exists in it. */
+export async function loadChallenge(id: string, shaderLanguage: ShaderLanguage = "slang"): Promise<Challenge | null> {
   const lessonDir = await findLessonDir(id);
   if (!lessonDir) return null;
   const dir = join(lessonDir, "challenge");
   const config = JSON.parse(await readText(join(dir, "challenge.json")));
+  const shaderLanguages = readShaderLanguages(id, config);
+  const glsl = shaderLanguage === "glsl" && shaderLanguages.includes("glsl") ? config.glsl : null;
+  const names = (config.files as string[]).flatMap((name) => (glsl && name === SLANG_FILE ? GLSL_FILES : [name]));
   const files = await Promise.all(
-    (config.files as string[]).map(async (name) => ({
+    names.map(async (name) => ({
       name,
       segments: parseStarter(await readText(join(dir, "starter", name))),
     })),
   );
   return {
     id,
+    shaderLanguages,
     files,
     assets: readAssetNames(id, config.assets ?? []),
     image: config.image && readImageRules(id, config.image),
     checks: readChecks(id, config),
-    hints: config.hints ?? [],
-    solutionNote: config.solutionNote ?? null,
+    hints: (config.hints ?? []).map((hint: Localized, index: number) => glsl?.hints?.[index] ?? hint),
+    solutionNote: glsl?.solutionNote ?? config.solutionNote ?? null,
     passedNote: config.passedNote ?? null,
     expectedImagePath: join(dir, "expected.png"),
   };
@@ -187,6 +198,13 @@ export async function loadSolution({ files, expectedImagePath }: Challenge): Pro
       }),
     ),
   );
+}
+
+/** "glsl" in challenge.json says that the Challenge has GLSL_FILES too, and which texts differ for them. */
+function readShaderLanguages(challengeId: string, { files, glsl, hints = [] }: { files: string[]; glsl?: { hints?: unknown[] }; hints?: unknown[] }): ShaderLanguage[] {
+  if (glsl && !files.includes(SLANG_FILE)) throw new Error(`${challengeId}: "glsl" needs a ${SLANG_FILE} that it replaces`);
+  if (glsl?.hints && glsl.hints.length !== hints.length) throw new Error(`${challengeId}: "glsl" must have as many hints as the Challenge, with null for the same text`);
+  return files.includes(SLANG_FILE) ? (glsl ? ["slang", "glsl"] : ["slang"]) : [];
 }
 
 function readImageRules(challengeId: string, config: Partial<ImageRules>): ImageRules {

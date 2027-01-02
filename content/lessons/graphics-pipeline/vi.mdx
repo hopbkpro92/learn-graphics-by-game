@@ -29,7 +29,7 @@ vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
 vkCmdDraw(cmd, soDinh, soInstance, 0, 0);
 ```
 
-`vkCmdDraw` cho vertex shader chạy `soDinh` lần, với `SV_VertexID` đi từ 0. `soInstance` là số lần vẽ lặp lại cả hình, ở đây là 1.
+`vkCmdDraw` cho vertex shader chạy `soDinh` lần, với <Slang>`SV_VertexID`</Slang><Glsl>`gl_VertexIndex`</Glsl> đi từ 0. `soInstance` là số lần vẽ lặp lại cả hình, ở đây là 1.
 
 <PipelineStateSimulation />
 

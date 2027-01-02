@@ -1,6 +1,7 @@
 import { listMilestones, loadChallenge, loadLesson, loadSolution, localize, type Challenge, type Locale } from "@lgbg/content";
 import { evaluate } from "@mdx-js/mdx";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
@@ -11,14 +12,16 @@ import { currentProgress } from "../../current-progress";
 import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
 import { SIMULATIONS } from "../../simulations";
+import { currentShaderLanguage } from "../../shader-language";
 import { ChallengePanel } from "./challenge-panel";
 import { Help, type HelpContent } from "./help";
 import { OpenGLComparison } from "./opengl-comparison";
 import { Questions } from "./questions";
+import { ShaderLanguageSwitch } from "./shader-language-switch";
 
 export const dynamic = "force-dynamic";
 
-/** A block of C++ or Slang is colored like the editor. Code inside a sentence has no language. */
+/** A block of C++, Slang or GLSL is colored like the editor. Code inside a sentence has no language. */
 function LessonCode({ className, children }: { className?: string; children?: unknown }) {
   const text = String(children);
   return <code>{className ? <CodeLines lines={highlight(text.trimEnd())} /> : text}</code>;
@@ -50,9 +53,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LessonPage({ params }: Props) {
   const { slug } = await params;
   const locale = await currentLocale();
+  const shaderLanguage = await currentShaderLanguage();
   const t = MESSAGES[locale];
   const [lesson, challenge, milestones, progress] = await Promise.all([
-    loadLesson(slug, locale), loadChallenge(slug), listMilestones(locale), currentProgress(),
+    loadLesson(slug, locale), loadChallenge(slug, shaderLanguage), listMilestones(locale), currentProgress(),
   ]);
   const own = progress?.get(slug);
   if (!lesson || !challenge) notFound();
@@ -60,6 +64,10 @@ export default async function LessonPage({ params }: Props) {
   const components = {
     OpenGLComparison,
     code: LessonCode,
+    // What a Lesson says only about one of the languages.
+    Slang: ({ children }: { children: ReactNode }) => (shaderLanguage === "slang" ? children : null),
+    Glsl: ({ children }: { children: ReactNode }) => (shaderLanguage === "glsl" ? children : null),
+    ShaderLanguage: () => <ShaderLanguageSwitch current={shaderLanguage} label={t.shaderLanguage} />,
     Questions: () => <Questions locale={locale} questions={lesson.questions} />,
     ...Object.fromEntries(Object.entries(SIMULATIONS).map(([name, Simulation]) => [name, () => <Simulation locale={locale} />])),
   };
@@ -82,6 +90,8 @@ export default async function LessonPage({ params }: Props) {
         locale={locale}
         challengeId={challenge.id}
         files={challenge.files}
+        shaderLanguage={shaderLanguage}
+        canChooseShaderLanguage={challenge.shaderLanguages.length > 1}
         sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height, frames: challenge.image.frames }}
         passedNote={challenge.passedNote && localize(challenge.passedNote, lesson.locale, slug)}
         checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}

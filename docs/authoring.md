@@ -164,7 +164,27 @@ Một file có thể có nhiều vùng, và một Challenge có thể có nhiề
 
 File không có vùng nào là file chỉ đọc: Learner mở xem được nhưng không sửa được. Dùng nó cho phần code đã học ở các Lesson trước, thường là `helpers.h`, để `main.cpp` chỉ còn phần đang học. Khai báo trong `files` như mọi file khác, rồi `#include "helpers.h"` trong `main.cpp`. Lỗi biên dịch nằm trong file này vẫn được chỉ đúng dòng.
 
-Chỉ `main.cpp` và `shader.slang` được biên dịch trực tiếp, nên code C++ dùng chung phải nằm trong header.
+Chỉ `main.cpp` và các file shader được biên dịch trực tiếp, nên code C++ dùng chung phải nằm trong header.
+
+## Shader bằng Slang và GLSL
+
+Learner chọn viết shader bằng Slang hay GLSL, nên mọi Lesson có `shader.slang` phải có cả bản GLSL. Test báo lỗi nếu thiếu.
+
+1. Viết `starter/shader.vert` và `starter/shader.frag` cạnh `shader.slang`. Cả hai bắt đầu từ `main`.
+2. Đặt tên vùng được sửa khác với bản Slang, thường là thêm `-glsl`, và viết lời giải cho nó: `solution/fragment-glsl.frag`.
+3. Thêm `"glsl": {}` vào `challenge.json`. `files` vẫn ghi `shader.slang`; trang tự thay bằng hai file GLSL.
+4. Nếu Hint hoặc lời giải thích nhắc đến cú pháp, ghi bản GLSL vào đó. `null` nghĩa là dùng lại Hint chung:
+
+```json
+"glsl": {
+  "hints": [null, { "vi": "Dùng `mix`.", "en": "Use `mix`." }],
+  "solutionNote": { "vi": "...", "en": "..." }
+}
+```
+
+`main.cpp` dùng chung cho cả hai: nó đọc `shader.spv`, trong đó có `vertexMain` và `fragmentMain`. Hai bản phải vẽ ra cùng một ảnh, vì chúng dùng chung `expected.png`.
+
+Trong bài viết, đặt phần chỉ đúng với một ngôn ngữ vào `<Slang>...</Slang>` hoặc `<Glsl>...</Glsl>`. Thẻ dùng được giữa câu; nếu bên trong có nhiều đoạn thì để một dòng trống sau thẻ mở và trước thẻ đóng. `<ShaderLanguage />` đặt thêm một nút chọn vào bài viết.
 
 ## GLM và file ảnh
 

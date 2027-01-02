@@ -1,6 +1,6 @@
 "use client";
 
-import type { Locale, StarterFile } from "@lgbg/content";
+import type { Locale, ShaderLanguage, StarterFile } from "@lgbg/content";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -9,6 +9,7 @@ import { useLogin } from "../../login";
 import { MESSAGES, type Messages } from "../../messages";
 import { CodeEditor, isEditable, showLine, type Place } from "./code-editor";
 import { Images, type SampleImage } from "./images";
+import { ShaderLanguageSwitch } from "./shader-language-switch";
 import { useSavedCode } from "./use-saved-code";
 
 // What the Run service returns; see run-service/src/grade.ts.
@@ -47,22 +48,30 @@ type ChallengePanelProps = {
   locale: Locale;
   challengeId: string;
   files: StarterFile[];
+  /** What the shaders in `files` are written in, if there are any. */
+  shaderLanguage: ShaderLanguage;
+  canChooseShaderLanguage: boolean;
   sampleImage: SampleImage | null;
   /** By check id. */
   checkTitles: Record<string, string>;
   passedNote: string | null;
 };
 
-export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles, passedNote }: ChallengePanelProps) {
+export function ChallengePanel({ locale, challengeId, files, shaderLanguage, canChooseShaderLanguage, sampleImage, checkTitles, passedNote }: ChallengePanelProps) {
   const t = MESSAGES[locale];
   const code = useSavedCode(challengeId, regionsOf(files));
-  const [file, setFile] = useState((files.find(isEditable) ?? files[0]).name);
+  const [chosenFile, setFile] = useState((files.find(isEditable) ?? files[0]).name);
+  // After a change of shader language the file may be gone. Then a shader takes its place.
+  const file = (files.find(({ name }) => name === chosenFile) ?? files.find(({ name }) => name.startsWith("shader.")) ?? files[0]).name;
   const login = useLogin();
   const router = useRouter();
   /** Set while a Run is waiting or going. */
   const [cancel, setCancel] = useState<(() => void) | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [result, setResult] = useState<RunResult | null>(null);
+  const [outcome, setOutcome] = useState<{ result: RunResult; shaderLanguage: ShaderLanguage } | null>(null);
+  // A result says nothing about code in the other language.
+  const result = outcome?.shaderLanguage === shaderLanguage ? outcome.result : null;
+  const setResult = (next: RunResult | null) => setOutcome(next && { result: next, shaderLanguage });
   // After an edit the reported lines may hold other code.
   const [edited, setEdited] = useState(false);
 
@@ -82,7 +91,7 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ challengeId, regions: code.regions }),
+        body: JSON.stringify({ challengeId, shaderLanguage, regions: code.regions }),
         signal: abort.signal,
       });
       // The session ended since the page was loaded.
@@ -121,18 +130,22 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
 
   return (
     <section className="challenge" aria-label="Challenge">
-      <CodeEditor
-        t={t}
-        files={files}
-        regions={code.regions}
-        errors={edited || !result ? [] : result.diagnostics}
-        current={file}
-        onShow={setFile}
-        onChange={(id, text) => {
-          setEdited(true);
-          code.edit(id, text);
-        }}
-      />
+      <div>
+        {canChooseShaderLanguage && <ShaderLanguageSwitch current={shaderLanguage} label={t.shaderLanguage} disabled={cancel !== null} />}
+        <CodeEditor
+          t={t}
+          files={files}
+          regions={code.regions}
+          canEdit={code.isReady}
+          errors={edited || !result ? [] : result.diagnostics}
+          current={file}
+          onShow={setFile}
+          onChange={(id, text) => {
+            setEdited(true);
+            code.edit(id, text);
+          }}
+        />
+      </div>
       <div className="output">
         <div className="actions">
           <button type="button" onClick={run} disabled={cancel !== null}>

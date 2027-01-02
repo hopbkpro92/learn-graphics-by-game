@@ -1,5 +1,5 @@
 // The Run service contract. Only web calls it, over Compose's internal network.
-//   POST /runs { challengeId, regions: { [regionId]: code }, learner } -> one JSON object per line, as it happens:
+//   POST /runs { challengeId, shaderLanguage?: "slang" | "glsl", regions: { [regionId]: code }, learner } -> one JSON object per line, as it happens:
 //     { queued: place }   any number of times, 1 being next
 //     { started: true }   once
 //     { result: RunResult }   last
@@ -9,7 +9,7 @@
 //   GET  /runs -> { containers }, the number of containers that exist right now
 //   GET  /health
 import { createServer, type IncomingMessage } from "node:http";
-import { assemble, loadChallenge, readAssets, regionsOf, type Challenge } from "@lgbg/content";
+import { assemble, loadChallenge, readAssets, regionsOf, SHADER_LANGUAGES, type Challenge } from "@lgbg/content";
 import { grade, withoutGrade } from "./grade.ts";
 import { RunQueue, type Refusal } from "./queue.ts";
 import { countContainers, removeContainers, runInSandbox } from "./sandbox.ts";
@@ -50,10 +50,12 @@ async function readRunRequest(request: IncomingMessage) {
   } catch {
     throw new RequestError(400, "Body must be JSON");
   }
-  const { challengeId, regions, learner } = (body ?? {}) as Record<string, unknown>;
+  const { challengeId, shaderLanguage = "slang", regions, learner } = (body ?? {}) as Record<string, unknown>;
   if (typeof challengeId !== "string") throw new RequestError(400, "challengeId must be a string");
   if (typeof learner !== "string" || !learner) throw new RequestError(400, "learner must be a string");
-  const challenge = await loadChallenge(challengeId);
+  const language = SHADER_LANGUAGES.find((known) => known === shaderLanguage);
+  if (!language) throw new RequestError(400, `shaderLanguage must be one of: ${SHADER_LANGUAGES.join(", ")}`);
+  const challenge = await loadChallenge(challengeId, language);
   if (!challenge) throw new RequestError(404, "Unknown Challenge");
   return { challenge, learner, regions: checkRegions(challenge, regions) };
 }

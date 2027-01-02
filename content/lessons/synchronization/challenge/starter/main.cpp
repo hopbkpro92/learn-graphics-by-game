@@ -81,7 +81,7 @@ int main() {
     queueInfo.queueCount = 1;
     queueInfo.pQueuePriorities = &priority;
     VkPhysicalDeviceVulkan11Features features11{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES};
-    features11.shaderDrawParameters = VK_TRUE; // Slang uses it for SV_VertexID
+    features11.shaderDrawParameters = VK_TRUE; // Needed when a Slang shader uses SV_VertexID
     VkPhysicalDeviceVulkan13Features features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     features.pNext = &features11;
     features.dynamicRendering = VK_TRUE;
@@ -127,7 +127,7 @@ int main() {
     VkDeviceMemory bufferMemory = allocate(needs, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     VK(vkBindBufferMemory(device, buffer, bufferMemory, 0));
 
-    // Shaders, compiled from shader.slang
+    // Shaders, compiled to SPIR-V before this program starts. Both are in one file.
     std::ifstream file("shader.spv", std::ios::binary);
     std::vector<char> code((std::istreambuf_iterator<char>(file)), {});
     VkShaderModuleCreateInfo shaderInfo{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};

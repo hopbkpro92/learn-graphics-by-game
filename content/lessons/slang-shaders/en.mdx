@@ -1,4 +1,11 @@
-So far the GPU has only filled the whole image with one color. To draw shapes, you write **shaders**: small functions that run on the GPU, thousands of times in parallel. This course writes shaders in **Slang**, whose syntax is close to C++ and HLSL.
+So far the GPU has only filled the whole image with one color. To draw shapes, you write **shaders**: small functions that run on the GPU, thousands of times in parallel. You can write them in two languages here:
+
+- **Slang**: newer, close to C++ and HLSL. Choose it if you have no preference.
+- **GLSL**: the language of OpenGL, still used in many Vulkan projects. Choose it if your project uses it.
+
+Both are compiled to the same format, and both can do everything this course needs. The website remembers your choice for every Lesson, and you can change it at any time.
+
+<ShaderLanguage />
 
 ## Two shaders, two jobs
 
@@ -8,6 +15,8 @@ So far the GPU has only filled the whole image with one color. To draw shapes, y
 Between the two, the GPU itself finds the pixels inside the triangle.
 
 ## Reading a shader
+
+<Slang>
 
 ```hlsl
 struct VertexOutput {
@@ -28,13 +37,39 @@ float4 fragmentMain(VertexOutput input) : SV_Target { ... }
 - `SV_Position`: the position of the vertex, returned by you.
 - `SV_Target`: the color written to the image, returned by you.
 
+</Slang>
+
+<Glsl>
+
+```glsl
+// shader.vert
+layout(location = 0) out vec2 uv;
+
+void main() { ... gl_Position = ...; }
+
+// shader.frag
+layout(location = 0) in vec2 uv;
+layout(location = 0) out vec4 color;
+
+void main() { ... color = ...; }
+```
+
+Each shader has its own file and starts in `main`. `vec2`, `vec3` and `vec4` are vectors of 2, 3 and 4 numbers. The operators `+ - * /` work on each component. The `gl_...` names connect the shader to the GPU:
+
+- `gl_VertexIndex`: the number of the vertex, given by the GPU. OpenGL calls it `gl_VertexID`.
+- `gl_Position`: the position of the vertex, written by you.
+
+`in` and `out` mark what comes in and what goes out. The `out` of the fragment shader is the color written to the image.
+
+</Glsl>
+
 ## Positions go from -1 to 1
 
-Positions are not measured in pixels. In Vulkan, `(-1, -1)` is the **top** left corner and `(1, 1)` is the **bottom** right corner. This way one shader works for images of any size. For now, the fourth component of `SV_Position` is always `1`.
+Positions are not measured in pixels. In Vulkan, `(-1, -1)` is the **top** left corner and `(1, 1)` is the **bottom** right corner. This way one shader works for images of any size. For now, the fourth component of the position is always `1`.
 
 ## Passing data between the two shaders
 
-Every other field of `VertexOutput`, such as `uv`, is **interpolated** by the GPU. Each pixel receives a mix of the values at the three vertices, depending on how close it is to each. Three values at three vertices become a smooth range across the whole image.
+<Slang>Every other field of `VertexOutput`, such as `uv`,</Slang><Glsl>Every `out` of the vertex shader, such as `uv`, reaches the `in` with the same `location`. On the way it</Glsl> is **interpolated** by the GPU. Each pixel receives a mix of the values at the three vertices, depending on how close it is to each. Three values at three vertices become a smooth range across the whole image.
 
 <ShaderSimulation />
 
@@ -42,7 +77,7 @@ Every other field of `VertexOutput`, such as `uv`, is **interpolated** by the GP
 
 OpenGL uses GLSL, and the driver compiles shaders on the player's machine. Each driver may read the code slightly differently.
 
-With Vulkan, Slang is compiled in advance to **SPIR-V**, an intermediate form. Syntax errors show up on your machine, not on the player's.
+With Vulkan, shaders are compiled in advance to **SPIR-V**, an intermediate form. Vulkan only reads SPIR-V, so it does not matter which language it came from. Syntax errors show up on your machine, not on the player's.
 
 One difference that often causes confusion: in OpenGL, y = 1 is the **top** edge. In Vulkan, y = 1 is the **bottom** edge.
 
@@ -54,11 +89,24 @@ One difference that often causes confusion: in OpenGL, y = 1 is the **top** edge
 
 ## Challenge: a sunset sky
 
-Draw a sky that changes color: `skyTop` at the very top, `skyBottom` at the very bottom. The graphics pipeline is already in `main.cpp`, so you only write `shader.slang`.
+Draw a sky that changes color: `skyTop` at the very top, `skyBottom` at the very bottom. The graphics pipeline is already in `main.cpp`, so you only write <Slang>`shader.slang`</Slang><Glsl>`shader.vert` and `shader.frag`</Glsl>.
 
 The program draws **one** triangle larger than the image, so it covers every pixel.
 
+<Slang>
+
 1. **Vertex shader.** `corners[id]` is the uv of the vertex. Assign it to `output.uv`, then turn the uv into a position: uv from 0 to 1 must become positions from -1 to 1.
 2. **Fragment shader.** Return a mix of `skyTop` and `skyBottom` based on `input.uv.y`. The function `lerp(a, b, t)` returns `a` when `t` is 0 and `b` when `t` is 1. The result still needs alpha: `float4(color, 1)`.
+
+</Slang>
+
+<Glsl>
+
+1. **Vertex shader.** `corners[gl_VertexIndex]` is the uv of the vertex. Assign it to `uv`, then turn the uv into a position: uv from 0 to 1 must become positions from -1 to 1.
+2. **Fragment shader.** Write a mix of `skyTop` and `skyBottom` to `color`, based on `uv.y`. The function `mix(a, b, t)` returns `a` when `t` is 0 and `b` when `t` is 1. The result still needs alpha: `vec4(sky, 1)`.
+
+Our server compiles both files with `glslangValidator` and puts them in one `shader.spv`, as `vertexMain` and `fragmentMain`. Many projects keep two `.spv` files instead, where both functions are called `main`.
+
+</Glsl>
 
 If you make a syntax error, the page points to the line.

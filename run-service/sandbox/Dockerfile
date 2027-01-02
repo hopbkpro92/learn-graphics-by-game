@@ -1,4 +1,4 @@
-# The image every Run executes in: compiler, Slang, Vulkan validation layers and lavapipe (Vulkan on the CPU).
+# The image every Run executes in: compiler, Slang, glslang for GLSL, Vulkan validation layers and lavapipe (Vulkan on the CPU).
 # It also holds the tools to record a program's Vulkan calls and to replay them (see entry.sh).
 FROM debian:trixie-slim AS slang
 ADD --checksum=sha256:043e3a4e6ad9a22354e4eb7f4ee4738557f65c49bf6174d22b5369d45707c633 https://github.com/shader-slang/slang/releases/download/v2026.24.2/slang-2026.24.2-linux-x86_64-glibc-2.28.tar.gz /slang.tgz
@@ -13,7 +13,7 @@ RUN mkdir /sdk && tar -xJf /sdk.tar.xz -C /sdk --strip-components 2 --wildcards 
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      g++ libvulkan-dev libglm-dev libstb-dev vulkan-validationlayers mesa-vulkan-drivers \
+      g++ libvulkan-dev libglm-dev libstb-dev glslang-tools spirv-tools vulkan-validationlayers mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=slang /opt/slang/bin /opt/slang/bin
 COPY --from=slang /opt/slang/lib /opt/slang/lib
