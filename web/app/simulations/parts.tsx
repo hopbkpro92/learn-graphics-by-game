@@ -26,12 +26,15 @@ export function Chain({ boxes, current, label }: { boxes: Box[]; current: number
 
 export type Bar = { from: number; to: number; text: string; failed?: boolean };
 
-/** What each side does over time, from left to right. `now` is where the current step is. */
-export function Timeline({ lanes, now, end, label }: { lanes: { name: string; bars: Bar[] }[]; now: number; end: number; label: string }) {
+type TimelineProps = { lanes: { name: string; bars: Bar[] }[]; now: number; end: number; ticks?: number; label: string };
+
+/** What each side does over time, from left to right. `now` is where the current step is, `ticks` a fixed rhythm to mark. */
+export function Timeline({ lanes, now, end, ticks, label }: TimelineProps) {
   const x = (time: number) => (time / end) * 16;
   const lane = 4;
   return (
     <svg viewBox={`-0.2 0 16.4 ${lanes.length * lane}`} role="img" aria-label={label}>
+      {ticks && Array.from({ length: Math.floor(end / ticks) + 1 }, (_, i) => <path key={i} className="grid" d={`M${x(i * ticks)} 1.1V${lanes.length * lane}`} />)}
       <path className="now" d={`M${x(now)} 1.1V${lanes.length * lane}`} />
       <path className="marker" d={`M${x(now) - 0.35} 0.8h0.7l-0.35 0.5z`} />
       {lanes.map(({ name, bars }, index) => (

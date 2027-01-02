@@ -1,0 +1,57 @@
+Khối hộp đã xoay, nhưng ảnh vẫn được copy vào một buffer. Trong game, ảnh phải lên màn hình. Lesson này thay các ảnh màu của bạn bằng image của **swapchain**, và khép lại vòng lặp của một game thật.
+
+## Bốn bước của mỗi frame
+
+Bạn đã gặp chúng ở Lesson 8. Giờ bạn tự viết:
+
+1. **Acquire**: `vkAcquireNextImageKHR` cho bạn số thứ tự của một image. Image đó có thể chưa dùng được ngay; semaphore `imageAvailable` báo khi nào dùng được.
+2. **Record**: render vào đúng image đó.
+3. **Submit**: chờ `imageAvailable`, rồi signal `renderFinished` và fence.
+4. **Present**: `vkQueuePresentKHR` chờ `renderFinished`, rồi hiện image.
+
+Bạn không chọn được image nào. Swapchain có thể đưa chúng theo bất kỳ thứ tự nào, nên luôn dùng `index` nhận được.
+
+## Surface và swapchain
+
+**Surface** là nơi ảnh được đưa đến, thường là một cửa sổ. Server không có màn hình, nên `helpers.h` tạo một surface không gắn với cửa sổ nào (`VK_EXT_headless_surface`). Trong game, thư viện như GLFW tạo surface cho bạn. Phần còn lại giống hệt nhau.
+
+Khi tạo swapchain, bạn hỏi surface trước: số image tối thiểu, format, kích thước. Format hay gặp là `B8G8R8A8`, với thứ tự màu đảo ngược. Shader không cần biết điều đó.
+
+## Layout để present
+
+Màn hình đọc image ở layout `PRESENT_SRC_KHR`. Vì vậy command buffer kết thúc bằng một barrier đổi từ `COLOR_ATTACHMENT_OPTIMAL` sang layout đó. Quên nó thì ảnh có thể vẫn đúng trên một số máy, và hỏng trên máy khác.
+
+Có một chi tiết ở đầu frame. Semaphore `imageAvailable` chỉ bắt stage `COLOR_ATTACHMENT_OUTPUT` đứng lại chờ. Barrier đầu tiên đổi layout của image, nên nó cũng phải đứng sau stage đó. `beginRendering` trong `helpers.h` đã được sửa như vậy.
+
+## Chọn cách đưa ảnh lên màn hình
+
+Màn hình đọc ảnh mới theo nhịp cố định, ví dụ 60 lần mỗi giây. **Present mode** quyết định điều gì xảy ra khi GPU nhanh hơn hoặc chậm hơn nhịp đó.
+
+<PresentModeSimulation />
+
+`FIFO` có trên mọi GPU, nên đó là lựa chọn mặc định an toàn. Với các mode khác, bạn phải hỏi surface trước khi dùng.
+
+## Khi cửa sổ đổi kích thước
+
+Một swapchain có kích thước cố định. Khi cửa sổ đổi kích thước, acquire hoặc present trả về `VK_ERROR_OUT_OF_DATE_KHR`, và bạn phải tạo swapchain mới. `VK_SUBOPTIMAL_KHR` nghĩa là vẫn dùng được nhưng nên tạo lại. Surface ở đây không bao giờ đổi kích thước, nên Challenge bỏ qua phần này.
+
+<OpenGLComparison>
+
+Trong OpenGL, cả bốn bước nằm trong một lệnh như `glfwSwapBuffers`, và `glfwSwapInterval` chọn có chờ màn hình hay không.
+
+Trong Vulkan, bạn thấy từng image, từng lần chờ, và tự quyết định có bao nhiêu image.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: đưa khối hộp lên màn hình
+
+Hãy hoàn thành hai chỗ trong `main.cpp`:
+
+1. **Cuối `recordFrame`**: dùng `barrier` để đổi `target.image` sang `VK_IMAGE_LAYOUT_PRESENT_SRC_KHR`.
+2. **`drawFrame`**: acquire, `recordFrame`, submit và present. Lần chờ fence và phần ghi camera đã có sẵn.
+
+Lần submit chờ `frame.imageAvailable` và signal `swapchain.renderFinished[index]`. Ảnh được chấm là nội dung của image đúng lúc bạn present nó.

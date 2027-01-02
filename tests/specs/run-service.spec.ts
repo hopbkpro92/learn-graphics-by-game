@@ -54,6 +54,8 @@ const without = (text: string) => (code: string) => code.split("\n").filter((lin
 type Mistake = {
   lesson: string; name: string; region: string; change: (code: string) => string;
   failed: string[]; validation?: string; log?: string; status?: string;
+  /** Breaks the driver in a way that differs from Run to Run. What counts is that the explanation always comes. */
+  mayCrash?: boolean;
 };
 const MISTAKES: Mistake[] = [
   { lesson: "device-and-queue", name: "any queue family will do", region: "queue-family", change: () => "return true;", failed: ["validation", "check:dynamic-rendering", "check:synchronization2", "exit"], log: "canDraw must return false for a queue family that supports only compute and transfer" },
@@ -87,9 +89,12 @@ const MISTAKES: Mistake[] = [
   { lesson: "descriptors", name: "the wrong kind of descriptor, with the right image", region: "scene-set", change: replace("TYPE_UNIFORM_BUFFER", "TYPE_STORAGE_BUFFER"), failed: ["validation", "check:update"], validation: "VUID-VkWriteDescriptorSet-descriptorType-00319" },
   { lesson: "textures", name: "mipmaps the sampler may not use", region: "sampler", change: without("maxLod"), failed: ["image"] },
   { lesson: "textures", name: "the last mip level left as a destination", region: "mipmaps", change: without("texture.levels - 1"), failed: ["validation"], validation: "VUID-vkCmdDraw-None-09600" },
-  { lesson: "frames-in-flight", name: "resources reused without a wait", region: "draw-frame", change: without("vkWaitForFences"), failed: ["validation", "check:wait"], validation: "VUID-vkBeginCommandBuffer-commandBuffer-00049" },
+  { lesson: "frames-in-flight", name: "resources reused without a wait", region: "draw-frame", change: without("vkWaitForFences"), failed: ["validation", "check:wait"], validation: "VUID-vkBeginCommandBuffer-commandBuffer-00049", mayCrash: true },
+  { lesson: "swapchain", name: "an image left in the layout for rendering", region: "to-present", change: () => "", failed: ["validation"], validation: "VUID-VkPresentInfoKHR-pImageIndices-01430" },
+  { lesson: "swapchain", name: "presenting without waiting for the submit", region: "draw-and-present", change: replace("present.waitSemaphoreCount = 1", "present.waitSemaphoreCount = 0"), failed: ["validation", "check:present"], validation: "SYNC-HAZARD-PRESENT-AFTER-WRITE" },
+  { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
-for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
+for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {
     const solution = await solutionRegions(lesson);
     const changed = change(solution[region]);
@@ -97,7 +102,8 @@ for (const { lesson, name, region, change, failed, validation, log, status = "fa
     const result = await run(request, lesson, { ...solution, [region]: changed });
     expect(result.status).toBe(status);
     if (status === "failed") {
-      expect(result.criteria.filter(({ passed }: { passed: boolean }) => !passed).map(({ id }: { id: string }) => id)).toEqual(failed);
+      const ids: string[] = result.criteria.filter(({ passed }: { passed: boolean }) => !passed).map(({ id }: { id: string }) => id);
+      expect(ids.filter((id) => !mayCrash || id !== "exit")).toEqual(failed);
     }
     if (validation) expect(result.validationErrors.map(({ id }: { id: string }) => id)).toContain(validation);
     else if (status === "failed") expect(result.validationErrors).toEqual([]);
@@ -285,7 +291,7 @@ test.describe("a Challenge with several frames", () => {
 
 test.describe("a Challenge that presents to a swapchain", () => {
   const runSwapchain = async (request: APIRequestContext, changes: Record<string, string>) =>
-    run(request, "swapchain", { ...(await solutionRegions("swapchain")), ...changes });
+    run(request, "swapchain-colors", { ...(await solutionRegions("swapchain-colors")), ...changes });
   const WAIT_FOR_IMAGE = "submit.waitSemaphoreInfoCount = 1; submit.pWaitSemaphoreInfos = &wait;";
   const WAIT_FOR_DRAWING = "present.waitSemaphoreCount = 1; present.pWaitSemaphores = &drawn[index];";
 
