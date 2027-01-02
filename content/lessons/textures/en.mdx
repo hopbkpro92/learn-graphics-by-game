@@ -1,0 +1,56 @@
+Colors at the vertices cannot draw the grain of wood. A **texture** is an image that the fragment shader reads. This Lesson puts a picture of a crate on the cube, and repeats it 30 times in each direction on a floor.
+
+## From a file to the GPU
+
+You already know the steps: read the file, write it to a staging buffer, and copy it to the GPU's memory. This time the destination is an image, so the command is `vkCmdCopyBufferToImage`. The image has to be in the layout `TRANSFER_DST_OPTIMAL` for the copy, and in `SHADER_READ_ONLY_OPTIMAL` when the shader reads it.
+
+Each vertex also gets a **UV**: its place on the texture. (0, 0) is the top left corner, (1, 1) the bottom right. The GPU interpolates the UV for each fragment, as it does with colors.
+
+## When the texture is too large for the pixels
+
+On the near floor, one pixel covers about one texel (a pixel of the texture). Far away, one pixel covers dozens of them. If you read only a few of those texels, the color is almost random. The image is noisy, and it flickers when the camera moves.
+
+**Mipmaps** are smaller copies made in advance: 256, 128, 64, … down to 1 pixel. Each pixel of a level is the average of 2x2 pixels of the level before. The GPU picks the level where one pixel covers about one texel. Together they take only about 1/3 more memory.
+
+<MipmapSimulation />
+
+## Making each level with a blit
+
+`vkCmdBlitImage` copies an area of an image and changes its size. We loop from level 1, and each time shrink the level right before it.
+
+Each mip level has **its own layout**. In the blit from level 0 to level 1, level 0 is `TRANSFER_SRC` while level 1 is `TRANSFER_DST`. `helpers.h` has the function `changeLayout` for exactly one level. It is the barrier of Lesson 5, and picks the stages and accesses from the layouts.
+
+## The sampler
+
+An image only holds data. A **sampler** says how to read it:
+
+| Field | Meaning |
+|---|---|
+| `magFilter`, `minFilter` | Take the nearest texel, or blend the ones around |
+| `mipmapMode` | Take one level, or blend two |
+| `addressModeU`, `addressModeV` | What to do when a UV goes past 1, such as repeating |
+| `maxLod` | The smallest level that may be used. 0 means only level 0 |
+
+The shader gets both through one descriptor of the type `COMBINED_IMAGE_SAMPLER`, at binding 1. `createDescriptors` in `helpers.h` does that already, as in Lesson 13.
+
+<OpenGLComparison>
+
+In OpenGL, `glGenerateMipmap` makes all levels in one call, and the driver takes care of the layouts.
+
+Vulkan has no such command. Games usually make the mipmaps when they are built and store them in the texture file, so at run time they only have to be copied.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a wooden crate
+
+Level 0 already holds the picture. Complete three places:
+
+1. **The shader**: <Slang>in `shader.slang`, read the color of `crate` at `input.uv`.</Slang><Glsl>in `shader.frag`, read the color of `crate` at `vertexUv`.</Glsl>
+2. **`createMipmaps`** in `main.cpp`: make all the other levels with `vkCmdBlitImage`. At the end, every level has to be ready for the shader to read.
+3. **`createSampler`** in `main.cpp`: blend pixels, blend levels, and allow every level.
+
+You can press Run after each one to see the image change.

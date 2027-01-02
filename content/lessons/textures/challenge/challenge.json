@@ -1,0 +1,72 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      null,
+      {
+        "vi": "Trong shader: `texture(crate, vertexUv).rgb`. Mỗi vòng lặp có bốn lệnh: `changeLayout` cho level trước, khai báo `VkImageBlit`, `vkCmdBlitImage`, rồi `changeLayout` lần nữa. Kích thước của một level là `texture.width >> level`. `srcOffsets[1]` và `dstOffsets[1]` là góc đối diện, với `z` bằng 1. Sau vòng lặp, level cuối đi thẳng từ `TRANSFER_DST` sang `SHADER_READ_ONLY`.",
+        "en": "In the shader: `texture(crate, vertexUv).rgb`. Each round of the loop has four parts: `changeLayout` for the level before, the `VkImageBlit`, `vkCmdBlitImage`, and `changeLayout` again. The size of a level is `texture.width >> level`. `srcOffsets[1]` and `dstOffsets[1]` are the opposite corners, with a `z` of 1. After the loop, the last level goes straight from `TRANSFER_DST` to `SHADER_READ_ONLY`."
+      }
+    ]
+  },
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "blit",
+      "title": {
+        "vi": "Mỗi level được tạo từ level trước nó",
+        "en": "Each level is made from the one before it"
+      },
+      "call": "vkCmdBlitImage",
+      "args": {
+        "filter": "VK_FILTER_LINEAR"
+      },
+      "min": 8
+    },
+    {
+      "id": "sampler",
+      "title": {
+        "vi": "Sampler trộn các pixel và các level",
+        "en": "The sampler blends pixels and levels"
+      },
+      "call": "vkCreateSampler",
+      "args": {
+        "pCreateInfo": {
+          "minFilter": "VK_FILTER_LINEAR",
+          "mipmapMode": "VK_SAMPLER_MIPMAP_MODE_LINEAR"
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Làm phần shader trước để nhìn thấy texture. Lỗi validation ghi `mipLevel = ...` cho biết level nào còn sai layout. Nếu ảnh gần đúng nhưng phía xa bị nhiễu, hãy xem `maxLod`: bằng 0 nghĩa là chỉ dùng level 0.",
+      "en": "Do the shader first, so that you can see the texture. A validation error with `mipLevel = ...` tells you which level has the wrong layout. If the image is almost right but noisy in the distance, look at `maxLod`: 0 means that only level 0 is used."
+    },
+    {
+      "vi": "Sampler cần bốn trường: `magFilter` và `minFilter` là `VK_FILTER_LINEAR`, `mipmapMode` là `VK_SAMPLER_MIPMAP_MODE_LINEAR`, và `maxLod` là `VK_LOD_CLAMP_NONE`. Với mipmap, level trước phải ở `TRANSFER_SRC` khi blit, rồi chuyển sang `SHADER_READ_ONLY`.",
+      "en": "The sampler needs four fields: `magFilter` and `minFilter` are `VK_FILTER_LINEAR`, `mipmapMode` is `VK_SAMPLER_MIPMAP_MODE_LINEAR`, and `maxLod` is `VK_LOD_CLAMP_NONE`. For the mipmaps, the level before has to be in `TRANSFER_SRC` during the blit, and then goes to `SHADER_READ_ONLY`."
+    },
+    {
+      "vi": "Trong shader: `crate.Sample(input.uv).rgb`. Mỗi vòng lặp có bốn lệnh: `changeLayout` cho level trước, khai báo `VkImageBlit`, `vkCmdBlitImage`, rồi `changeLayout` lần nữa. Kích thước của một level là `texture.width >> level`. `srcOffsets[1]` và `dstOffsets[1]` là góc đối diện, với `z` bằng 1. Sau vòng lặp, level cuối đi thẳng từ `TRANSFER_DST` sang `SHADER_READ_ONLY`.",
+      "en": "In the shader: `crate.Sample(input.uv).rgb`. Each round of the loop has four parts: `changeLayout` for the level before, the `VkImageBlit`, `vkCmdBlitImage`, and `changeLayout` again. The size of a level is `texture.width >> level`. `srcOffsets[1]` and `dstOffsets[1]` are the opposite corners, with a `z` of 1. After the loop, the last level goes straight from `TRANSFER_DST` to `SHADER_READ_ONLY`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Mỗi level được thu nhỏ từ level ngay trước nó, nên blit chỉ phải trộn 2x2 pixel thành một. Trong lúc blit, level trước là nguồn và level sau là đích, vì vậy hai level của cùng một image có layout khác nhau. Mỗi barrier còn bắt lần đọc sau chờ lần ghi trước xong. `VK_LOD_CLAMP_NONE` cho phép GPU dùng mọi level; quên nó thì các level nhỏ có đó mà không ai đọc.",
+    "en": "Each level is shrunk from the one right before it, so the blit only has to blend 2x2 pixels into one. During the blit, one level is the source and the next is the destination, so two levels of the same image have different layouts. Each barrier also makes the next read wait for the last write. `VK_LOD_CLAMP_NONE` lets the GPU use every level. If you forget it, the small levels exist but nobody reads them."
+  }
+}

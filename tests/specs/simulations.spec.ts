@@ -173,6 +173,16 @@ test("the shader reads whatever buffer the bound descriptor set points to", asyn
   await expect(stage.locator(".data strong")).toContainText("không có set nào được bind");
 });
 
+test("mipmaps bring the far floor closer to its real color", async ({ page }) => {
+  await page.goto("/lessons/textures", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Vẽ mặt sàn" }).click();
+  const error = async () => parseInt((await stage.getByRole("row", { name: /^Độ lệch/ }).locator("td").textContent())!);
+  const withMipmaps = await error();
+  await stage.getByLabel("Dùng mipmap").uncheck();
+  expect(await error()).toBeGreaterThan(withMipmaps);
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
