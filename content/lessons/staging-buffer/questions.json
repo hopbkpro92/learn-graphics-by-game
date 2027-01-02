@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Vì sao các đỉnh của một model nên nằm trong bộ nhớ `DEVICE_LOCAL`?",
+      "en": "Why do the vertices of a model belong in `DEVICE_LOCAL` memory?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì GPU không đọc được bộ nhớ `HOST_VISIBLE`",
+          "en": "Because the GPU cannot read `HOST_VISIBLE` memory"
+        },
+        "explanation": {
+          "vi": "GPU đọc được, như ở Lesson trước. Chỉ là trên card rời thì chậm hơn.",
+          "en": "It can, as in the last Lesson. It is only slower on a discrete card."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì chúng được ghi một lần nhưng GPU đọc ở mọi frame",
+          "en": "Because they are written once, but the GPU reads them in every frame"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Công copy chỉ trả một lần, còn mọi frame sau đều đọc nhanh hơn.",
+          "en": "You pay for the copy once, and every later frame reads faster."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì như vậy tốn ít bộ nhớ hơn",
+          "en": "Because that takes less memory"
+        },
+        "explanation": {
+          "vi": "Số byte vẫn như cũ. Trong lúc copy, bạn còn cần thêm staging buffer.",
+          "en": "The number of bytes is the same. While copying, you even need the staging buffer as well."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn ghi `vkCmdCopyBuffer` rồi hủy staging buffer ngay, trước khi submit. Chuyện gì xảy ra?",
+      "en": "You record `vkCmdCopyBuffer` and destroy the staging buffer right away, before submitting. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Không sao, dữ liệu đã được copy",
+          "en": "Nothing, the data has been copied"
+        },
+        "explanation": {
+          "vi": "Lệnh mới chỉ được ghi lại. GPU chưa copy gì.",
+          "en": "The command is only recorded. The GPU has not copied anything yet."
+        }
+      },
+      {
+        "text": {
+          "vi": "Đó là lỗi: GPU sẽ đọc một buffer không còn nữa",
+          "en": "It is an error: the GPU will read a buffer that no longer exists"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Mọi thứ mà command buffer dùng phải còn đó cho đến khi GPU làm xong.",
+          "en": "Everything a command buffer uses has to exist until the GPU has finished."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vulkan tự giữ buffer lại đến khi copy xong",
+          "en": "Vulkan keeps the buffer until the copy is done"
+        },
+        "explanation": {
+          "vi": "OpenGL làm vậy. Vulkan hủy buffer ngay khi bạn yêu cầu.",
+          "en": "OpenGL does that. Vulkan destroys the buffer as soon as you ask."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Lệnh copy buffer cần `VkMemoryBarrier2`, còn ở Lesson 5 bạn dùng `VkImageMemoryBarrier2`. Vì sao?",
+      "en": "Copying a buffer needs a `VkMemoryBarrier2`, while in Lesson 5 you used a `VkImageMemoryBarrier2`. Why?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì image còn phải đổi layout, còn buffer thì không có layout",
+          "en": "Because an image also has to change its layout, and a buffer has none"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Phần chờ và phần truy cập bộ nhớ giống nhau. Chỉ image có thêm layout.",
+          "en": "The stages and accesses work the same way. Only an image has a layout as well."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì buffer được copy nhanh hơn nên không cần chờ",
+          "en": "Because buffers copy faster and need no waiting"
+        },
+        "explanation": {
+          "vi": "Vẫn phải chờ. Barrier này làm đúng việc đó.",
+          "en": "Waiting is still necessary. That is what this barrier does."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì buffer nằm ở bộ nhớ của CPU",
+          "en": "Because a buffer is in the CPU's memory"
+        },
+        "explanation": {
+          "vi": "Buffer nằm ở đâu là do bạn chọn. Trong bài này nó ở `DEVICE_LOCAL`.",
+          "en": "You choose where a buffer is. In this Lesson it is in `DEVICE_LOCAL` memory."
+        }
+      }
+    ]
+  }
+]

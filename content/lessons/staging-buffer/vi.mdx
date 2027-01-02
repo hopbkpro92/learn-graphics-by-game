@@ -1,0 +1,61 @@
+Ở Lesson trước, các đỉnh nằm trong bộ nhớ mà CPU ghi được. Cách đó dễ viết, nhưng trên một card rời thì GPU phải lấy chúng từ xa. Lesson này chuyển các đỉnh vào bộ nhớ riêng của GPU.
+
+## Hai loại bộ nhớ
+
+Một card rời như RTX 4060 có bộ nhớ riêng nằm ngay cạnh GPU. CPU và GPU nối với nhau qua bus PCIe, chậm hơn bộ nhớ đó nhiều lần.
+
+| Bộ nhớ | Ai dùng nhanh | Tốc độ với GPU, trên RTX 4060 |
+|---|---|---|
+| `HOST_VISIBLE` | CPU ghi được trực tiếp | khoảng 16 GB/s, qua bus |
+| `DEVICE_LOCAL` | GPU | khoảng 270 GB/s |
+
+Các đỉnh của một model được ghi một lần, rồi được đọc lại ở mọi frame. Vì vậy chúng nên nằm trong `DEVICE_LOCAL`.
+
+Máy chỉ có card onboard dùng chung một bộ nhớ cho cả CPU và GPU, nên ở đó không có khoảng cách này. Code trong bài vẫn chạy đúng trên cả hai loại máy.
+
+## Đi qua một buffer trung gian
+
+CPU thường không ghi thẳng vào `DEVICE_LOCAL` được, nên dữ liệu đi hai chặng:
+
+1. CPU chép dữ liệu vào một **staging buffer**, nằm trong bộ nhớ `HOST_VISIBLE`.
+2. GPU copy từ staging buffer sang buffer thật, bằng lệnh `vkCmdCopyBuffer`.
+
+```cpp
+VkBufferCopy region{srcOffset, dstOffset, size};
+vkCmdCopyBuffer(cmd, from, to, 1, &region);
+```
+
+Mỗi buffer phải khai báo vai trò của nó trong `usage`: buffer nguồn có `TRANSFER_SRC`, buffer đích có `TRANSFER_DST`.
+
+Một số máy cho CPU ghi thẳng vào toàn bộ bộ nhớ của GPU, nhưng không phải máy nào cũng vậy. Staging buffer dùng được ở mọi nơi.
+
+## Copy cũng là việc của GPU
+
+`vkCmdCopyBuffer` chỉ được ghi vào command buffer, như lệnh vẽ. Hai lệnh nằm cạnh nhau không có nghĩa là lệnh sau chờ lệnh trước. Bạn cần một barrier, giống Lesson 5, nhưng đơn giản hơn: buffer không có layout, nên dùng `VkMemoryBarrier2`.
+
+- Chờ: stage `COPY`, lần ghi `TRANSFER_WRITE`.
+- Trước khi: stage `VERTEX_INPUT` đọc đỉnh (`VERTEX_ATTRIBUTE_READ`) và chỉ số (`INDEX_READ`).
+
+Staging buffer phải còn đó cho đến khi GPU copy xong. Chương trình này chỉ hủy nó sau khi fence báo xong.
+
+<StagingSimulation />
+
+<OpenGLComparison>
+
+`glBufferData` nhận con trỏ của bạn và lo phần còn lại. Driver tự chọn bộ nhớ, tự tạo buffer trung gian và tự chờ. Tham số `GL_STATIC_DRAW` chỉ là lời gợi ý cho driver.
+
+Trong Vulkan, bạn tự quyết định các việc đó, nên bạn cũng biết chính xác lúc nào dữ liệu được copy.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: bánh xe màu
+
+Chương trình tạo một bánh xe màu có 97 đỉnh, và đã chép đỉnh lẫn chỉ số vào `staging`. Hãy hoàn thành ba chỗ trong `main.cpp`:
+
+1. **Hai buffer**: thêm `TRANSFER_DST` vào mục đích của chúng, và đổi bộ nhớ thành `VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT`.
+2. **Copy**: trong `staging`, các đỉnh nằm ở đầu và dài `vertexBytes`. Các chỉ số nằm ngay sau đó và dài `indexBytes`. Copy mỗi phần sang buffer của nó.
+3. **Barrier**: điền `srcStageMask`, `srcAccessMask`, `dstStageMask` và `dstAccessMask` của `uploaded`, để lệnh vẽ chờ hai lệnh copy.

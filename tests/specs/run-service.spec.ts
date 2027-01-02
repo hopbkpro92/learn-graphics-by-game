@@ -74,6 +74,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "vertex-buffer", name: "color read from the position", region: "attribute", change: replace("offsetof(Vertex, color)", "0"), failed: ["image"] },
   { lesson: "vertex-buffer", name: "the wrong index type", region: "draw", change: replace("UINT16", "UINT32"), failed: ["image", "validation"], validation: "VUID-vkCmdDrawIndexed-robustBufferAccess2-08798" },
   { lesson: "vertex-buffer", name: "the index buffer never filled", region: "fill", change: () => "", failed: ["image"] },
+  { lesson: "staging-buffer", name: "nobody waits for the copies, with the right image", region: "barrier", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
+  { lesson: "staging-buffer", name: "a destination that was not declared", region: "buffers", change: (code) => code.replaceAll(" | VK_BUFFER_USAGE_TRANSFER_DST_BIT", ""), failed: ["validation", "check:destination"], validation: "VUID-vkCmdCopyBuffer-dstBuffer-00120" },
+  { lesson: "staging-buffer", name: "indices copied from the start", region: "copy", change: replace("copyIndices{vertexBytes, 0", "copyIndices{0, 0"), failed: ["image"] },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {

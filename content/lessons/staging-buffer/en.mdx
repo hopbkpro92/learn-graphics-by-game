@@ -1,0 +1,61 @@
+In the last Lesson, the vertices were in memory the CPU can write. That is easy, but on a discrete card the GPU has to fetch them from far away. This Lesson moves them into the GPU's own memory.
+
+## Two kinds of memory
+
+A discrete card such as the RTX 4060 has its own memory right next to the GPU. The CPU and the GPU are connected by the PCIe bus, which is many times slower than that memory.
+
+| Memory | Who it is for | Speed for the GPU, on an RTX 4060 |
+|---|---|---|
+| `HOST_VISIBLE` | The CPU can write it directly | about 16 GB/s, over the bus |
+| `DEVICE_LOCAL` | The GPU | about 270 GB/s |
+
+The vertices of a model are written once and then read again in every frame. So they belong in `DEVICE_LOCAL` memory.
+
+A computer with only integrated graphics has one memory for both, so there is no such distance. The code of this Lesson is right on both kinds of computer.
+
+## Going through a buffer in between
+
+The CPU often cannot write `DEVICE_LOCAL` memory directly, so the data travels in two stages:
+
+1. The CPU copies the data into a **staging buffer** in `HOST_VISIBLE` memory.
+2. The GPU copies from the staging buffer into the real one, with the command `vkCmdCopyBuffer`.
+
+```cpp
+VkBufferCopy region{srcOffset, dstOffset, size};
+vkCmdCopyBuffer(cmd, from, to, 1, &region);
+```
+
+Each buffer has to declare its role in `usage`: the source has `TRANSFER_SRC`, the destination has `TRANSFER_DST`.
+
+On some computers the CPU can write all of the GPU's memory directly, but not on every one. A staging buffer works everywhere.
+
+## A copy is also work for the GPU
+
+`vkCmdCopyBuffer` is only recorded into the command buffer, like a draw command. Two commands next to each other do not mean that the second waits for the first. You need a barrier, as in Lesson 5, but a simpler one: a buffer has no layout, so `VkMemoryBarrier2` is enough.
+
+- Wait for: the stage `COPY` and its write, `TRANSFER_WRITE`.
+- Before: the stage `VERTEX_INPUT` reads vertices (`VERTEX_ATTRIBUTE_READ`) and indices (`INDEX_READ`).
+
+The staging buffer has to stay alive until the GPU has finished copying. This program only destroys it after the fence says so.
+
+<StagingSimulation />
+
+<OpenGLComparison>
+
+`glBufferData` takes your pointer and does the rest. The driver picks the memory, creates a buffer in between if it needs one, and waits. The parameter `GL_STATIC_DRAW` is only a hint to the driver.
+
+In Vulkan you make these decisions yourself, so you also know exactly when the data is copied.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a color wheel
+
+The program builds a color wheel with 97 vertices, and has already copied its vertices and indices into `staging`. Complete three places in `main.cpp`:
+
+1. **The two buffers**: add `TRANSFER_DST` to their usage, and change their memory to `VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT`.
+2. **The copies**: in `staging`, the vertices come first and take `vertexBytes`. The indices come right after them and take `indexBytes`. Copy each part into its own buffer.
+3. **The barrier**: fill in `srcStageMask`, `srcAccessMask`, `dstStageMask` and `dstAccessMask` of `uploaded`, so that the draw waits for both copies.
