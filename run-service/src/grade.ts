@@ -2,6 +2,8 @@
 import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
 import type { Challenge } from "@lgbg/content";
+import { passes } from "./checks.ts";
+import { readDiagnostics, type Diagnostic } from "./diagnostics.ts";
 import { TIMEOUT_EXIT_CODES, type SandboxResult, type Step } from "./sandbox.ts";
 
 export type RunStatus =
@@ -13,13 +15,17 @@ export type RunResult = {
   image: string | null;
   steps: Step[];
   validationErrors: { id: string | null; message: string }[];
-  criteria: { id: "image" | "validation"; passed: boolean }[];
+  /** Where the compile or shader errors are. Empty for every other status. */
+  diagnostics: Diagnostic[];
+  /** One for each thing that decides the grade. Empty when the program did not run to its end. */
+  criteria: { id: "image" | "validation" | "exit" | `check:${string}`; passed: boolean }[];
 };
 
+type ImageRules = NonNullable<Challenge["image"]>;
 type Pixels = { width: number; height: number; rgba: Buffer };
 
-const withoutGrade = (status: RunStatus, steps: Step[] = []): RunResult =>
-  ({ status, image: null, steps, validationErrors: [], criteria: [] });
+export const withoutGrade = (status: RunStatus, steps: Step[] = []): RunResult =>
+  ({ status, image: null, steps, validationErrors: [], diagnostics: [], criteria: [] });
 
 export async function grade(challenge: Challenge, run: SandboxResult): Promise<RunResult> {
   if (run.outcome !== "finished") {
@@ -31,35 +37,38 @@ export async function grade(challenge: Challenge, run: SandboxResult): Promise<R
   const last = steps[steps.length - 1];
   if (run.outOfMemory) return withoutGrade("out_of_memory", steps);
   if (TIMEOUT_EXIT_CODES.includes(last.exitCode)) return withoutGrade("timeout", steps);
-  if (last.name === "shader") return withoutGrade("shader_error", steps);
-  if (last.name === "compile") return withoutGrade("compile_error", steps);
+  if (last.name !== "run") {
+    const diagnostics = readDiagnostics(last.name, last.log, challenge.files.map((file) => file.name));
+    return { ...withoutGrade(last.name === "shader" ? "shader_error" : "compile_error", steps), diagnostics };
+  }
 
-  const pixels = run.frame && decodePpm(run.frame, challenge.image);
-  const imageMatches = pixels !== null && (await matchesExpected(challenge, pixels));
+  const rules = challenge.image;
+  const pixels = rules && run.frame && decodePpm(run.frame, rules);
   const validationErrors = parseValidationReport(run.validationReport ?? "");
   const finishedCleanly = last.exitCode === 0;
 
+  const criteria: RunResult["criteria"] = [];
+  if (rules) criteria.push({ id: "image", passed: !!pixels && (await matchesExpected(challenge, rules, pixels)) });
   // The layers create their report when they load. Without it nothing was validated, so this must never pass.
-  if (finishedCleanly && imageMatches && run.validationReport === null) {
-    console.error("Run failed: the validation layers wrote no report");
-    return withoutGrade("system_error", steps);
+  criteria.push({ id: "validation", passed: run.validationReport !== null && validationErrors.length === 0 });
+  const { calls } = run;
+  for (const check of challenge.checks) {
+    criteria.push({ id: `check:${check.id}`, passed: calls !== null && passes(check, calls) });
   }
-
-  const criteria: RunResult["criteria"] = [
-    { id: "image", passed: imageMatches },
-    { id: "validation", passed: run.validationReport !== null && validationErrors.length === 0 },
-  ];
+  // Only worth a line when it is the problem.
+  if (!finishedCleanly) criteria.push({ id: "exit", passed: false });
   return {
-    status: finishedCleanly && criteria.every((criterion) => criterion.passed) ? "passed" : "failed",
+    status: criteria.every((criterion) => criterion.passed) ? "passed" : "failed",
     image: pixels && encodePng(pixels),
     steps,
     validationErrors,
+    diagnostics: [],
     criteria,
   };
 }
 
 /** Accepts only a binary PPM of exactly the size the Challenge asks for. */
-function decodePpm(file: Buffer, { width, height }: Challenge["image"]): Pixels | null {
+function decodePpm(file: Buffer, { width, height }: ImageRules): Pixels | null {
   const header = Buffer.from(`P6\n${width} ${height}\n255\n`);
   if (!file.subarray(0, header.length).equals(header)) return null;
   const rgb = file.subarray(header.length);
@@ -69,12 +78,12 @@ function decodePpm(file: Buffer, { width, height }: Challenge["image"]): Pixels 
   return { width, height, rgba };
 }
 
-async function matchesExpected(challenge: Challenge, actual: Pixels): Promise<boolean> {
+async function matchesExpected(challenge: Challenge, rules: ImageRules, actual: Pixels): Promise<boolean> {
   const expected = PNG.sync.read(await readFile(challenge.expectedImagePath));
   if (expected.width !== actual.width || expected.height !== actual.height) {
     throw new Error(`expected.png of ${challenge.id} does not have the size in challenge.json`);
   }
-  const { channelTolerance, maxDifferentRatio } = challenge.image;
+  const { channelTolerance, maxDifferentRatio } = rules;
   let different = 0;
   for (let i = 0; i < actual.rgba.length; i += 4) {
     if ([0, 1, 2].some((c) => Math.abs(actual.rgba[i + c] - expected.data[i + c]) > channelTolerance)) different++;

@@ -9,7 +9,7 @@ FROM debian:trixie-slim AS gfxreconstruct
 RUN apt-get update && apt-get install -y --no-install-recommends xz-utils && rm -rf /var/lib/apt/lists/*
 ADD --checksum=sha256:616a25a9d8b33336e83957f97ca273b8e95461649723354300d02c26ae52a1f6 https://sdk.lunarg.com/sdk/download/1.4.309.0/linux/vulkansdk-linux-x86_64-1.4.309.0.tar.xz /sdk.tar.xz
 RUN mkdir /sdk && tar -xJf /sdk.tar.xz -C /sdk --strip-components 2 --wildcards \
-      '*/bin/gfxrecon-replay' '*/lib/libVkLayer_gfxreconstruct.so' '*/explicit_layer.d/VkLayer_gfxreconstruct.json'
+      '*/bin/gfxrecon-replay' '*/bin/gfxrecon-convert' '*/lib/libVkLayer_gfxreconstruct.so' '*/explicit_layer.d/VkLayer_gfxreconstruct.json'
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=slang /opt/slang/bin /opt/slang/bin
 COPY --from=slang /opt/slang/lib /opt/slang/lib
-COPY --from=gfxreconstruct /sdk/bin/gfxrecon-replay /usr/local/bin/
+COPY --from=gfxreconstruct /sdk/bin/ /usr/local/bin/
 COPY --from=gfxreconstruct /sdk/lib/libVkLayer_gfxreconstruct.so /usr/local/lib/
 COPY --from=gfxreconstruct /sdk/share/vulkan/explicit_layer.d/VkLayer_gfxreconstruct.json /usr/share/vulkan/explicit_layer.d/
 COPY guard_layer.cpp readback_layer.cpp /usr/local/src/

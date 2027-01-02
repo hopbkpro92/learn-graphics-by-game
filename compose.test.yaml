@@ -2,6 +2,9 @@
 services:
   web:
     ports: !reset []
+    environment:
+      CONTENT_DIRS: /app/content/lessons:/fixtures
+    volumes: ["./tests/fixtures:/fixtures:ro"]
 
   run-service:
     environment:

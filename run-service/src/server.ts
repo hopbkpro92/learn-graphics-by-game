@@ -4,7 +4,7 @@
 //   GET  /health
 import { createServer, type IncomingMessage } from "node:http";
 import { assemble, loadChallenge, regionsOf, type Challenge } from "@lgbg/content";
-import { grade, type RunResult } from "./grade.ts";
+import { grade, withoutGrade } from "./grade.ts";
 import { countContainers, runInSandbox } from "./sandbox.ts";
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -76,8 +76,7 @@ const server = createServer(async (request, response) => {
   } catch (error) {
     if (error instanceof RequestError) return reply(error.status, { error: error.message });
     console.error(error);
-    const result: RunResult = { status: "system_error", image: null, steps: [], validationErrors: [], criteria: [] };
-    reply(200, result);
+    reply(200, withoutGrade("system_error"));
   }
 });
 

@@ -6,6 +6,7 @@
 # Limits per step: shader 10 s, compile 20 s, run 10 s, replay 10 s. The Run service enforces the limit for the whole Run.
 MAX_LOG_BYTES=65536
 MAX_RECORDING_BYTES=16777216
+MAX_CALLS_BYTES=8388608
 
 now() { date +%s%3N; }
 failed=
@@ -48,6 +49,11 @@ replay)
   export VK_INSTANCE_LAYERS=VK_LAYER_LGBG_guard:VK_LAYER_KHRONOS_validation:VK_LAYER_LGBG_readback \
     VK_LAYER_SETTINGS_PATH=/etc/run/vk_layer_settings.txt
   step replay 10 gfxrecon-replay --log-level warning /work/recording.gfxr
+  # The same calls as text, for the checks of the Challenge.
+  step convert 5 gfxrecon-convert --format jsonl --expand-flags --output /work/calls.jsonl /work/recording.gfxr
+  if [ -z "$failed" ] && [ "$(stat -c %s /work/calls.jsonl)" -le $MAX_CALLS_BYTES ]; then
+    cp /work/calls.jsonl /work/out/
+  fi
   ;;
 *) exit 91 ;;
 esac

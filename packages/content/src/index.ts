@@ -8,16 +8,24 @@ export type Segment =
 
 export type StarterFile = { name: string; segments: Segment[] };
 
+export type Pattern = string | number | boolean | null | Pattern[] | ArgsPattern;
+export type ArgsPattern = { [name: string]: Pattern };
+
+/** A Vulkan call the program must make. Passes when between `min` and `max` successful calls match `args`. */
+export type Check = { id: string; title: Record<Locale, string>; call: string; args: ArgsPattern; min: number; max: number };
+
 export type Challenge = {
   id: string;
   files: StarterFile[];
-  image: { width: number; height: number; channelTolerance: number; maxDifferentRatio: number };
+  /** null when the program renders nothing. Then only `checks` and validation decide. */
+  image: { width: number; height: number; channelTolerance: number; maxDifferentRatio: number } | null;
+  checks: Check[];
   expectedImagePath: string;
 };
 
 export type Lesson = { slug: string; number: number; title: string; body: string };
 
-type Locale = "vi";
+export type Locale = "vi";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
@@ -71,7 +79,21 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
       segments: parseStarter(await readText(join(dir, "starter", name))),
     })),
   );
-  return { id, files, image: config.image, expectedImagePath: join(dir, "expected.png") };
+  return { id, files, image: config.image, checks: readChecks(id, config), expectedImagePath: join(dir, "expected.png") };
+}
+
+function readChecks(challengeId: string, config: { image: unknown; checks?: Partial<Check>[] }): Check[] {
+  const checks = (config.checks ?? []).map((check) => {
+    if (!check.id || !check.title || !check.call?.startsWith("vk")) {
+      throw new Error(`A check of ${challengeId} needs an id, a title and the name of a Vulkan call`);
+    }
+    const { id, title, call, args = {}, max = Infinity, min = max === 0 ? 0 : 1 } = check;
+    return { id, title, call, args, min, max };
+  });
+  if (new Set(checks.map(({ id }) => id)).size < checks.length) throw new Error(`Two checks of ${challengeId} have the same id`);
+  if (config.image === undefined) throw new Error(`${challengeId} must say what "image" it expects, or null`);
+  if (config.image === null && checks.length === 0) throw new Error(`${challengeId} has neither an image nor checks`);
+  return checks;
 }
 
 /** Marker lines stay in the fixed text, so line numbers match what the compiler reports. */

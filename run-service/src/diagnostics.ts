@@ -1,0 +1,24 @@
+// Finds where the compilers say the errors are. The files they compile are the ones the Learner sees, line for line.
+
+export type Diagnostic = { file: string; line: number; column: number; message: string };
+
+// g++:    main.cpp:112:33: error: 'oops' was not declared in this scope
+// slangc: error[E30015]: undefined identifier
+//           --> shader.slang:19:12
+//            |
+//         19 | return oops;
+//            |        ^^^^ undefined identifier 'oops'.
+const CPP_ERROR = /^([\w.-]+):(\d+):(\d+): (?:fatal )?error: (.*)$/gm;
+const SLANG_ERROR = /^error\[\w+\]: (.*)\n\s*--> ([\w.-]+):(\d+):(\d+)((?:\n\s*\d*\s*\|.*)*)/gm;
+
+export function readDiagnostics(step: "shader" | "compile", log: string, files: string[]): Diagnostic[] {
+  const found =
+    step === "compile"
+      ? [...log.matchAll(CPP_ERROR)].map(([, file, line, column, message]) => ({ file, line, column, message }))
+      : [...log.matchAll(SLANG_ERROR)].map(([, title, file, line, column, excerpt]) => ({
+          file, line, column, message: excerpt.match(/\|\s*\^+ +(.+)$/m)?.[1] ?? title,
+        }));
+  return found
+    .filter(({ file }) => files.includes(file))
+    .map(({ line, column, ...rest }) => ({ ...rest, line: Number(line), column: Number(column) }));
+}
