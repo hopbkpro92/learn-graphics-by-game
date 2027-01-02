@@ -1,0 +1,48 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      5,
+      11,
+      14,
+      16,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [],
+  "hints": [
+    {
+      "vi": "Xem frame đầu tiên bị sai. Sai từ frame 0: ma trận view. Từ 8 đến 11: đi chéo nhanh quá. Từ 15: pitch chưa được giới hạn. Từ 23: yaw hoặc hướng đi lùi.",
+      "en": "Look at the first wrong frame. Wrong from frame 0: the view matrix. From 8 to 11: walking diagonally is too fast. From 15: the pitch is not limited. From 23: the yaw, or walking backwards."
+    },
+    {
+      "vi": "GLM và `std::sin` tính bằng radian, còn `yaw` và `pitch` ở đây là độ. Dùng `glm::radians`. `glm::clamp(giá trị, nhỏ nhất, lớn nhất)` giới hạn pitch. Cộng hướng của các phím trước, rồi mới `glm::normalize` một lần.",
+      "en": "GLM and `std::sin` expect radians, while `yaw` and `pitch` are degrees here. Use `glm::radians`. `glm::clamp(value, lowest, highest)` limits the pitch. Add up the directions of the keys first, and then use `glm::normalize` once."
+    },
+    {
+      "vi": "Hướng nhìn là `(cos pitch * sin yaw, sin pitch, -cos pitch * cos yaw)`. Điểm được nhìn là `camera.position` cộng với hướng đó. Khi không có phím nào, hướng đi có độ dài 0; đừng normalize nó, vì kết quả là NaN và ảnh trống trơn.",
+      "en": "The camera looks along `(cos pitch * sin yaw, sin pitch, -cos pitch * cos yaw)`. The point it looks at is `camera.position` plus that direction. When no key is down, the direction has length 0. Do not normalize it: the result is NaN, and the picture stays empty."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Camera chỉ là ba con số: vị trí, yaw và pitch. Ma trận view được tính lại từ chúng ở mỗi frame. Nếu thay vào đó bạn nhân dồn các phép xoay nhỏ vào ma trận, sai số sẽ tích lũy, và camera dần nghiêng sang một bên.\n\nTốc độ nhân với thời gian của frame, nên quãng đường mỗi giây như nhau trên máy nhanh và máy chậm. Ở đây mỗi frame dài đúng 0,1 giây để mọi Run giống nhau; trong game, bạn đo thời gian đó.",
+    "en": "The camera is only a position, a yaw and a pitch. The view matrix is computed from them again in each frame. If you multiplied many small rotations into the matrix instead, small errors would add up, and the camera would slowly tilt to one side.\n\nThe speed is multiplied by the time of a frame, so the distance per second is the same on fast and slow machines. Here each frame takes exactly 0.1 seconds, so that every Run is the same. In a game, you measure that time."
+  }
+}

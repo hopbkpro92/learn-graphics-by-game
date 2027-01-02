@@ -1,6 +1,7 @@
 // The Simulations a Lesson can show, by the name its MDX uses. See docs/authoring.md.
 import type { Locale } from "@lgbg/content";
 import type { ComponentType } from "react";
+import { CameraSimulation } from "./camera";
 import { CommandBufferSimulation } from "./command-buffer";
 import { DepthSimulation } from "./depth";
 import { DescriptorSimulation } from "./descriptor";
@@ -20,7 +21,7 @@ import { SwapchainSimulation } from "./swapchain";
 import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
-  CommandBufferSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
+  CameraSimulation, CommandBufferSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
   ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

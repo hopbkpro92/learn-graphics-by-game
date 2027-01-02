@@ -95,6 +95,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "instancing", name: "one command for each crate, with the right image", region: "draw", change: replace("vkCmdDrawIndexed(cmd, mesh.indexCount, count, 0, 0, first);", "for (uint32_t i = 0; i < count; i++) vkCmdDrawIndexed(cmd, mesh.indexCount, 1, 0, 0, first + i);"), failed: ["check:one-draw"] },
   { lesson: "instancing", name: "the crates start at the matrix of the room", region: "draw", change: replace("0, 0, first", "0, 0, 0"), failed: ["image"] },
   { lesson: "instancing", name: "only one column of the matrix", region: "instance-input", change: replace("column < 4", "column < 1"), failed: ["image", "validation"], validation: "VUID-VkGraphicsPipelineCreateInfo-Input-07904" },
+  { lesson: "camera", name: "faster on the diagonal", region: "update", change: replace("glm::normalize(direction)", "direction"), failed: ["image"] },
+  { lesson: "camera", name: "a pitch without limits", region: "update", change: replace("glm::clamp(camera.pitch + input.look, -89.0f, 89.0f)", "camera.pitch + input.look"), failed: ["image"] },
+  { lesson: "camera", name: "degrees taken for radians", region: "view", change: replace("glm::radians", ""), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {
