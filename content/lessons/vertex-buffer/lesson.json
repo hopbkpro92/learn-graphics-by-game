@@ -1,0 +1,8 @@
+{
+  "number": 9,
+  "milestone": "b",
+  "title": {
+    "vi": "Vertex buffer và index buffer",
+    "en": "Vertex buffers and index buffers"
+  }
+}

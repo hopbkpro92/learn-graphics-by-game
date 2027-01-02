@@ -225,6 +225,8 @@ article > pre, .opengl pre { overflow-x: auto; margin: 1rem 0; padding: 0.875rem
 .simulation .explanation { min-height: 3lh; margin-bottom: 1.5rem; }
 .simulation .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .simulation svg { display: block; width: 100%; }
+.simulation .caption { color: var(--muted); font-size: 0.9375rem; }
+.simulation svg.below { width: 60%; margin-top: 1rem; }
 .simulation .data { display: grid; gap: 0.75rem; font-size: 0.9375rem; }
 .simulation .data strong { display: block; font-size: 1.125rem; font-weight: 800; }
 article > table { max-width: 42rem; margin: 0 0 1.25rem; border-collapse: collapse; }

@@ -1,0 +1,101 @@
+[
+  {
+    "text": {
+      "vi": "Một đỉnh có vị trí (2 float), màu (3 float) và một số float nữa. `stride` là bao nhiêu byte?",
+      "en": "A vertex has a position (2 floats), a color (3 floats) and one more float. How many bytes is the `stride`?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "6", "en": "6" },
+        "explanation": {
+          "vi": "6 là số float. `stride` tính bằng byte, và mỗi float có 4 byte.",
+          "en": "6 is the number of floats. `stride` is in bytes, and each float has 4."
+        }
+      },
+      {
+        "text": { "vi": "20", "en": "20" },
+        "explanation": {
+          "vi": "Đó là khoảng cách đến số float cuối cùng, tức là `offset` của nó. Đỉnh tiếp theo nằm sau số đó.",
+          "en": "That is where the last float starts, so its `offset`. The next vertex comes after it."
+        }
+      },
+      {
+        "text": { "vi": "24", "en": "24" },
+        "correct": true,
+        "explanation": {
+          "vi": "6 số float, mỗi số 4 byte. Trong code, hãy viết `sizeof(Vertex)`.",
+          "en": "6 floats with 4 bytes each. In code, write `sizeof(Vertex)`."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn đặt nhầm `offset` của màu thành 0. Chuyện gì xảy ra?",
+      "en": "You set the `offset` of the color to 0 by mistake. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Validation báo lỗi offset",
+          "en": "Validation reports the offset"
+        },
+        "explanation": {
+          "vi": "0 là một offset hợp lệ. Vulkan không biết struct của bạn nên không biết nó sai.",
+          "en": "0 is a valid offset. Vulkan does not know your struct, so it cannot tell that it is wrong."
+        }
+      },
+      {
+        "text": {
+          "vi": "Hình đúng chỗ nhưng sai màu",
+          "en": "The shape is right, but the colors are wrong"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Vị trí vẫn đọc đúng. Còn màu được đọc từ chính các byte của vị trí.",
+          "en": "The position is still read correctly. The color is read from the bytes of the position."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không có gì được vẽ",
+          "en": "Nothing is drawn"
+        },
+        "explanation": {
+          "vi": "Các đỉnh vẫn ở đúng chỗ, nên tam giác vẫn có. Chỉ màu bị sai.",
+          "en": "The vertices are still in the right place, so the triangles are there. Only the color is wrong."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Một khối lập phương có 8 góc và 12 tam giác. Nếu chỉ lưu 8 đỉnh, index buffer có bao nhiêu chỉ số?",
+      "en": "A cube has 8 corners and 12 triangles. If you store only 8 vertices, how many indices are in the index buffer?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "8", "en": "8" },
+        "explanation": {
+          "vi": "8 là số đỉnh. Mỗi đỉnh được nhiều tam giác dùng chung, nên số chỉ số lớn hơn.",
+          "en": "8 is the number of vertices. Several triangles share each of them, so there are more indices."
+        }
+      },
+      {
+        "text": { "vi": "12", "en": "12" },
+        "explanation": {
+          "vi": "12 là số tam giác. Mỗi tam giác cần ba chỉ số.",
+          "en": "12 is the number of triangles. Each one needs three indices."
+        }
+      },
+      {
+        "text": { "vi": "36", "en": "36" },
+        "correct": true,
+        "explanation": {
+          "vi": "12 tam giác, mỗi tam giác ba chỉ số.",
+          "en": "12 triangles with three indices each."
+        }
+      }
+    ]
+  }
+]

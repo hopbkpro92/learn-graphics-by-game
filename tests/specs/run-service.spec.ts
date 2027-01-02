@@ -71,6 +71,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "graphics-pipeline", name: "formats left out, with the right image", region: "formats", change: () => "", failed: ["check:formats"] },
   { lesson: "synchronization", name: "nobody waits for the semaphore", region: "semaphore", change: without("copySubmit."), failed: ["validation", "check:wait"], validation: "SYNC-HAZARD-WRITE-AFTER-WRITE" },
   { lesson: "synchronization", name: "waiting at the wrong stage", region: "semaphore", change: replace("VK_PIPELINE_STAGE_2_COPY_BIT", "VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-WRITE" },
+  { lesson: "vertex-buffer", name: "color read from the position", region: "attribute", change: replace("offsetof(Vertex, color)", "0"), failed: ["image"] },
+  { lesson: "vertex-buffer", name: "the wrong index type", region: "draw", change: replace("UINT16", "UINT32"), failed: ["image", "validation"], validation: "VUID-vkCmdDrawIndexed-robustBufferAccess2-08798" },
+  { lesson: "vertex-buffer", name: "the index buffer never filled", region: "fill", change: () => "", failed: ["image"] },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {
