@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Index buffer chứa `uint32_t`, nhưng bạn bind nó với `VK_INDEX_TYPE_UINT16`. Chuyện gì xảy ra?",
+      "en": "The index buffer holds `uint32_t`, but you bind it with `VK_INDEX_TYPE_UINT16`. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Validation báo lỗi sai kiểu",
+          "en": "Validation reports the wrong type"
+        },
+        "explanation": {
+          "vi": "Buffer không nhớ kiểu dữ liệu bên trong, nên validation không có gì để so.",
+          "en": "A buffer does not remember what type of data it holds, so validation has nothing to compare."
+        }
+      },
+      {
+        "text": {
+          "vi": "GPU tách mỗi index thành hai số, nên các tam giác nối sai đỉnh",
+          "en": "The GPU splits each index into two numbers, so the triangles connect the wrong vertices"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Với các index nhỏ, một nửa trong số đó là 0, nên nhiều tam giác chụm về đỉnh 0.",
+          "en": "With small indices, every other number is 0, so many triangles run to vertex 0."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không sao, vì model có ít hơn 65.536 đỉnh",
+          "en": "Nothing, because the model has fewer than 65,536 vertices"
+        },
+        "explanation": {
+          "vi": "Giá trị thì vừa 16 bit, nhưng mỗi index vẫn chiếm 4 byte trong buffer, và GPU chỉ đi tiếp 2 byte.",
+          "en": "The values would fit in 16 bits, but each index still takes 4 bytes in the buffer, while the GPU moves on by only 2."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Ở mép thùng phuy, file có hai đỉnh ở cùng một vị trí. Vì sao?",
+      "en": "At the edge of the barrel, the file has two vertices at the same position. Why?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Đó là lỗi của công cụ xuất file",
+          "en": "That is a mistake of the program that made the file"
+        },
+        "explanation": {
+          "vi": "Hầu hết model đều như vậy, và có lý do.",
+          "en": "Almost every model is like this, for a reason."
+        }
+      },
+      {
+        "text": {
+          "vi": "Mỗi tam giác luôn cần ba đỉnh riêng",
+          "en": "Each triangle always needs three vertices of its own"
+        },
+        "explanation": {
+          "vi": "Nếu vậy thì index buffer vô dụng. Các tam giác cạnh nhau dùng chung đỉnh khi mọi thuộc tính giống nhau.",
+          "en": "Then index buffers would be useless. Neighboring triangles share a vertex whenever all its attributes are the same."
+        }
+      },
+      {
+        "text": {
+          "vi": "Nắp và thân có normal khác nhau, mà một đỉnh chỉ có một normal",
+          "en": "The lid and the side have different normals, and a vertex has only one"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Một đỉnh là cả bộ vị trí, normal và uv. Khác một thứ thì phải là đỉnh khác. Nhờ vậy cạnh trông sắc.",
+          "en": "A vertex is the whole set of position, normal and uv. If one of them differs, it has to be another vertex. This is what makes the edge look sharp."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Trong glTF, trục y hướng lên và độ dài tính bằng mét. Điều gì xảy ra nếu một model lại dùng xentimét?",
+      "en": "In glTF, y points up and lengths are in meters. What happens if a model uses centimeters instead?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "GPU tự đổi đơn vị",
+          "en": "The GPU converts the unit"
+        },
+        "explanation": {
+          "vi": "GPU chỉ thấy các con số. Nó không biết đơn vị nào.",
+          "en": "The GPU only sees numbers. It knows no units."
+        }
+      },
+      {
+        "text": {
+          "vi": "Model to gấp 100 lần, và ma trận model phải thu nhỏ nó",
+          "en": "The model is 100 times too large, and the model matrix has to shrink it"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Vật bỗng khổng lồ hoặc biến mất thường là do khác đơn vị.",
+          "en": "When an object is suddenly huge or missing, different units are a common reason."
+        }
+      },
+      {
+        "text": {
+          "vi": "`loadModel` báo lỗi",
+          "en": "`loadModel` reports an error"
+        },
+        "explanation": {
+          "vi": "File vẫn hợp lệ. Không có gì trong đó cho biết model đáng lẽ lớn bao nhiêu.",
+          "en": "The file is still valid. Nothing in it says how large the model is supposed to be."
+        }
+      }
+    ]
+  }
+]

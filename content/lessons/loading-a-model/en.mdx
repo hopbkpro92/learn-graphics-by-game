@@ -1,0 +1,55 @@
+You typed in the corners of the crate by hand. Nobody does that for a car or a character. Artists build them in a program like Blender, and the game loads a file.
+
+## What is in a model
+
+The warehouse gets steel drums, from the file `barrel.glb`. Its format is **glTF**, an open standard from Khronos, the same group that makes Vulkan. A `.glb` is a glTF file with everything in one piece.
+
+Open it, and you find things you know:
+
+- a list of **vertices**, each with a position, a normal and a texture coordinate
+- a list of **indices**, three for each triangle
+- the name of the texture, here `barrel.png`
+
+The **normal** says which way the surface points at that vertex. You need it for light, two Lessons from now.
+
+<ModelMeshSimulation />
+
+## Reading is not the hard part
+
+`loadModel` reads the file for you, just as `loadImage` reads pictures. It returns a `Model` with two lists: `vertices` and `indices`.
+
+But the file decides what its vertices look like, and your shader expects something else. So every engine has a step in between: take each vertex apart, and put it together the way the pipeline describes it.
+
+There is no light in the scene yet. To see the shape anyway, we make the surfaces that point up a little brighter.
+
+## 16 or 32 bits
+
+Your crate has `uint16_t` indices. They can count to 65,535, which is not enough for large models. That is why `loadModel` returns `uint32_t`.
+
+You tell Vulkan which one it is when you bind the index buffer. Nobody checks whether it is true: with the wrong type, the barrel turns into a mess of spikes. So each `Mesh` now keeps its `indexType`.
+
+## One model, many barrels
+
+From here on, everything works as with the crates: the matrices of the barrels are in the same buffer, behind those of the crates. One draw command is enough for all of them.
+
+One of them is a wide tank. It is the same model, scaled by different amounts in each direction.
+
+<OpenGLComparison>
+
+The steps are the same in OpenGL, and the index type is an argument of `glDrawElements`. glTF was made for both: its data can go into a buffer without changing each number.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: drums among the crates
+
+There are three places to fill in, in `main.cpp`:
+
+1. Turn each `ModelVertex` into a `Vertex`.
+2. Upload the vertices and the indices, and note how many indices there are and of which type.
+3. Draw all barrels with one command and their own texture.
+
+`scene.h` shows where the barrels stand.
