@@ -63,7 +63,7 @@ Kiểm tra kiểu TypeScript: `npm ci`, rồi `npm run typecheck`.
 | `content/lessons/` | Nội dung Lesson. |
 | `tests/` | Test và các Challenge chỉ dành cho test. |
 
-PostgreSQL lưu Learner và các phiên đăng nhập. Bảng được tạo và nâng cấp tự động khi web khởi động.
+PostgreSQL lưu Learner, các phiên đăng nhập và tiến độ. Không có trang hay API nào cho người khác xem tiến độ của một Learner. Bảng được tạo và nâng cấp tự động khi web khởi động.
 
 Run service cho tối đa 2 Run chạy cùng lúc, các Run sau xếp hàng. Mỗi Learner chỉ có một Run tại một thời điểm và tối đa 10 Run mỗi phút. Ba con số này đổi được bằng các biến `MAX_*` trong `.env`.
 

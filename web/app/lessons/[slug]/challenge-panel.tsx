@@ -1,8 +1,10 @@
 "use client";
 
 import type { Locale, StarterFile } from "@lgbg/content";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { Progress } from "../../../server/progress.ts";
 import { useLogin } from "../../login";
 import { MESSAGES, type Messages } from "../../messages";
 import { CodeEditor, showLine, type Place } from "./code-editor";
@@ -19,7 +21,7 @@ type RunResult = {
 };
 
 // What the Run service says while it works; see run-service/src/server.ts.
-type RunMessage = { queued: number } | { started: true } | { result: RunResult };
+type RunMessage = { queued: number } | { started: true } | { result: RunResult; progress: Progress | null };
 
 async function* readLines<Line>(body: ReadableStream<Uint8Array<ArrayBuffer>>): AsyncGenerator<Line> {
   const reader = body.pipeThrough(new TextDecoderStream()).getReader();
@@ -54,6 +56,7 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
   const code = useSavedCode(challengeId, regionsOf(files));
   const [file, setFile] = useState(files[0].name);
   const login = useLogin();
+  const router = useRouter();
   /** Set while a Run is waiting or going. */
   const [cancel, setCancel] = useState<(() => void) | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -88,13 +91,18 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
         return refused ? setNotice(refused) : setResult(SYSTEM_ERROR);
       }
       let finished: RunResult = SYSTEM_ERROR;
+      let unsaved = false;
       for await (const message of readLines<RunMessage>(response.body!)) {
         if ("queued" in message) setNotice(t.waiting(message.queued));
         if ("started" in message) setNotice(null);
-        if ("result" in message) finished = message.result;
+        if ("result" in message) {
+          finished = message.result;
+          unsaved = !message.progress && finished.status !== "system_error";
+        }
       }
-      setNotice(null);
+      setNotice(unsaved ? t.notSaved : null);
       setResult(finished);
+      router.refresh(); // The page also shows the progress.
     } catch {
       setNotice(null);
       if (!abort.signal.aborted) setResult(SYSTEM_ERROR);
