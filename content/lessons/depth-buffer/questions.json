@@ -1,0 +1,101 @@
+[
+  {
+    "text": {
+      "vi": "Bạn xóa depth buffer về 0 và so sánh bằng `LESS`. Ảnh trông thế nào?",
+      "en": "You clear the depth buffer to 0 and compare with `LESS`. What does the image look like?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Chỉ có màu nền", "en": "Only the background color" },
+        "correct": true,
+        "explanation": {
+          "vi": "Không fragment nào có depth nhỏ hơn 0, nên tất cả đều bị bỏ. Validation không báo gì.",
+          "en": "No fragment has a depth below 0, so all of them are dropped. Validation says nothing."
+        }
+      },
+      {
+        "text": { "vi": "Mặt xa che mặt gần", "en": "Far faces cover near ones" },
+        "explanation": {
+          "vi": "Muốn vậy, các fragment phải được ghi trước đã. Ở đây không fragment nào được ghi.",
+          "en": "For that, fragments would have to be written at all. Here none is."
+        }
+      },
+      {
+        "text": { "vi": "Khối hộp vẫn đúng", "en": "The cube is right" },
+        "explanation": {
+          "vi": "Giá trị xóa là depth ban đầu của mỗi pixel. 0 nghĩa là đã có thứ gì đó ngay trước camera.",
+          "en": "The clear value is the first depth of each pixel. 0 means that something is already right in front of the camera."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "`depthTestEnable` bật nhưng `depthWriteEnable` tắt. Chuyện gì xảy ra với khối hộp?",
+      "en": "`depthTestEnable` is on, but `depthWriteEnable` is off. What happens to the cube?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Khối hộp vẫn đúng", "en": "The cube is right" },
+        "explanation": {
+          "vi": "Để so sánh đúng, GPU phải nhớ fragment gần nhất. Không ghi thì không có gì để nhớ.",
+          "en": "To compare correctly, the GPU has to remember the closest fragment. Without writes there is nothing to remember."
+        }
+      },
+      {
+        "text": { "vi": "Mặt vẽ sau vẫn đè lên mặt vẽ trước", "en": "Later faces still cover earlier ones" },
+        "correct": true,
+        "explanation": {
+          "vi": "Depth buffer giữ mãi giá trị 1, nên mọi fragment đều thắng phép so sánh.",
+          "en": "The depth buffer stays at 1, so every fragment wins the comparison."
+        }
+      },
+      {
+        "text": { "vi": "Không có gì được vẽ", "en": "Nothing is drawn" },
+        "explanation": {
+          "vi": "Màu vẫn được ghi khi fragment qua được phép so sánh. Ở đây fragment nào cũng qua.",
+          "en": "Color is still written when a fragment passes the comparison. Here all of them pass."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Với khối hộp này, bỏ các mặt quay lưng về camera (`cullMode`) cũng cho ảnh đúng. Vì sao game vẫn cần depth buffer?",
+      "en": "For this cube, dropping the faces that point away from the camera (`cullMode`) would give the right image too. Why do games still need a depth buffer?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì culling chậm hơn",
+          "en": "Because culling is slower"
+        },
+        "explanation": {
+          "vi": "Ngược lại, culling giúp nhanh hơn, và game thường dùng cả hai.",
+          "en": "On the contrary, culling makes things faster, and games usually use both."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì nhiều vật che lẫn nhau, mà mặt nào cũng đang quay về camera",
+          "en": "Because several objects cover each other, with faces that all point at the camera"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Culling chỉ xét hướng của từng tam giác, không biết vật nào đứng trước vật nào.",
+          "en": "Culling only looks at which way each triangle faces. It does not know which object is in front."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì culling không dùng được với ma trận",
+          "en": "Because culling does not work with matrices"
+        },
+        "explanation": {
+          "vi": "Culling xét tam giác sau khi vertex shader đã nhân ma trận, nên vẫn dùng được.",
+          "en": "Culling looks at triangles after the vertex shader has applied the matrices, so it works."
+        }
+      }
+    ]
+  }
+]

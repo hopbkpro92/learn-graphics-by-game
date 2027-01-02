@@ -1,0 +1,50 @@
+Lesson này vẽ vật thể 3D đầu tiên: một khối lập phương. Nó chỉ có 12 tam giác, nhưng lần Run đầu tiên sẽ trông kỳ lạ: bạn nhìn xuyên vào bên trong khối hộp.
+
+## GPU vẽ theo thứ tự bạn đưa
+
+GPU không biết tam giác nào ở gần. Nó vẽ theo thứ tự trong index buffer, và tam giác sau đè lên tam giác trước. Trong Challenge, ba mặt gần camera được vẽ trước, rồi bị ba mặt phía sau đè lên.
+
+Sắp xếp các tam giác từ xa đến gần cũng không đủ. Camera xoay thì thứ tự đổi, và hai tam giác cắt nhau thì không có thứ tự nào đúng.
+
+## Nhớ khoảng cách của từng pixel
+
+**Depth buffer** giải quyết việc này ở từng pixel. Nó là một image cùng kích thước với ảnh màu, nhưng mỗi pixel chỉ chứa một con số: khoảng cách của fragment gần nhất từ trước đến giờ. 0 là gần nhất, 1 là xa nhất.
+
+Với mỗi fragment mới, GPU làm ba việc:
+
+1. So sánh depth của nó với depth đang lưu (`depthTestEnable`, `depthCompareOp`).
+2. Nếu xa hơn thì bỏ. Màu không được ghi.
+3. Nếu gần hơn thì ghi màu, và ghi depth mới vào depth buffer (`depthWriteEnable`).
+
+Hãy tắt từng phần trong Simulation để xem mỗi phần làm gì.
+
+<DepthSimulation />
+
+## Ba chỗ cần khai báo
+
+**Image.** Depth buffer là một image, nên bạn tạo nó như ở Lesson 3. Khác ở format, mục đích sử dụng và aspect: `D32_SFLOAT`, `DEPTH_STENCIL_ATTACHMENT` và `ASPECT_DEPTH`. Nó cũng cần một barrier để đổi sang layout của depth.
+
+**Pipeline.** `VkPipelineDepthStencilStateCreateInfo` cho biết có so sánh không, có ghi không, và so sánh thế nào. Mọi trường bằng 0 nghĩa là tắt.
+
+**Attachment.** Khi bắt đầu render, bạn đưa depth buffer vào cùng ảnh màu, bằng một `VkRenderingAttachmentInfo` nữa. Nó phải được xóa về **1**, giá trị xa nhất, để fragment đầu tiên của mỗi pixel luôn được ghi.
+
+Sau khi render xong, không ai cần depth nữa. `VK_ATTACHMENT_STORE_OP_DONT_CARE` cho GPU biết điều đó, nhờ vậy một số GPU không phải ghi nó ra bộ nhớ.
+
+<OpenGLComparison>
+
+Trong OpenGL, cửa sổ thường có sẵn depth buffer. Bạn chỉ gọi `glEnable(GL_DEPTH_TEST)` và `glClear(GL_DEPTH_BUFFER_BIT)`.
+
+Trong Vulkan, bạn tự tạo image đó, tự xóa nó khi bắt đầu render, và phần so sánh nằm trong pipeline.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: khối hộp kín
+
+Chương trình đã tạo image `depth` và đổi layout của nó. Hãy bấm Run trước để nhìn vào bên trong khối hộp, rồi hoàn thành hai chỗ trong `main.cpp`:
+
+1. **`depthState`**: bật kiểm tra depth, bật ghi depth, và giữ fragment có depth nhỏ hơn.
+2. **`depthAttachment`**: dùng view của `depth` với layout `VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL`. Xóa nó về 1 khi bắt đầu, và không cần lưu lại khi xong.

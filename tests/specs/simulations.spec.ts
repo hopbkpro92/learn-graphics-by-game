@@ -143,6 +143,23 @@ test("a camera farther away gives a larger w and a smaller house", async ({ page
   expect(upsideDown).toBeCloseTo(16 - far.pixel[1], 1);
 });
 
+test("with a depth buffer, the order of drawing does not matter", async ({ page }) => {
+  await page.goto("/lessons/depth-buffer", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Tam giác thứ hai" }).click();
+  const seen = () => stage.getByRole("row", { name: /^Pixel thấy được/ }).textContent();
+  const turnOrder = (label: string) => stage.getByLabel("Thứ tự vẽ").selectOption({ label });
+  const before = await seen();
+  await turnOrder("Xanh rồi cam");
+  expect(await seen()).toBe(before);
+  await stage.getByLabel("Ghi depth").uncheck();
+  const blueFirst = await seen();
+  await turnOrder("Cam rồi xanh");
+  expect(await seen()).not.toBe(blueFirst);
+  await stage.getByLabel("Giá trị xóa depth").selectOption({ label: "0" });
+  expect(await seen()).toContain("0 / 0");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
