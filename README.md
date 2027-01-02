@@ -53,6 +53,8 @@ Chạy riêng một nhóm: `npm test -- --project browser`.
 
 Kiểm tra kiểu TypeScript: `npm ci`, rồi `npm run typecheck`.
 
+GitHub Actions chạy cả hai lệnh trên cho mỗi pull request và mỗi lần merge vào `main` ([ci.yml](.github/workflows/ci.yml)). Pull request chỉ merge được khi cả `typecheck` và `test` đạt. Khi một mục bị đỏ, bấm vào nó rồi mở bước bị lỗi: cuối log của `npm test` có tên test hỏng và log của web và Run service. CI không deploy; cách cập nhật server nằm trong [docs/deploy.md](docs/deploy.md).
+
 ## Các phần của hệ thống
 
 | Thư mục | Vai trò |
