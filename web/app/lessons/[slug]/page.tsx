@@ -1,37 +1,55 @@
-import { loadChallenge, loadLesson } from "@lgbg/content";
+import { listLessons, loadChallenge, loadLesson, localize } from "@lgbg/content";
 import { evaluate } from "@mdx-js/mdx";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
+import { currentLocale } from "../../locale";
+import { MESSAGES } from "../../messages";
 import { ChallengePanel } from "./challenge-panel";
+import { Questions } from "./questions";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const lesson = await loadLesson((await params).slug, "vi");
-  return { title: lesson ? `${lesson.title} | Learn Graphics by Game` : "Không tìm thấy Lesson" };
+  const locale = await currentLocale();
+  const lesson = await loadLesson((await params).slug, locale);
+  return { title: lesson ? `${lesson.title} | Learn Graphics by Game` : MESSAGES[locale].notFound };
 }
 
 export default async function LessonPage({ params }: Props) {
   const { slug } = await params;
-  const [lesson, challenge] = await Promise.all([loadLesson(slug, "vi"), loadChallenge(slug)]);
+  const locale = await currentLocale();
+  const t = MESSAGES[locale];
+  const [lesson, challenge, lessons] = await Promise.all([loadLesson(slug, locale), loadChallenge(slug), listLessons(locale)]);
   if (!lesson || !challenge) notFound();
   const { default: Body } = await evaluate(lesson.body, jsxRuntime);
+  const position = lessons.findIndex((other) => other.slug === slug);
+  const previous = lessons[position - 1];
+  const next = lessons[position + 1];
   return (
     <main>
-      <article>
-        <p className="lesson-number">Lesson {lesson.number}</p>
+      {lesson.locale !== locale && <p className="note">{t.notTranslated}</p>}
+      <article lang={lesson.locale}>
         <h1>{lesson.title}</h1>
-        <Body />
+        <p className="lesson-number" lang={locale}>{t.position(position + 1, lessons.length)}</p>
+        <Body components={{ Questions: () => <Questions locale={locale} questions={lesson.questions} /> }} />
       </article>
       <ChallengePanel
+        key={slug}
+        locale={locale}
         challengeId={challenge.id}
         files={challenge.files}
         sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height }}
-        checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, check.title.vi]))}
+        checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
       />
+      <nav className="lesson-nav" aria-label="Lesson">
+        {previous && <Link href={`/lessons/${previous.slug}`}>{t.previousLesson}<span lang={previous.locale}>{previous.title}</span></Link>}
+        <Link href="/">{t.lessonList}</Link>
+        {next && <Link href={`/lessons/${next.slug}`}>{t.nextLesson}<span lang={next.locale}>{next.title}</span></Link>}
+      </nav>
     </main>
   );
 }

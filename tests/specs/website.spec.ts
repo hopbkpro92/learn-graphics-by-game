@@ -1,9 +1,12 @@
 // The website through a real browser, with the whole system behind it.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { solutionRegions } from "./challenges.ts";
 
+/** Questions have a status of their own. */
+const challengeStatus = (page: Page) => page.getByRole("region", { name: "Challenge" }).getByRole("status");
+
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lessons/first-run");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pipeline tổng quan và Run đầu tiên");
 });
 
@@ -13,13 +16,13 @@ test("the Learner sees not-yet for the Starter Code, edits the region, and passe
   await page.getByText("main.cpp", { exact: true }).evaluate((heading) => heading.scrollIntoView());
   await expect(page.getByLabel(region)).toBeInViewport(); // without scrolling inside the code
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("status")).toHaveText("Chưa đạt");
+  await expect(challengeStatus(page)).toHaveText("Chưa đạt");
   await expect(page.getByText("Chưa đạt: Ảnh khớp ảnh mẫu", { exact: true })).toBeVisible();
   await expect(page.getByText("Đạt: Không có lỗi validation", { exact: true })).toBeVisible();
 
   await page.getByLabel(region).fill((await solutionRegions("first-run"))["clear-color"]);
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("status")).toHaveText("Đạt");
+  await expect(challengeStatus(page)).toHaveText("Đạt");
 
   // The picture itself is the color the Challenge asks for.
   const image = page.getByRole("img", { name: "Ảnh kết quả của Run" });
@@ -42,7 +45,7 @@ test("the right image with a validation error is not-yet, and the error is shown
             VK_PIPELINE_STAGE_2_NONE, 0);`;
   await page.getByLabel(region).fill(solution + hazard);
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("status")).toHaveText("Chưa đạt");
+  await expect(challengeStatus(page)).toHaveText("Chưa đạt");
   await expect(page.getByText("Đạt: Ảnh khớp ảnh mẫu", { exact: true })).toBeVisible();
   await expect(page.getByText("Chưa đạt: Không có lỗi validation", { exact: true })).toBeVisible();
   await expect(page.getByText("SYNC-HAZARD-WRITE-AFTER-WRITE").first()).toBeVisible();
@@ -51,7 +54,7 @@ test("the right image with a validation error is not-yet, and the error is shown
 test("a compile error is shown with the compiler's log", async ({ page }) => {
   await page.getByLabel(region).fill("VkClearColorValue clearColor = oops;");
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("status")).toHaveText("Chưa đạt: lỗi biên dịch");
+  await expect(challengeStatus(page)).toHaveText("Chưa đạt: lỗi biên dịch");
   await expect(page.getByText("'oops' was not declared").first()).toBeVisible();
 
   // The reported line is the line next to the code in the editor.
@@ -100,7 +103,7 @@ test("each check of the Challenge is shown with its own result", async ({ page }
   await page.goto("/lessons/device");
   await expect(page.getByRole("img")).toHaveCount(0);
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("status")).toHaveText("Chưa đạt");
+  await expect(challengeStatus(page)).toHaveText("Chưa đạt");
   await expect(page.getByRole("listitem")).toHaveText([
     "Đạt: Không có lỗi validation",
     "Chưa đạt: Device bật synchronization2 và dynamicRendering",
@@ -117,7 +120,7 @@ test.describe("a Run that was stopped says why", () => {
     test(name, async ({ page }) => {
       await page.getByLabel(region).fill(`VkClearColorValue clearColor = {};\n${code}`);
       await page.getByRole("button", { name: "Run" }).click();
-      await expect(page.getByRole("status")).toHaveText(status);
+      await expect(challengeStatus(page)).toHaveText(status);
       await expect(page.getByText(explanation)).toBeVisible();
     });
   }
@@ -125,7 +128,7 @@ test.describe("a Run that was stopped says why", () => {
   test("a failure of the system is not the Learner's fault", async ({ page }) => {
     await page.route("**/api/runs", (route) => route.fulfill({ status: 502, json: { error: "Run service is unreachable" } }));
     await page.getByRole("button", { name: "Run" }).click();
-    await expect(page.getByRole("status")).toHaveText("Hệ thống gặp lỗi");
+    await expect(challengeStatus(page)).toHaveText("Hệ thống gặp lỗi");
     await expect(page.getByText(/không phải do code của bạn/)).toBeVisible();
   });
 });

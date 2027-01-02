@@ -1,0 +1,94 @@
+# Viết một Lesson
+
+Mỗi Lesson là một thư mục trong `content/lessons/`. Tên thư mục là địa chỉ của Lesson trên trang web, chỉ gồm chữ thường, số và dấu gạch nối. Thuật ngữ dùng theo [CONTEXT.md](../CONTEXT.md).
+
+```
+content/lessons/<slug>/
+  lesson.json              số thứ tự và tiêu đề
+  vi.mdx                   bài viết tiếng Việt, luôn phải có
+  en.mdx                   bản dịch tiếng Anh, thêm sau cũng được
+  questions.json           các Question
+  challenge/
+    challenge.json         danh sách file và tiêu chí chấm
+    starter/               Starter Code
+    solution/<region>.*    lời giải cho từng vùng được sửa
+    expected.png           ảnh mẫu
+```
+
+## Các bước
+
+1. Chép thư mục của một Lesson có sẵn, rồi đổi tên.
+2. Sửa `lesson.json`. `number` quyết định vị trí trên con đường học và không được trùng với Lesson khác.
+3. Viết `vi.mdx` và `questions.json`.
+4. Viết Challenge: Starter Code, lời giải, ảnh mẫu, tiêu chí chấm.
+5. Chạy `npm test`. Test tự tìm mọi Lesson, mở nó ở cả hai ngôn ngữ, và kiểm tra lời giải đạt Challenge.
+
+Nội dung được chép vào image, nên muốn xem trên trang web thì chạy lại `docker compose up --build`.
+
+## Bài viết
+
+`vi.mdx` là Markdown. Không viết tiêu đề cấp 1, vì trang tự hiện tiêu đề từ `lesson.json`. Đặt `<Questions />` ở chỗ muốn hiện các Question, thường là ngay trước phần Challenge. Khung sửa code và nút Run tự nằm ở cuối trang.
+
+## Question
+
+Mỗi Lesson có 2-3 Question. Learner trả lời sai vẫn đi tiếp được.
+
+```json
+[
+  {
+    "text": { "vi": "Lúc này GPU đã bắt đầu render chưa?" },
+    "choices": [
+      { "text": { "vi": "Rồi" }, "explanation": { "vi": "Lệnh `vkCmd...` chỉ được ghi vào command buffer." } },
+      { "text": { "vi": "Chưa" }, "correct": true, "explanation": { "vi": "GPU chờ `vkQueueSubmit2`." } }
+    ]
+  }
+]
+```
+
+Đúng một lựa chọn có `"correct": true`. Mọi lựa chọn đều cần `explanation`: với lựa chọn sai, hãy giải thích vì sao nó sai thay vì chỉ nhắc lại đáp án.
+
+## Dịch sang tiếng Anh
+
+Viết tiếng Việt trước. Thuật ngữ Vulkan và thuật ngữ trong CONTEXT.md giữ nguyên tiếng Anh.
+
+Một Lesson được coi là đã dịch khi có `en.mdx`. Trước lúc đó, người chọn tiếng Anh thấy bản tiếng Việt kèm ghi chú. Khi thêm `en.mdx`, phải thêm luôn `"en"` bên cạnh mọi `"vi"` trong `lesson.json`, `questions.json` và `challenge.json`. Nếu thiếu, Lesson báo lỗi và `npm test` không qua.
+
+Code, tiêu chí chấm và ảnh mẫu dùng chung cho mọi ngôn ngữ.
+
+## Ảnh để chấm
+
+Ảnh để chấm được lấy khi chương trình gọi `vkCmdCopyImageToBuffer` trên toàn bộ một image `R8G8B8A8` (`UNORM` hoặc `SRGB`), và phải đúng kích thước trong `challenge.json`. Nếu có nhiều lần chép thì lấy lần cuối. Lý do nằm trong [ADR 0003](adr/0003-grade-a-replay-of-the-run.md).
+
+## Tiêu chí chấm
+
+`challenge.json` khai báo ảnh mẫu và các kiểm tra riêng. Không có lỗi validation luôn là một tiêu chí, không cần khai báo.
+
+```json
+{
+  "files": ["main.cpp"],
+  "image": { "width": 512, "height": 512, "channelTolerance": 8, "maxDifferentRatio": 0.001 },
+  "checks": [
+    {
+      "id": "sync2",
+      "title": { "vi": "Device bật synchronization2" },
+      "call": "vkCreateDevice",
+      "args": { "pCreateInfo": { "pNext": { "synchronization2": true } } }
+    }
+  ]
+}
+```
+
+- `image`: `channelTolerance` là độ lệch cho phép của mỗi kênh màu (0-255), `maxDifferentRatio` là tỉ lệ pixel được phép lệch hơn mức đó. Dùng `null` khi chương trình không render; khi đó phải có ít nhất một kiểm tra riêng.
+- `checks`: mỗi kiểm tra đếm số lần chương trình gọi thành công `call` với tham số khớp `args`. Mặc định cần ít nhất một lần; thêm `min` hoặc `max` để đổi, ví dụ `"max": 0` là không được gọi.
+- `args` chỉ cần ghi những gì quan trọng, theo đúng tên trong Vulkan. Mỗi phần tử của mảng phải khớp một phần tử nào đó của chương trình. `pNext` tìm trong cả chuỗi, không cần đúng thứ tự. Với flags, ghi `"A|B"` nghĩa là phải có cả A và B, có thêm flag khác cũng được.
+- Kiểm tra riêng chỉ xem lệnh có được gọi hay không, không xem command buffer chứa nó có được submit hay không. Với Challenge có ảnh, việc so ảnh lo phần đó.
+
+## Vùng được sửa
+
+Vùng Learner được sửa nằm giữa hai dòng đánh dấu trong Starter Code:
+
+```cpp
+// >>> edit: clear-color
+VkClearColorValue clearColor = {{0.0f, 0.0f, 0.0f, 1.0f}};
+// <<< edit
+```
