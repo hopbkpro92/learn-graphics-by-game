@@ -1,9 +1,9 @@
-// The project for the Learner's own computer holds the Solutions of every Lesson, so it opens with the last one.
+// A project for the Learner's own computer holds the Solutions of every Lesson before it, so it opens with the last one.
 import { expect, test, type Page } from "@playwright/test";
 import { solutionRegions, starterRegions } from "./challenges.ts";
 import { logInAsNewLearner } from "./login.ts";
 
-const ADDRESS = "/api/learner-renderer";
+const ADDRESS = "/api/downloads/swapchain";
 const box = (page: Page) => page.getByRole("region", { name: "Chạy trên máy của bạn" });
 
 async function runByApi(page: Page, challengeId: string, regions: Record<string, string>) {
@@ -34,6 +34,28 @@ test("the project can be downloaded after the last Lesson, and not before", asyn
   for (const file of ["CMakeLists.txt", "README.md", "README.vi.md", "crate.png", "src/main.cpp", "src/renderer.h", "shaders/shader.slang", "shaders/shader.vert", "shaders/shader.frag"]) {
     expect(zip.includes(`learner-renderer/${file}`), file).toBe(true);
   }
+});
+
+test("the warehouse opens with its own Lesson", async ({ page }) => {
+  const address = "/api/downloads/soft-shadows";
+  expect((await page.request.get(address)).status()).toBe(401);
+  await logInAsNewLearner(page);
+  // The first project does not open the second one
+  expect(await runByApi(page, "swapchain", await solutionRegions("swapchain"))).toBe("passed");
+  expect((await page.request.get(address)).status()).toBe(403);
+  await page.goto("/lessons/soft-shadows");
+  await expect(box(page)).toContainText("sau khi đạt Challenge này");
+
+  expect(await runByApi(page, "soft-shadows", await solutionRegions("soft-shadows"))).toBe("passed");
+  await page.reload();
+  const started = page.waitForEvent("download");
+  await box(page).getByRole("link", { name: "Tải project" }).click();
+  expect((await started).suggestedFilename()).toBe("warehouse.zip");
+  const zip = await (await page.request.get(address)).body();
+  for (const file of ["CMakeLists.txt", "README.md", "README.vi.md", "barrel.glb", "barrel.png", "concrete.png", "crate.png", "src/main.cpp", "src/scene.h", "src/renderer.h", "shaders/shader.slang", "shaders/shader.vert", "shaders/shader.frag"]) {
+    expect(zip.includes(`warehouse/${file}`), file).toBe(true);
+  }
+  expect((await page.request.get("/api/downloads/first-run")).status()).toBe(404);
 });
 
 test("passing after opening the Solution opens the project too", async ({ page }) => {
