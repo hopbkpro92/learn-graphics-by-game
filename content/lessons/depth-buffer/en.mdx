@@ -8,7 +8,7 @@ Sorting the triangles from far to near is not enough. The order changes when the
 
 ## Remembering a distance for each pixel
 
-A **depth buffer** solves this pixel by pixel. It is an image of the same size as the color image, but each pixel holds just one number: the distance of the closest fragment so far. 0 is the closest, 1 is the farthest.
+A **depth buffer** solves this pixel by pixel. It is an image of the same size as the color image, but each pixel holds just one number: the distance of the closest fragment so far. 0 is the closest, 1 is the farthest. This number is called the **depth**. After the division by `w`, it does not grow evenly with the distance: most of the range from 0 to 1 goes to what is near the camera. What is closer still has the smaller number.
 
 For each new fragment, the GPU does three things:
 

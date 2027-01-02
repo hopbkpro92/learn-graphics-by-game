@@ -20,6 +20,8 @@ Mặt sàn ở gần thì một pixel phủ chừng một texel (pixel của tex
 
 Mỗi mip level có **layout riêng**. Khi blit từ level 0 sang level 1, level 0 là `TRANSFER_SRC` còn level 1 là `TRANSFER_DST`. `helpers.h` có hàm `changeLayout` cho đúng một level. Nó là barrier của Lesson 5, tự chọn stage và access theo layout.
 
+Một chỗ bài này làm đơn giản đi: ảnh được đọc là `UNORM`, nên GPU trộn thẳng các con số trong file. Các con số đó không tỉ lệ với lượng ánh sáng, nên màu trộn ra hơi tối. Game thường dùng format `SRGB` cho texture màu, để GPU đổi sang ánh sáng trước khi trộn.
+
 ## Sampler
 
 Image chỉ chứa dữ liệu. **Sampler** cho biết cách đọc:
@@ -37,7 +39,7 @@ Shader nhận cả hai qua một descriptor loại `COMBINED_IMAGE_SAMPLER`, ở
 
 Trong OpenGL, `glGenerateMipmap` tạo mọi level trong một lệnh, và driver lo phần layout.
 
-Vulkan không có lệnh đó. Game thường tạo sẵn mipmap khi build và lưu trong file texture, nên lúc chạy chỉ cần copy.
+Vulkan không có lệnh đó. Game thường tạo sẵn mipmap khi build và lưu trong file texture, nên lúc chạy chỉ cần copy. Blit có lọc `LINEAR` cũng không chắc có với mọi format; format `R8G8B8A8_UNORM` ở đây thì luôn có.
 
 </OpenGLComparison>
 

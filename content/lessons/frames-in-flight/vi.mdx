@@ -6,7 +6,7 @@ Trong một frame, CPU chuẩn bị dữ liệu và ghi lệnh, rồi GPU render
 
 Nếu CPU cần 6 ms và GPU cần 10 ms, mỗi frame tốn 16 ms. Nhưng CPU có thể ghi frame sau trong lúc GPU render frame trước. Khi đó mỗi frame chỉ còn 10 ms.
 
-Số frame đang được xử lý cùng lúc gọi là **frames in flight**. Hầu hết game dùng 2.
+Số frame đang được xử lý cùng lúc gọi là **frames in flight**. 2 là lựa chọn phổ biến.
 
 <FramesInFlightSimulation />
 
@@ -14,13 +14,15 @@ Số frame đang được xử lý cùng lúc gọi là **frames in flight**. H�
 
 Khi CPU chuẩn bị frame 1, GPU có thể vẫn đang đọc uniform buffer của frame 0. Ghi đè lên nó thì camera của frame 0 thay đổi giữa chừng.
 
-Vì vậy, mỗi thứ **bị ghi ở mỗi frame** cần một bản cho từng frame in flight:
+Vì vậy, mỗi thứ **CPU ghi ở mỗi frame** cần một bản cho từng frame in flight:
 
 | Mỗi frame một bản | Dùng chung |
 |---|---|
 | Command buffer, fence | Pipeline và layout |
 | Uniform buffer và descriptor set của nó | Vertex buffer và index buffer |
 | Ảnh màu và depth buffer | Texture và sampler |
+
+Ảnh màu và depth buffer chỉ do GPU ghi, nên các frame cũng có thể dùng chung nếu có barrier giữa chúng. Nhiều chương trình chỉ có một depth buffer. Ở đây mỗi frame có ảnh riêng cho đơn giản.
 
 Trong code, chúng nằm trong struct `Frame`. Các ảnh luân phiên dùng `frames[0]`, `frames[1]`, `frames[0]`, …
 

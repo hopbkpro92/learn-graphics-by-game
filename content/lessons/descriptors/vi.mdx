@@ -34,7 +34,7 @@ Shader có quy tắc riêng về vị trí của từng trường trong uniform 
 
 OpenGL cũng có uniform buffer: bạn gọi `glBindBufferBase` với số của binding, và shader thấy buffer đó.
 
-Vulkan gom các binding thành set. Bind một set là đổi nhiều tài nguyên cùng lúc, và driver đã kiểm tra chúng từ trước.
+Vulkan gom các binding thành set. Bạn điền một set từ trước, rồi khi vẽ chỉ cần một lệnh bind để đổi nhiều tài nguyên cùng lúc.
 
 </OpenGLComparison>
 

@@ -8,7 +8,7 @@ Sắp xếp các tam giác từ xa đến gần cũng không đủ. Camera xoay 
 
 ## Nhớ khoảng cách của từng pixel
 
-**Depth buffer** giải quyết việc này ở từng pixel. Nó là một image cùng kích thước với ảnh màu, nhưng mỗi pixel chỉ chứa một con số: khoảng cách của fragment gần nhất từ trước đến giờ. 0 là gần nhất, 1 là xa nhất.
+**Depth buffer** giải quyết việc này ở từng pixel. Nó là một image cùng kích thước với ảnh màu, nhưng mỗi pixel chỉ chứa một con số: khoảng cách của fragment gần nhất từ trước đến giờ. 0 là gần nhất, 1 là xa nhất. Con số này gọi là **depth**. Sau phép chia cho `w`, nó không tăng đều theo khoảng cách: phần lớn khoảng 0 đến 1 dành cho những gì ở gần camera. Thứ tự gần xa thì vẫn đúng.
 
 Với mỗi fragment mới, GPU làm ba việc:
 
