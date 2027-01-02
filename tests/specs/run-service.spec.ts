@@ -131,6 +131,10 @@ const MISTAKES: Mistake[] = [
   { lesson: "fire", name: "particles that burn only once", region: "rebirth", change: () => "", failed: ["image"] },
   { lesson: "fire", name: "flames that do not fade", region: "look", change: replace(" * (1 - life)", ""), failed: ["image"] },
   { lesson: "fire", name: "a steady light", region: "flicker", change: () => "return color;", failed: ["image"] },
+  { lesson: "smoke", name: "smoke that adds light, like fire", region: "smoke-blending", change: replace("ONE_MINUS_SRC_ALPHA", "ONE"), failed: ["image"] },
+  { lesson: "smoke", name: "smoke that is cut off at the crates", region: "soft", change: () => "return 1;", failed: ["image"] },
+  { lesson: "smoke", name: "reading the depth without a barrier, with the right image", region: "depth-barrier", change: () => "", failed: ["validation"], validation: "VUID-VkDescriptorImageInfo-imageLayout-00344" },
+  { lesson: "smoke", name: "a depth barrier that forgets the shader", region: "depth-barrier", change: (code) => replace(" | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT", "")(replace(" | VK_ACCESS_2_SHADER_SAMPLED_READ_BIT", "")(code)), failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

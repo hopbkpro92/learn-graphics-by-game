@@ -1,0 +1,56 @@
+{
+  "files": [
+    "main.cpp",
+    "smoke.slang",
+    "particles.slang",
+    "helpers.h",
+    "warehouse.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "barrel.glb",
+    "open-barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      8,
+      15,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [],
+  "hints": [
+    {
+      "vi": "Cột khói sáng lên hoặc thành hình vuông: hệ số blending chưa đúng. Ảnh đúng nhưng có lỗi về layout hoặc `SYNC-HAZARD-READ-AFTER-WRITE`: thiếu depth barrier, hoặc barrier chưa nhắc đến fragment shader. Chỉ vùng khói gần thùng gỗ bị sai: `softness` vẫn là 1.",
+      "en": "The smoke glows, or has square edges: the blending factors are wrong. The picture is right, but there is an error about a layout, or `SYNC-HAZARD-READ-AFTER-WRITE`: the depth barrier is missing, or does not mention the fragment shader. Only the smoke near the crates is wrong: `softness` is still 1."
+    },
+    {
+      "vi": "`SRC_ALPHA` nhân màu mới với alpha. Phần còn lại là `ONE_MINUS_SRC_ALPHA`. Với barrier, bên ghi là các bước kiểm tra depth. Bên dùng sau đó có hai: kiểm tra depth (đọc), và fragment shader (đọc như texture). Với `softness`, hãy đổi cả hai giá trị sang mét bằng `distanceOf` trước khi trừ.",
+      "en": "`SRC_ALPHA` multiplies the new color by alpha. What is left is `ONE_MINUS_SRC_ALPHA`. For the barrier, the depth tests wrote the image. Two stages use it afterwards: the depth tests, which read it, and the fragment shader, which samples it. For `softness`, turn both values into meters with `distanceOf` before you subtract."
+    },
+    {
+      "vi": "Barrier: từ `DEPTH_ATTACHMENT_OPTIMAL` với `DEPTH_TESTS` và `DEPTH_STENCIL_ATTACHMENT_WRITE`, đến `DEPTH_READ_ONLY_OPTIMAL` với `DEPTH_TESTS | FRAGMENT_SHADER` và `DEPTH_STENCIL_ATTACHMENT_READ | SHADER_SAMPLED_READ`. Mép mềm: `clamp((distanceOf(solidDepth) - distanceOf(smokeDepth)) / SOFT, 0, 1)`.",
+      "en": "Barrier: from `DEPTH_ATTACHMENT_OPTIMAL` with `DEPTH_TESTS` and `DEPTH_STENCIL_ATTACHMENT_WRITE`, to `DEPTH_READ_ONLY_OPTIMAL` with `DEPTH_TESTS | FRAGMENT_SHADER` and `DEPTH_STENCIL_ATTACHMENT_READ | SHADER_SAMPLED_READ`. Soft edges: `clamp((distanceOf(solidDepth) - distanceOf(smokeDepth)) / SOFT, 0, 1)`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Khói được vẽ trước, rồi đến lửa. Nhờ vậy khói che nhà kho, còn lửa vẫn sáng nguyên vẹn.\n\nGiữa các hạt khói với nhau thì thứ tự chưa đúng, vì ta không sắp xếp chúng. Ở đây khó nhận ra: hạt nào cũng cùng một màu, và rất mờ. Với khói nhiều màu, game phải sắp xếp các hạt từ xa đến gần, và GPU cũng làm được việc đó bằng compute shader.\n\nDepth buffer vừa là nơi kiểm tra, vừa là texture. Điều này chỉ được phép vì không ai ghi vào nó nữa.",
+    "en": "The smoke is drawn first, and then the fire. So the smoke covers the warehouse, and the fire stays as bright as it was.\n\nAmong the smoke particles, the order is not right, because nobody sorts them. Here, you hardly notice: they all have the same color, and are very thin. With smoke of several colors, a game has to sort the particles from far to near. The GPU can do that too, in a compute shader.\n\nThe depth buffer is used for the test and as a texture at the same time. This is only allowed because nobody writes to it any more."
+  },
+  "passedNote": {
+    "vi": "Bạn vừa hoàn thành Milestone D. GPU của bạn tự di chuyển mười nghìn hạt, và ngọn lửa chiếu sáng nhà kho mà chính bạn đã dựng lên từ một tam giác.",
+    "en": "You have finished Milestone D. Your GPU moves ten thousand particles on its own, and the fire lights the warehouse that you have built, starting from a single triangle."
+  }
+}

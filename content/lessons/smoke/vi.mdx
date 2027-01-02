@@ -1,0 +1,47 @@
+Lửa cộng thêm ánh sáng. Khói thì ngược lại: nó che những gì ở phía sau. Ta cần một kiểu blending khác, và gặp một câu hỏi mà đến giờ bạn vẫn bỏ qua được: vẽ cái gì trước?
+
+## Alpha: che đi bao nhiêu
+
+Số thứ tư của một màu là **alpha**. Với khói, nó cho biết cảnh phía sau bị che bao nhiêu: 0 là không che, 1 là che hết. GPU sẽ trộn hai màu:
+
+```
+kết quả = màu mới * alpha + màu cũ * (1 - alpha)
+```
+
+Đây là **alpha blending**. Khác với phép cộng, ở đây thứ tự rất quan trọng: mỗi lớp làm mờ mọi thứ đã vẽ trước nó.
+
+<SmokeSimulation />
+
+Vì vậy hãy vẽ vật rắn trước, rồi đến khói, rồi đến lửa. Nếu vẽ khói sau cùng, nó sẽ làm ngọn lửa tối đi.
+
+## Khói không được dừng lại ở một đường thẳng
+
+Mỗi hạt là một hình vuông phẳng, còn thùng gỗ thì không. Chỗ hình vuông đâm vào thùng gỗ, depth test cắt nó theo một đường thẳng. Bạn bỗng nhận ra khói được ghép từ các hình vuông.
+
+Mẹo này gọi là **soft particles**: so khói với vật rắn ở ngay sau nó. Càng gần nhau, khói càng mỏng. Tại chỗ chạm nhau thì không còn khói, nên cũng chẳng có gì để cắt.
+
+## Đọc depth buffer
+
+Khoảng cách đến vật rắn đã có sẵn trong depth buffer. Shader của khói đọc nó như một texture, tại đúng pixel của mình. Bạn đã làm việc này với shadow map.
+
+Nhưng có một vấn đề: depth test cũng cần ảnh này, cùng lúc đó. Vulkan có một layout cho trường hợp này, `VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL`. Ai cũng được đọc, và không ai được ghi. Muốn đổi layout thì cần barrier, mà barrier cho ảnh phải nằm giữa hai lần render. Vì vậy bạn kết thúc lần thứ nhất, rồi bắt đầu lần thứ hai mà không xóa gì cả.
+
+Còn một điều nữa: depth buffer không chứa số mét. `distanceOf` tính ra mét từ các giá trị của nó.
+
+<OpenGLComparison>
+
+Trong OpenGL, alpha blending là `glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)`. Không có layout. Bạn được đọc một depth texture trong lúc nó cũng dùng cho depth test, nếu `glDepthMask` đang tắt.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: khói bay qua các thùng gỗ
+
+1. **`createSmokePipeline`** trong `main.cpp`: đặt hai hệ số cho alpha blending.
+2. **`softness`** <Slang>trong `smoke.slang`</Slang><Glsl>trong `smoke.frag`</Glsl>: khoảng cách tính bằng mét giữa khói và vật rắn, chia cho `SOFT`, và giữ trong khoảng từ 0 đến 1.
+3. **`letShadersReadDepth`** trong `main.cpp`: giờ shader của bạn đọc depth, nên Vulkan báo lỗi. Hãy thêm barrier.
+
+Hãy bấm Run sau mỗi bước. Xong bài này là bạn hoàn thành Milestone D.
