@@ -340,6 +340,21 @@ test("enough workgroups cover the picture, and every thread knows its pixel", as
   await expect(value(/^Pixel/)).toHaveText("(6, 9)");
 });
 
+test("gravity slows a particle down, and both barriers are needed", async ({ page }) => {
+  await page.goto("/lessons/moving-particles", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const value = (name: RegExp) => stage.getByRole("row", { name }).locator("td");
+  await expect(value(/^Vận tốc lên trên/)).toHaveText("3,0 m/s");
+  await stage.getByLabel("Số bước").fill("6");
+  await expect(value(/^Vận tốc lên trên/)).toHaveText("0,0 m/s");
+  await expect(value(/^Độ cao/)).toHaveText("1,5 m");
+  await stage.getByRole("button", { name: "Chờ rồi mới vẽ" }).click();
+  await expect(value(/^Kết quả/)).toHaveText("đúng");
+  await stage.getByLabel("Barrier trước khi vẽ").uncheck();
+  await expect(value(/^Kết quả/)).toHaveText("vẽ các hạt mới di chuyển một nửa");
+  await expect(stage.locator(".box.failed")).not.toHaveCount(0);
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

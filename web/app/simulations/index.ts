@@ -15,6 +15,7 @@ import { InstancingSimulation } from "./instancing";
 import { MatrixSimulation } from "./matrix";
 import { MipmapSimulation } from "./mipmap";
 import { ModelMeshSimulation } from "./model-mesh";
+import { ParticleSimulation } from "./particle";
 import { PipelineSimulation } from "./pipeline";
 import { PipelineStateSimulation } from "./pipeline-state";
 import { PresentModeSimulation } from "./present-mode";
@@ -29,6 +30,6 @@ import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
   CameraSimulation, CommandBufferSimulation, ComputeSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
-  ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
+  ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, ParticleSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

@@ -120,6 +120,10 @@ const MISTAKES: Mistake[] = [
   { lesson: "compute-shader", name: "too few workgroups", region: "dispatch", change: replace("W / 8, H / 8", "W / 16, H / 8"), failed: ["image", "check:groups"] },
   { lesson: "compute-shader", name: "one workgroup for each pixel", region: "dispatch", change: replace("W / 8, H / 8", "W, H"), failed: ["check:groups"] },
   { lesson: "compute-shader", name: "a glow that is not squared", region: "glow", change: without("glow *= glow"), failed: ["image"] },
+  { lesson: "moving-particles", name: "a division that drops the last particles", region: "dispatch", change: replace("(COUNT + 63) / 64", "COUNT / 64"), failed: ["check:groups"] },
+  { lesson: "moving-particles", name: "drawing while the particles still move", region: "barrier", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
+  { lesson: "moving-particles", name: "a barrier for the vertex shader, which does not read the buffer itself", region: "barrier", change: (code) => replace("VERTEX_INPUT", "VERTEX_SHADER")(replace("VERTEX_ATTRIBUTE_READ", "SHADER_STORAGE_READ")(code)), failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
+  { lesson: "moving-particles", name: "moving with the velocity of a whole second", region: "move", change: replace("p.velocity * STEP", "p.velocity"), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

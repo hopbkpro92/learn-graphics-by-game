@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Hai frame có thể cùng in flight, nhưng chỉ có một buffer hạt. Vì sao vẫn đúng?",
+      "en": "Two frames may be in flight, but there is only one particle buffer. Why does this still work?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Barrier ở đầu mỗi frame chờ frame trước di chuyển và vẽ xong",
+          "en": "The barrier at the start of each frame waits until the last one has moved and drawn the particles"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Cả hai frame chạy trên cùng một queue, nên barrier của frame sau cũng chờ được các lệnh của frame trước.",
+          "en": "Both frames run on the same queue, so a barrier in the later one also waits for commands of the earlier one."
+        }
+      },
+      {
+        "text": {
+          "vi": "Fence làm CPU chờ sau mỗi frame",
+          "en": "The fence makes the CPU wait after every frame"
+        },
+        "explanation": {
+          "vi": "Fence chỉ chờ frame cách đó hai lượt, khi dùng lại command buffer của nó.",
+          "en": "The fence only waits for the frame before the last one, whose command buffer is used again."
+        }
+      },
+      {
+        "text": {
+          "vi": "GPU luôn làm xong một frame rồi mới bắt đầu frame sau",
+          "en": "The GPU always finishes one frame before it starts the next"
+        },
+        "explanation": {
+          "vi": "Không có gì đảm bảo điều đó. Nếu không có barrier, hai frame có thể chồng lên nhau.",
+          "en": "Nothing guarantees that. Without a barrier, two frames may overlap."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Mỗi frame, compute shader cần đọc gì để tính vị trí mới của một hạt?",
+      "en": "What does the compute shader need to read in each frame, to find the new position of a particle?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Số thứ tự của frame",
+          "en": "The number of the frame"
+        },
+        "explanation": {
+          "vi": "Khi đó hạt phải có công thức cho cả đường bay. Ở đây ta chỉ cần biết trạng thái ngay trước đó.",
+          "en": "Then you would need a formula for the whole flight. Here, the state just before is enough."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vị trí và vận tốc của chính nó ở frame trước",
+          "en": "Its own position and velocity from the last frame"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Vì vậy buffer phải giữ nguyên dữ liệu từ frame này sang frame khác.",
+          "en": "This is why the buffer has to keep its data from one frame to the next."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vị trí của mọi hạt khác",
+          "en": "The position of all other particles"
+        },
+        "explanation": {
+          "vi": "Các hạt này không chạm nhau, nên mỗi thread chỉ cần hạt của mình.",
+          "en": "These particles do not touch each other, so each thread only needs its own."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao vị trí của hạt là `position + velocity * STEP`, không phải `position + velocity`?",
+      "en": "Why is the new position `position + velocity * STEP`, and not `position + velocity`?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Để hạt bay chậm lại cho đẹp",
+          "en": "To slow the particles down, so that they look better"
+        },
+        "explanation": {
+          "vi": "Nó không phải con số chọn cho đẹp. Nó là thời gian của một frame.",
+          "en": "It is not a number chosen for its looks. It is how long a frame takes."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì vận tốc đổi trong lúc bay",
+          "en": "Because the velocity changes during the flight"
+        },
+        "explanation": {
+          "vi": "Nó đổi thật, nhưng đó là việc của trọng lực.",
+          "en": "It does, but that is what gravity is for."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì vận tốc tính theo giây, còn một frame chỉ dài 1/30 giây",
+          "en": "Because the velocity is per second, and a frame is only 1/30 of a second long"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Cùng một quy tắc với camera ở Lesson 18: tốc độ nhân với thời gian.",
+          "en": "The same rule as for the camera in Lesson 18: speed times time."
+        }
+      }
+    ]
+  }
+]
