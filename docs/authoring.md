@@ -14,7 +14,7 @@ content/lessons/<slug>/
     challenge.json         danh sách file và tiêu chí chấm
     starter/               Starter Code
     solution/<region>.*    lời giải cho từng vùng được sửa
-    expected.png           ảnh mẫu
+    expected.png           ảnh mẫu, nhiều frame thì xếp từ trên xuống
 ```
 
 ## Các bước
@@ -100,7 +100,21 @@ Code, tiêu chí chấm và ảnh mẫu dùng chung cho mọi ngôn ngữ.
 
 ## Ảnh để chấm
 
-Ảnh để chấm được lấy khi chương trình gọi `vkCmdCopyImageToBuffer` trên toàn bộ một image `R8G8B8A8` (`UNORM` hoặc `SRGB`), và phải đúng kích thước trong `challenge.json`. Nếu có nhiều lần chép thì lấy lần cuối. Lý do nằm trong [ADR 0003](adr/0003-grade-a-replay-of-the-run.md).
+Ảnh để chấm được lấy khi chương trình gọi `vkCmdCopyImageToBuffer` trên toàn bộ một image `R8G8B8A8` (`UNORM` hoặc `SRGB`), và phải đúng kích thước trong `challenge.json`. Nếu có nhiều lần chép thì lấy lần cuối, trừ Challenge nhiều frame ở dưới. Lý do nằm trong [ADR 0003](adr/0003-grade-a-replay-of-the-run.md).
+
+### Nhiều frame
+
+Khi Challenge cần nhìn thấy chuyển động, khai báo số frame trong `image`:
+
+```json
+"image": { "width": 320, "height": 320, "frames": 30, "gradedFrames": [0, 10, 20, 29], "channelTolerance": 8, "maxDifferentRatio": 0.001 }
+```
+
+- Mỗi lần submit có `vkCmdCopyImageToBuffer` là một frame, đếm từ 0. Chương trình phải vẽ đúng `frames` frame.
+- `gradedFrames` là các frame được so với ảnh mẫu. Bỏ trống thì so tất cả.
+- `expected.png` chứa mọi frame xếp từ trên xuống, nên ở ví dụ trên nó rộng 320 và cao 9600. Ảnh kết quả của một Run có đúng dạng này, nên có thể lấy từ Run của lời giải.
+- Tính chuyển động từ số thứ tự của frame, không từ đồng hồ. Nếu không, mỗi lần Run cho một kết quả khác nhau.
+- Tổng dung lượng chưa nén (rộng x cao x 3 x số frame) tối đa 11 MB. 30 frame thì cỡ 320x320 là vừa.
 
 ## Tiêu chí chấm
 

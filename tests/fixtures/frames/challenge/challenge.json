@@ -1,0 +1,5 @@
+{
+  "files": ["main.cpp"],
+  "assets": ["crate.png"],
+  "image": { "width": 128, "height": 128, "frames": 12, "gradedFrames": [0, 4, 5, 6, 11], "channelTolerance": 0, "maxDifferentRatio": 0 }
+}

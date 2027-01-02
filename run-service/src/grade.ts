@@ -11,21 +11,22 @@ export type RunStatus =
 
 export type RunResult = {
   status: RunStatus;
-  /** PNG, base64. */
+  /** PNG, base64. Several frames are below each other, in order, and one that was not drawn is transparent. */
   image: string | null;
+  /** Only for a Challenge with several frames. `wrong` lists graded frames that were drawn, counted from 0. */
+  frames: { drawn: number; expected: number; wrong: number[] } | null;
   steps: Step[];
   validationErrors: { id: string | null; message: string }[];
   /** Where the compile or shader errors are. Empty for every other status. */
   diagnostics: Diagnostic[];
   /** One for each thing that decides the grade. Empty when the program did not run to its end. */
-  criteria: { id: "image" | "validation" | "exit" | `check:${string}`; passed: boolean }[];
+  criteria: { id: "image" | "frames" | "validation" | "exit" | `check:${string}`; passed: boolean }[];
 };
 
 type ImageRules = NonNullable<Challenge["image"]>;
-type Pixels = { width: number; height: number; rgba: Buffer };
 
 export const withoutGrade = (status: RunStatus, steps: Step[] = []): RunResult =>
-  ({ status, image: null, steps, validationErrors: [], diagnostics: [], criteria: [] });
+  ({ status, image: null, frames: null, steps, validationErrors: [], diagnostics: [], criteria: [] });
 
 export async function grade(challenge: Challenge, run: SandboxResult): Promise<RunResult> {
   if (run.outcome !== "finished") {
@@ -43,12 +44,17 @@ export async function grade(challenge: Challenge, run: SandboxResult): Promise<R
   }
 
   const rules = challenge.image;
-  const pixels = rules && run.frame && decodePpm(run.frame, rules);
+  const drawing = rules && readDrawing(run.frames.files, rules);
+  const wrong = rules && drawing ? await findWrongFrames(challenge, rules, drawing) : [];
   const validationErrors = parseValidationReport(run.validationReport ?? "");
   const finishedCleanly = last.exitCode === 0;
 
   const criteria: RunResult["criteria"] = [];
-  if (rules) criteria.push({ id: "image", passed: !!pixels && (await matchesExpected(challenge, rules, pixels)) });
+  if (rules) criteria.push({ id: "image", passed: wrong.length === 0 });
+  const frames = rules && rules.frames > 1 ? {
+    drawn: run.frames.drawn, expected: rules.frames, wrong: wrong.filter((index) => index < run.frames.drawn),
+  } : null;
+  if (frames) criteria.push({ id: "frames", passed: frames.drawn === frames.expected });
   // The layers create their report when they load. Without it nothing was validated, so this must never pass.
   criteria.push({ id: "validation", passed: run.validationReport !== null && validationErrors.length === 0 });
   const { calls } = run;
@@ -59,7 +65,8 @@ export async function grade(challenge: Challenge, run: SandboxResult): Promise<R
   if (!finishedCleanly) criteria.push({ id: "exit", passed: false });
   return {
     status: criteria.every((criterion) => criterion.passed) ? "passed" : "failed",
-    image: pixels && encodePng(pixels),
+    image: rules && drawing?.some(Boolean) ? encodePng(drawing, rules) : null,
+    frames,
     steps,
     validationErrors,
     diagnostics: [],
@@ -67,33 +74,44 @@ export async function grade(challenge: Challenge, run: SandboxResult): Promise<R
   };
 }
 
+/** RGBA pixels of each frame, or null for one that is missing. */
+const readDrawing = (files: (Buffer | null)[], rules: ImageRules) => files.map((file) => file && decodePpm(file, rules));
+
 /** Accepts only a binary PPM of exactly the size the Challenge asks for. */
-function decodePpm(file: Buffer, { width, height }: ImageRules): Pixels | null {
+function decodePpm(file: Buffer, { width, height }: ImageRules): Buffer | null {
   const header = Buffer.from(`P6\n${width} ${height}\n255\n`);
   if (!file.subarray(0, header.length).equals(header)) return null;
   const rgb = file.subarray(header.length);
   if (rgb.length !== width * height * 3) return null;
   const rgba = Buffer.alloc(width * height * 4, 255);
   for (let i = 0; i < width * height; i++) rgb.copy(rgba, i * 4, i * 3, i * 3 + 3);
-  return { width, height, rgba };
+  return rgba;
 }
 
-async function matchesExpected(challenge: Challenge, rules: ImageRules, actual: Pixels): Promise<boolean> {
+/** The graded frames that are missing or differ from the sample. */
+async function findWrongFrames(challenge: Challenge, rules: ImageRules, drawing: (Buffer | null)[]): Promise<number[]> {
+  const { width, height, frames, gradedFrames, channelTolerance, maxDifferentRatio } = rules;
   const expected = PNG.sync.read(await readFile(challenge.expectedImagePath));
-  if (expected.width !== actual.width || expected.height !== actual.height) {
+  if (expected.width !== width || expected.height !== height * frames) {
     throw new Error(`expected.png of ${challenge.id} does not have the size in challenge.json`);
   }
-  const { channelTolerance, maxDifferentRatio } = rules;
-  let different = 0;
-  for (let i = 0; i < actual.rgba.length; i += 4) {
-    if ([0, 1, 2].some((c) => Math.abs(actual.rgba[i + c] - expected.data[i + c]) > channelTolerance)) different++;
-  }
-  return different / (actual.width * actual.height) <= maxDifferentRatio;
+  const frameBytes = width * height * 4;
+  return gradedFrames.filter((index) => {
+    const actual = drawing[index];
+    if (!actual) return true;
+    const sample = expected.data.subarray(index * frameBytes, (index + 1) * frameBytes);
+    let different = 0;
+    for (let i = 0; i < frameBytes; i += 4) {
+      if ([0, 1, 2].some((c) => Math.abs(actual[i + c] - sample[i + c]) > channelTolerance)) different++;
+    }
+    return different / (width * height) > maxDifferentRatio;
+  });
 }
 
-function encodePng({ width, height, rgba }: Pixels): string {
-  const png = new PNG({ width, height });
-  rgba.copy(png.data);
+function encodePng(drawing: (Buffer | null)[], { width, height }: ImageRules): string {
+  const png = new PNG({ width, height: height * drawing.length });
+  png.data.fill(0);
+  drawing.forEach((frame, index) => frame?.copy(png.data, index * width * height * 4));
   return PNG.sync.write(png).toString("base64");
 }
 

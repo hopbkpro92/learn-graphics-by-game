@@ -82,7 +82,7 @@ export default async function LessonPage({ params }: Props) {
         locale={locale}
         challengeId={challenge.id}
         files={challenge.files}
-        sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height }}
+        sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height, frames: challenge.image.frames }}
         passedNote={challenge.passedNote && localize(challenge.passedNote, lesson.locale, slug)}
         checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
       />
