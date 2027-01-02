@@ -4,8 +4,8 @@ import { solutionRegions } from "./challenges.ts";
 
 export const RUNS_URL = `${process.env.RUN_SERVICE_URL}/runs`;
 
-export async function run(request: APIRequestContext, challengeId: string, regions: Record<string, string>) {
-  const response = await request.post(RUNS_URL, { data: { challengeId, regions, learner: randomUUID() }, timeout: 45_000 });
+export async function run(request: APIRequestContext, challengeId: string, regions: Record<string, string>, shaderLanguage?: string) {
+  const response = await request.post(RUNS_URL, { data: { challengeId, shaderLanguage, regions, learner: randomUUID() }, timeout: 45_000 });
   expect(response.status()).toBe(200);
   return JSON.parse((await response.text()).trimEnd().split("\n").at(-1)!).result;
 }

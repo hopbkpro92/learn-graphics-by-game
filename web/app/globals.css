@@ -291,6 +291,10 @@ button[aria-disabled="true"] { background: var(--off); color: var(--muted); curs
 }
 
 .challenge > * { min-width: 0; }
+.shader-language { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
+.shader-language span { margin-right: 0.25rem; color: var(--muted); }
+.shader-language button { min-width: 0; padding: 0.25rem 1rem; border: 2px solid var(--line); background: none; color: var(--ink); font-size: 0.9375rem; }
+.shader-language button[aria-pressed="true"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .file-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .file-tabs button { min-width: 0; padding: 0.375rem 1rem; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--round) var(--round) 0 0; background: none; color: var(--muted); font: 0.875rem/1.5 var(--mono); }
 .file-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
@@ -422,7 +426,7 @@ button:disabled { background: var(--muted); cursor: progress; }
 [data-theme="retro"] .strip line { stroke: var(--ink); stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: 8 10; }
 [data-theme="retro"] .passed-mark { right: -0.75rem; bottom: -0.75rem; }
 
-[data-theme="retro"] :is(.actions, .step-buttons, .player) button, [data-theme="retro"] .simulation li button { font: 400 1.375rem/1.2 var(--pixel); font-variant-ligatures: none; }
+[data-theme="retro"] :is(.actions, .step-buttons, .player) button, [data-theme="retro"] :is(.simulation li, .shader-language) button { font: 400 1.375rem/1.2 var(--pixel); font-variant-ligatures: none; }
 [data-theme="retro"] .simulation .box rect { rx: 0; }
 [data-theme="retro"] :is(.actions, .step-buttons, .player) button { box-shadow: inset -4px -4px var(--bevel); }
 [data-theme="retro"] :is(.actions, .step-buttons, .player) button:active { box-shadow: inset 4px 4px var(--bevel); }

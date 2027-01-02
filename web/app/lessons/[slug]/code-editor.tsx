@@ -19,6 +19,7 @@ type CodeEditorProps = {
   t: Messages;
   files: StarterFile[];
   regions: Record<string, string>;
+  canEdit: boolean;
   errors: Place[];
   /** The file being shown. */
   current: string;
@@ -26,7 +27,7 @@ type CodeEditorProps = {
   onChange: (region: string, code: string) => void;
 };
 
-export function CodeEditor({ t, files, regions, errors, current, onShow, onChange }: CodeEditorProps) {
+export function CodeEditor({ t, files, regions, canEdit, errors, current, onShow, onChange }: CodeEditorProps) {
   const id = useId();
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -68,6 +69,7 @@ export function CodeEditor({ t, files, regions, errors, current, onShow, onChang
             t={t}
             file={file}
             regions={regions}
+            canEdit={canEdit}
             errorLines={errors.filter((error) => error.file === file.name).map(({ line }) => line)}
             shown={file.name === current}
             onChange={onChange}
@@ -78,9 +80,9 @@ export function CodeEditor({ t, files, regions, errors, current, onShow, onChang
   );
 }
 
-type SourceFileProps = Pick<CodeEditorProps, "t" | "regions" | "onChange"> & { file: StarterFile; errorLines: number[]; shown: boolean };
+type SourceFileProps = Pick<CodeEditorProps, "t" | "regions" | "canEdit" | "onChange"> & { file: StarterFile; errorLines: number[]; shown: boolean };
 
-function SourceFile({ t, file, regions, errorLines, shown, onChange }: SourceFileProps) {
+function SourceFile({ t, file, regions, canEdit, errorLines, shown, onChange }: SourceFileProps) {
   const body = useRef<HTMLDivElement>(null);
   const seen = useRef(false);
   // The region can be far down the file, so start with it in view.
@@ -118,6 +120,7 @@ function SourceFile({ t, file, regions, errorLines, shown, onChange }: SourceFil
                 <textarea
                   aria-label={t.editableRegion(segment.id)}
                   value={texts[index]}
+                  readOnly={!canEdit}
                   rows={1}
                   wrap="off"
                   spellCheck={false}

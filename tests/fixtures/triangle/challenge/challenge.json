@@ -1,5 +1,6 @@
 {
   "files": ["main.cpp", "shader.slang"],
+  "glsl": {},
   "image": { "width": 512, "height": 512, "channelTolerance": 8, "maxDifferentRatio": 0.001 },
   "checks": [
     {

@@ -129,3 +129,19 @@ test("a file without a region can only be read, and an error in it leads there",
   await expect(helpers).toContainText("template <class Result> void expectSuccess(Result result)");
   await expect(helpers.getByRole("textbox")).toHaveCount(0);
 });
+
+test("code can be written only once the page would keep it", async ({ page }) => {
+  let start = () => {};
+  const started = new Promise<void>((resolve) => (start = resolve));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await started;
+    await route.continue();
+  });
+  await page.goto("/lessons/first-run", { waitUntil: "commit" });
+  const code = page.getByLabel("Vùng được sửa: clear-color");
+  await expect(code).toBeVisible();
+  await expect(code).not.toBeEditable();
+  start();
+  await code.fill("// mine"); // Waits until it can.
+  await expect(code).toHaveValue("// mine");
+});

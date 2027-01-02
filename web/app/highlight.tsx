@@ -1,11 +1,11 @@
-// Colors C++ and Slang by their words alone. It never changes the text, so a wrong guess costs only a color.
+// Colors C++, Slang and GLSL by their words alone. It never changes the text, so a wrong guess costs only a color.
 const TOKEN = new RegExp(
   [
     /(?<comment>\/\/.*|\/\*[\s\S]*?(?:\*\/|(?![\s\S])))/,
     /(?<string>"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)/,
-    /(?<keyword>^[ \t]*#[ \t]*\w+|\b(?:alignas|auto|break|case|catch|cbuffer|class|const|constexpr|continue|default|delete|discard|do|else|enum|false|for|if|import|in|inline|inout|namespace|new|nullptr|operator|out|private|public|return|sizeof|static|static_cast|reinterpret_cast|struct|switch|template|this|true|typedef|typename|uniform|using|virtual|while)\b)/,
+    /(?<keyword>^[ \t]*#[ \t]*\w+|\b(?:alignas|auto|break|case|catch|cbuffer|class|const|constexpr|continue|default|delete|discard|do|else|enum|false|for|if|import|in|inline|inout|namespace|new|nullptr|operator|out|private|public|return|sizeof|static|static_cast|reinterpret_cast|struct|switch|template|this|true|typedef|typename|uniform|using|virtual|while)\b|\blayout(?=\s*\())/,
     /(?<number>\b(?:0[xX][\da-fA-F']+|\d[\d']*(?:\.\d*)?(?:[eE][+-]?\d+)?)[uUlLfFhH]*\b)/,
-    /(?<type>\b(?:Vk[A-Z]\w*|(?:void|bool|char|double|u?int|float|half|size_t)(?:\d(?:x\d)?)?|u?int(?:8|16|32|64)_t|SV_\w+|(?:RW)?(?:StructuredBuffer|Texture2D|ByteAddressBuffer)|ConstantBuffer|SamplerState|ParameterBlock)\b)/,
+    /(?<type>\b(?:Vk[A-Z]\w*|(?:void|bool|char|double|u?int|float|half|size_t)(?:\d(?:x\d)?)?|u?int(?:8|16|32|64)_t|SV_\w+|(?:RW)?(?:StructuredBuffer|Texture2D|ByteAddressBuffer)|ConstantBuffer|SamplerState|ParameterBlock|[biud]?vec[234]|mat[234](?:x[234])?|sampler2D|gl_[A-Z]\w+)\b)/,
     /(?<constant>\bVK_[A-Z]\w*\b)/,
     /(?:[A-Za-z_]\w*)/,
   ].map(({ source }) => source).join("|"),

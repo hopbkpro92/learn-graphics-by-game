@@ -2,7 +2,7 @@
   "number": 6,
   "milestone": "a",
   "title": {
-    "vi": "Shader bằng Slang",
-    "en": "Shaders in Slang"
+    "vi": "Vertex shader và fragment shader",
+    "en": "Vertex and fragment shaders"
   }
 }

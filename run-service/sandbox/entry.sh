@@ -25,12 +25,25 @@ step() { # name, seconds, command...
   [ $code -eq 0 ] || failed=1
 }
 
+# GLSL has one file per stage and calls every entry point main. Renaming them and putting both in one shader.spv lets
+# the C++ of a Challenge stay the same as for Slang. Both files are compiled even if the first has errors.
+compile_glsl='
+  result=0
+  for stage in vert:vertexMain frag:fragmentMain; do
+    file=${stage%%:*}
+    log=$(glslangValidator -V --target-env vulkan1.3 --source-entrypoint main -e "${stage#*:}" "shader.$file" -o "$file.spv") ||
+      { echo "$log"; result=1; }
+  done
+  [ $result -eq 0 ] && spirv-link vert.spv frag.spv -o shader.spv'
+
 case $1 in
 program)
   mkdir -p /work/src && cd /work/src && tar -xf - || exit 90
   if [ -f shader.slang ]; then
     step shader 10 slangc shader.slang -target spirv -profile spirv_1_4 -emit-spirv-directly \
       -fvk-use-entrypoint-name -entry vertexMain -entry fragmentMain -o shader.spv
+  elif [ -f shader.vert ]; then
+    step shader 10 sh -c "$compile_glsl"
   fi
   step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lload_image -lvulkan -Wl,--no-as-needed -lrecordable_io
   # page_guard notices every write to mapped memory, with the help of recordable_io.cpp. `unassisted` loses what was written before vkUnmapMemory.

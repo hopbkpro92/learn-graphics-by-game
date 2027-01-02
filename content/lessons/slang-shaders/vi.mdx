@@ -1,4 +1,11 @@
-Cho đến giờ GPU mới chỉ tô cả ảnh một màu. Để vẽ hình, bạn viết **shader**: những hàm nhỏ chạy trên GPU, mỗi hàm chạy hàng nghìn lần song song. Khóa học này viết shader bằng **Slang**, có cú pháp gần với C++ và HLSL.
+Cho đến giờ GPU mới chỉ tô cả ảnh một màu. Để vẽ hình, bạn viết **shader**: những hàm nhỏ chạy trên GPU, mỗi hàm chạy hàng nghìn lần song song. Ở đây bạn viết được bằng hai ngôn ngữ:
+
+- **Slang**: mới hơn, gần với C++ và HLSL. Chọn ngôn ngữ này nếu bạn chưa có lý do riêng.
+- **GLSL**: ngôn ngữ của OpenGL, vẫn được dùng trong nhiều project Vulkan. Chọn ngôn ngữ này nếu project của bạn dùng nó.
+
+Cả hai được biên dịch ra cùng một định dạng, và đều làm được mọi thứ khóa học này cần. Trang web nhớ lựa chọn của bạn cho mọi Lesson, và bạn đổi lại lúc nào cũng được.
+
+<ShaderLanguage />
 
 ## Hai shader, hai nhiệm vụ
 
@@ -8,6 +15,8 @@ Cho đến giờ GPU mới chỉ tô cả ảnh một màu. Để vẽ hình, b�
 Giữa hai bước đó, GPU tự tìm những pixel nằm trong tam giác.
 
 ## Đọc một shader
+
+<Slang>
 
 ```hlsl
 struct VertexOutput {
@@ -28,13 +37,39 @@ float4 fragmentMain(VertexOutput input) : SV_Target { ... }
 - `SV_Position`: vị trí của đỉnh, bạn trả về.
 - `SV_Target`: màu ghi vào image, bạn trả về.
 
+</Slang>
+
+<Glsl>
+
+```glsl
+// shader.vert
+layout(location = 0) out vec2 uv;
+
+void main() { ... gl_Position = ...; }
+
+// shader.frag
+layout(location = 0) in vec2 uv;
+layout(location = 0) out vec4 color;
+
+void main() { ... color = ...; }
+```
+
+Mỗi shader có một file riêng và bắt đầu từ `main`. `vec2`, `vec3` và `vec4` là vector có 2, 3, 4 số. Phép `+ - * /` áp dụng cho từng thành phần. Các tên `gl_...` nối shader với GPU:
+
+- `gl_VertexIndex`: số thứ tự của đỉnh, GPU đưa vào. OpenGL gọi nó là `gl_VertexID`.
+- `gl_Position`: vị trí của đỉnh, bạn ghi vào.
+
+`in` và `out` đánh dấu dữ liệu đi vào và đi ra. `out` của fragment shader là màu ghi vào image.
+
+</Glsl>
+
 ## Vị trí đi từ -1 đến 1
 
-Vị trí không tính bằng pixel. Trong Vulkan, `(-1, -1)` là góc **trên** bên trái và `(1, 1)` là góc **dưới** bên phải. Cùng một shader vì thế dùng được cho mọi kích thước ảnh. Thành phần thứ tư của `SV_Position` tạm thời luôn là `1`.
+Vị trí không tính bằng pixel. Trong Vulkan, `(-1, -1)` là góc **trên** bên trái và `(1, 1)` là góc **dưới** bên phải. Cùng một shader vì thế dùng được cho mọi kích thước ảnh. Thành phần thứ tư của vị trí tạm thời luôn là `1`.
 
 ## Truyền dữ liệu giữa hai shader
 
-Mọi trường khác trong `VertexOutput`, như `uv`, được GPU **nội suy**. Mỗi pixel nhận một giá trị pha trộn từ ba đỉnh, tùy nó gần đỉnh nào hơn. Nhờ vậy ba giá trị ở ba đỉnh trở thành một dải mượt trên cả ảnh.
+<Slang>Mọi trường khác trong `VertexOutput`, như `uv`,</Slang><Glsl>Mỗi `out` của vertex shader, như `uv`, đi đến `in` có cùng `location`. Trên đường đi, nó</Glsl> được GPU **nội suy**. Mỗi pixel nhận một giá trị pha trộn từ ba đỉnh, tùy nó gần đỉnh nào hơn. Nhờ vậy ba giá trị ở ba đỉnh trở thành một dải mượt trên cả ảnh.
 
 <ShaderSimulation />
 
@@ -42,7 +77,7 @@ Mọi trường khác trong `VertexOutput`, như `uv`, được GPU **nội suy*
 
 OpenGL dùng GLSL, và driver biên dịch shader ngay trên máy người chơi. Mỗi driver có thể hiểu code hơi khác nhau.
 
-Với Vulkan, Slang được biên dịch trước thành **SPIR-V**, một dạng trung gian. Lỗi cú pháp lộ ra trên máy của bạn, không phải trên máy người chơi.
+Với Vulkan, shader được biên dịch trước thành **SPIR-V**, một dạng trung gian. Vulkan chỉ đọc SPIR-V, nên nó đến từ ngôn ngữ nào cũng được. Lỗi cú pháp lộ ra trên máy của bạn, không phải trên máy người chơi.
 
 Một khác biệt hay gây nhầm: trong OpenGL, y = 1 là cạnh **trên**. Trong Vulkan, y = 1 là cạnh **dưới**.
 
@@ -54,11 +89,24 @@ Một khác biệt hay gây nhầm: trong OpenGL, y = 1 là cạnh **trên**. Tr
 
 ## Challenge: bầu trời hoàng hôn
 
-Hãy vẽ một bầu trời chuyển màu: `skyTop` ở trên cùng, `skyBottom` ở dưới cùng. Graphics pipeline đã có sẵn trong `main.cpp`, bạn chỉ viết `shader.slang`.
+Hãy vẽ một bầu trời chuyển màu: `skyTop` ở trên cùng, `skyBottom` ở dưới cùng. Graphics pipeline đã có sẵn trong `main.cpp`, bạn chỉ viết <Slang>`shader.slang`</Slang><Glsl>`shader.vert` và `shader.frag`</Glsl>.
 
 Chương trình vẽ **một** tam giác lớn hơn cả ảnh, nên nó phủ kín mọi pixel.
 
+<Slang>
+
 1. **Vertex shader.** `corners[id]` là uv của đỉnh. Gán nó cho `output.uv`, rồi đổi uv sang vị trí: uv từ 0 đến 1 phải thành vị trí từ -1 đến 1.
 2. **Fragment shader.** Trả về màu pha giữa `skyTop` và `skyBottom` theo `input.uv.y`. Hàm `lerp(a, b, t)` trả về `a` khi `t` là 0 và `b` khi `t` là 1. Kết quả cần thêm alpha: `float4(mau, 1)`.
+
+</Slang>
+
+<Glsl>
+
+1. **Vertex shader.** `corners[gl_VertexIndex]` là uv của đỉnh. Gán nó cho `uv`, rồi đổi uv sang vị trí: uv từ 0 đến 1 phải thành vị trí từ -1 đến 1.
+2. **Fragment shader.** Ghi vào `color` màu pha giữa `skyTop` và `skyBottom` theo `uv.y`. Hàm `mix(a, b, t)` trả về `a` khi `t` là 0 và `b` khi `t` là 1. Kết quả cần thêm alpha: `vec4(mau, 1)`.
+
+Server biên dịch hai file bằng `glslangValidator` rồi ghép vào một `shader.spv`, với tên `vertexMain` và `fragmentMain`. Nhiều project giữ hai file `.spv` riêng, khi đó cả hai hàm đều tên là `main`.
+
+</Glsl>
 
 Nếu gõ sai cú pháp, trang sẽ chỉ ra dòng bị lỗi.

@@ -16,12 +16,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "The database is unreachable" }, { status: 502 });
   }
   if (!learner) return Response.json({ error: "Log in first" }, { status: 401 });
-  const { challengeId, regions } = (await request.json().catch(() => null)) ?? {};
+  const { challengeId, shaderLanguage, regions } = (await request.json().catch(() => null)) ?? {};
   try {
     const response = await fetch(`${RUN_SERVICE_URL}/runs`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ challengeId, regions, learner: String(learner.id) }),
+      body: JSON.stringify({ challengeId, shaderLanguage, regions, learner: String(learner.id) }),
       signal: request.signal,
     });
     if (!response.ok) return Response.json(await response.json(), { status: response.status });

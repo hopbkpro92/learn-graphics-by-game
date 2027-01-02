@@ -29,7 +29,7 @@ vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
 vkCmdDraw(cmd, vertexCount, instanceCount, 0, 0);
 ```
 
-`vkCmdDraw` runs the vertex shader `vertexCount` times, with `SV_VertexID` counting up from 0. `instanceCount` is how many times the whole shape is drawn, here 1.
+`vkCmdDraw` runs the vertex shader `vertexCount` times, with <Slang>`SV_VertexID`</Slang><Glsl>`gl_VertexIndex`</Glsl> counting up from 0. `instanceCount` is how many times the whole shape is drawn, here 1.
 
 <PipelineStateSimulation />
 
