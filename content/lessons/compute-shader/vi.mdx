@@ -1,0 +1,76 @@
+Đến giờ, GPU mới chỉ vẽ tam giác. Nhưng nó cũng có thể chỉ **tính toán**. Game dùng cách này cho hạt, làm mờ ảnh và nhiều thứ khác. Trong Lesson này, nó tạo ra một đốm sáng mà không cần tam giác nào. Sau này, mỗi hạt lửa của bạn sẽ có hình dạng đó.
+
+## Một shader không có tam giác
+
+**Compute shader** là một hàm chạy rất nhiều lần cùng lúc. Nó không biết gì về đỉnh hay pixel, chỉ biết số thứ tự của mình. Dùng con số đó làm gì là tùy bạn. Ở đây, mỗi lần chạy tính một pixel.
+
+Pipeline của nó nhỏ hơn graphics pipeline nhiều: một shader và một layout. Không có blending, không có depth, không có viewport.
+
+## Thread chạy theo nhóm
+
+Mỗi lần shader chạy gọi là một **thread**. Các thread luôn khởi động theo nhóm, gọi là **workgroup**. Có hai kích thước, và rất dễ nhầm:
+
+- **Shader** quyết định một workgroup có bao nhiêu thread. Ở đây là 8 x 8.
+- **Chương trình** quyết định khởi động bao nhiêu workgroup, bằng `vkCmdDispatch`.
+
+<ComputeSimulation />
+
+<Slang>
+
+```hlsl
+[shader("compute")]
+[numthreads(8, 8, 1)]
+void computeMain(uint3 pixel : SV_DispatchThreadID) { ... }
+```
+
+`SV_DispatchThreadID` là số thứ tự của thread tính trên mọi workgroup, nên nó cũng chính là pixel.
+
+</Slang>
+
+<Glsl>
+
+```glsl
+layout(local_size_x = 8, local_size_y = 8) in;
+
+void main() { ... gl_GlobalInvocationID.xy ... }
+```
+
+`gl_GlobalInvocationID` là số thứ tự của thread tính trên mọi workgroup, nên nó cũng chính là pixel.
+
+</Glsl>
+
+Con số thứ ba dành cho việc tính trong ba chiều. Với một bức ảnh, nó luôn là 1.
+
+## Ảnh mà shader được ghi vào
+
+Texture chỉ đọc được. Muốn ghi, shader cần một **storage image**. So với texture, có ba điểm khác:
+
+- Ảnh được tạo với `VK_IMAGE_USAGE_STORAGE_BIT`.
+- Descriptor của nó có kiểu `VK_DESCRIPTOR_TYPE_STORAGE_IMAGE`.
+- Trong lúc shader ghi, ảnh ở layout `VK_IMAGE_LAYOUT_GENERAL`.
+
+Barrier vẫn hoạt động như trước. Chỉ có stage là mới: `VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT`. Tất cả đã có sẵn trong `helpers.h`.
+
+## Chạy trên queue nào?
+
+Trên chính queue bạn đang có. Máy nào vẽ được bằng Vulkan thì cũng có một queue làm được cả hai việc. Nhiều GPU còn có thêm một queue chỉ dành cho compute, chạy **trong lúc** queue kia đang vẽ. Game lớn dùng nó để tiết kiệm thời gian. Ở đây bạn chưa cần.
+
+<OpenGLComparison>
+
+OpenGL có compute shader từ phiên bản 4.3. `glDispatchCompute` cũng nhận số workgroup, và storage image được gắn bằng `glBindImageTexture`. Sau đó bạn cần `glMemoryBarrier`, một trong số ít barrier mà bạn phải tự đặt trong OpenGL.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: đốm sáng không cần tam giác
+
+Chương trình tô xanh cả ảnh trước. Chỗ nào còn xanh là chỗ chưa ai tính.
+
+1. **`createComputePipeline`** trong `main.cpp`: cho pipeline biết stage, shader, và tên hàm cần chạy, `computeMain`.
+2. **`vkCmdDispatch`** trong `main.cpp`: khởi động vừa đúng số workgroup mà ảnh cần.
+3. **`glow`** <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.comp`</Glsl>: bằng 1 ở giữa, giảm dần về 0 ở khoảng cách 1, rồi bình phương.
+
+Hãy bấm Run sau mỗi bước.

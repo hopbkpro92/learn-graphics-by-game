@@ -146,8 +146,31 @@ function Warehouse() {
   );
 }
 
+/** The same corner at night. A drum without a lid burns and smokes, and its fire lights the crates. */
+function Fire() {
+  return (
+    <svg className="goal-picture" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 46 98 70 50 94 2 70Z" fill="#4a3c35" />
+      <path d="M50 0V46L2 70V24Z" fill="#2b2a33" />
+      <path d="M50 0V46L98 70V24Z" fill="#37343b" />
+      <path d="M50 52 86 70 50 88 14 70Z" fill="#ff9a3c" opacity="0.35" />
+      <g transform="translate(13 42) scale(0.34)"><Crate /></g>
+      <g transform="translate(57 42) scale(0.3)"><Crate /></g>
+      <g fill="#8b8790">
+        <circle cx="55" cy="9" r="8" opacity="0.35" /><circle cx="47" cy="17" r="7" opacity="0.45" /><circle cx="53" cy="26" r="6" opacity="0.55" />
+      </g>
+      <path d="M41 62v19a9 4.5 0 0 0 18 0V62Z" fill="#265c8c" />
+      <path d="M41 69v5a9 4.5 0 0 0 18 0v-5a9 4.5 0 0 1-18 0Z" fill="#d6a834" />
+      <ellipse cx="50" cy="62" rx="9" ry="4.5" fill="#ffd27a" />
+      <path d="M42 62C38 50 46 47 45 36c6 4 6 8 6 12 2-2 3-4 3-7 5 7 6 14 4 21a9 4.5 0 0 1-16 0Z" fill="#f26a1b" />
+      <path d="M45 62c-2-7 3-9 4-16 4 5 7 10 5 16a6 3 0 0 1-9 0Z" fill="#ffd75e" />
+    </svg>
+  );
+}
+
 const GOALS = {
   triangle: <FirstTriangle />,
   cube: <svg className="goal-picture" viewBox="0 0 100 100" aria-hidden="true"><Crate /></svg>,
   warehouse: <Warehouse />,
+  fire: <Fire />,
 };

@@ -20,7 +20,7 @@ test("Milestones follow each other on one path, each with its own goal, and one 
   const milestones = await listMilestones("vi");
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(milestones.map(({ name, title }) => `${name}: ${title}`));
-  expect(milestones.map(({ id }) => id)).toEqual(["a", "b", "c", "test"]);
+  expect(milestones.map(({ id }) => id)).toEqual(["a", "b", "c", "d", "test"]);
   const last = page.getByRole("region", { name: "Milestone T: kiểm thử" });
   await expect(last.getByText("Đích: test đạt")).toBeVisible();
 

@@ -1,0 +1,47 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang",
+    "helpers.h"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "groups",
+      "title": {
+        "vi": "Số workgroup vừa đủ, không thiếu và không thừa",
+        "en": "Exactly as many workgroups as needed"
+      },
+      "call": "vkCmdDispatch",
+      "args": {
+        "groupCountX": 64,
+        "groupCountY": 64,
+        "groupCountZ": 1
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Ảnh gần như xanh hết: bạn dispatch quá ít workgroup. Ảnh đen hết: shader đã chạy nhưng `glow` vẫn là 0. Ảnh đúng mà dòng \"Số workgroup\" chưa đạt: bạn dispatch quá nhiều, và GPU làm việc thừa bên ngoài ảnh.",
+      "en": "Almost everything is blue: you dispatch too few workgroups. Everything is black: the shader runs, but `glow` is still 0. The picture is right, but \"Exactly as many workgroups\" is not passed: you dispatch too many, and the GPU does useless work outside of the picture."
+    },
+    {
+      "vi": "`vkCmdDispatch` nhận số **workgroup**, không phải số pixel. Mỗi workgroup lo 8 x 8 pixel, nên hãy chia chiều rộng và chiều cao cho 8. `length(place)` là khoảng cách đến giữa ảnh.",
+      "en": "`vkCmdDispatch` takes the number of **workgroups**, not of pixels. Each one covers 8 x 8 pixels, so divide the width and the height by 8. `length(place)` is the distance to the middle of the picture."
+    },
+    {
+      "vi": "Pipeline: `VK_SHADER_STAGE_COMPUTE_BIT`, `shader`, và `\"computeMain\"`. Dispatch: `W / 8` theo chiều ngang, `H / 8` theo chiều dọc, 1 theo chiều sâu. Shader: `max(1 - length(place), 0)`, rồi nhân kết quả với chính nó.",
+      "en": "Pipeline: `VK_SHADER_STAGE_COMPUTE_BIT`, `shader`, and `\"computeMain\"`. Dispatch: `W / 8` across, `H / 8` down, 1 deep. Shader: `max(1 - length(place), 0)`, and then multiply the result by itself."
+    }
+  ],
+  "solutionNote": {
+    "vi": "64 x 64 workgroup, mỗi cái 8 x 8 thread: vừa đúng 512 x 512 pixel.\n\nPhép chia này hết vì 512 là bội của 8. Với ảnh rộng 500 pixel, `500 / 8` cho 62 và mất 4 cột cuối. Khi đó ta làm tròn lên: `(W + 7) / 8`. Các thread thừa sẽ ghi ra ngoài ảnh, và Vulkan bỏ qua những lần ghi đó.\n\nVì sao là bình phương? `1 - length(place)` tạo thành một hình nón, và mắt thấy rõ mép của nó. Bình phương lên thì độ sáng giảm về 0 thật êm.",
+    "en": "64 x 64 workgroups of 8 x 8 threads each: exactly 512 x 512 pixels.\n\nThe division works out because 512 is a multiple of 8. For a picture 500 pixels wide, `500 / 8` is 62, and the last 4 columns are lost. Then you round up: `(W + 7) / 8`. The extra threads write outside of the picture, and Vulkan ignores those writes.\n\nWhy the square? `1 - length(place)` has the shape of a cone, and the eye notices its edge. Squared, the brightness reaches 0 smoothly."
+  }
+}

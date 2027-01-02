@@ -323,6 +323,23 @@ test("a bias removes the stripes, and more places make the edge softer", async (
   await expect(levels).toHaveText("4");
 });
 
+test("enough workgroups cover the picture, and every thread knows its pixel", async ({ page }) => {
+  await page.goto("/lessons/compute-shader", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const value = (name: RegExp) => stage.getByRole("row", { name }).locator("td");
+  await expect(value(/^Phần ảnh đã tính/)).toHaveText("6%");
+  await stage.getByLabel("Workgroup theo chiều ngang").fill("4");
+  await stage.getByLabel("Workgroup theo chiều dọc").fill("4");
+  await expect(value(/^Phần ảnh đã tính/)).toHaveText("100%");
+  await expect(value(/^Thread chạy thừa/)).toHaveText("0");
+  await stage.getByLabel("Workgroup theo chiều dọc").fill("5");
+  await expect(value(/^Thread chạy thừa/)).toHaveText("64");
+  await stage.getByRole("button", { name: "Một thread" }).click();
+  await expect(value(/^Workgroup số/)).toHaveText("(1, 2)");
+  await expect(value(/^Số trong workgroup/)).toHaveText("(2, 1)");
+  await expect(value(/^Pixel/)).toHaveText("(6, 9)");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

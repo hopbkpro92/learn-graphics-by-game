@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Shader ghi `numthreads(8, 8, 1)`. Bạn gọi `vkCmdDispatch(cmd, 4, 2, 1)`. Có bao nhiêu thread chạy?",
+      "en": "The shader says `numthreads(8, 8, 1)`. You call `vkCmdDispatch(cmd, 4, 2, 1)`. How many threads run?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "8",
+          "en": "8"
+        },
+        "explanation": {
+          "vi": "Đó là số workgroup: 4 x 2. Mỗi workgroup có nhiều thread.",
+          "en": "That is the number of workgroups: 4 x 2. Each one has many threads."
+        }
+      },
+      {
+        "text": {
+          "vi": "64",
+          "en": "64"
+        },
+        "explanation": {
+          "vi": "Đó là số thread trong một workgroup.",
+          "en": "That is the number of threads in one workgroup."
+        }
+      },
+      {
+        "text": {
+          "vi": "512",
+          "en": "512"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "8 workgroup, mỗi cái 64 thread. Chúng phủ một vùng 32 x 16 pixel.",
+          "en": "8 workgroups with 64 threads each. They cover an area of 32 x 16 pixels."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao ảnh phải ở layout `GENERAL`, không phải `COLOR_ATTACHMENT_OPTIMAL`?",
+      "en": "Why must the image be in the layout `GENERAL`, and not in `COLOR_ATTACHMENT_OPTIMAL`?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì compute shader ghi vào pixel bất kỳ, không qua bước render",
+          "en": "Because a compute shader writes to any pixel, without rendering"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Layout của color attachment chỉ dành cho kết quả của fragment shader. Storage image thì dùng `GENERAL`.",
+          "en": "The layout for color attachments is only for the results of fragment shaders. Storage images use `GENERAL`."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì `GENERAL` nhanh hơn",
+          "en": "Because `GENERAL` is faster"
+        },
+        "explanation": {
+          "vi": "Thường là ngược lại, trên một số GPU. Ta dùng nó vì ở đây bắt buộc.",
+          "en": "On some GPUs, it is the other way around. You use it because it is required here."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì ảnh chưa có dữ liệu",
+          "en": "Because the image has no data yet"
+        },
+        "explanation": {
+          "vi": "Layout cho ảnh chưa có dữ liệu là `UNDEFINED`.",
+          "en": "The layout for an image without data is `UNDEFINED`."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Fragment shader cũng tính được đốm sáng này. Compute shader làm được gì mà nó không làm được?",
+      "en": "A fragment shader could draw this glow too. What can a compute shader do that it cannot?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Chạy song song trên nhiều pixel",
+          "en": "Work on many pixels in parallel"
+        },
+        "explanation": {
+          "vi": "Fragment shader cũng vậy.",
+          "en": "So does a fragment shader."
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy mà không cần tam giác nào",
+          "en": "Run without any triangle"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nó không cần tam giác, không cần ảnh, và ghi vào đâu cũng được. Ở Lesson sau, nó sẽ di chuyển các hạt.",
+          "en": "It needs no triangle and no picture, and may write anywhere. In the next Lesson, it moves particles."
+        }
+      },
+      {
+        "text": {
+          "vi": "Dùng các hàm như `length`",
+          "en": "Use functions such as `length`"
+        },
+        "explanation": {
+          "vi": "Mọi loại shader đều dùng chung các hàm này.",
+          "en": "All kinds of shaders share these functions."
+        }
+      }
+    ]
+  }
+]

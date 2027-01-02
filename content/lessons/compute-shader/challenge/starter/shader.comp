@@ -1,0 +1,20 @@
+#version 460
+// One workgroup is 8 x 8 threads
+layout(local_size_x = 8, local_size_y = 8) in;
+
+// The picture to write. Its format must be the one of the image in main.cpp.
+layout(set = 0, binding = 0, rgba8) uniform writeonly image2D picture;
+
+const vec2 SIZE = vec2(512, 512);
+
+// Each thread calculates one pixel: gl_GlobalInvocationID.xy
+void main() {
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    // From -1 to 1 across the picture, with 0 in the middle
+    vec2 place = (vec2(pixel) + 0.5) / SIZE * 2 - 1;
+    // >>> edit: glow-glsl
+    // 1 in the middle, 0 at a distance of 1 and beyond. Then squared, so that it fades out gently.
+    float glow = 0;
+    // <<< edit
+    imageStore(picture, pixel, vec4(vec3(1, 0.55, 0.2) * glow, 1));
+}

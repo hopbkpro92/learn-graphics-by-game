@@ -117,6 +117,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "soft-shadows", name: "only one place in the map", region: "soft", change: () => "return shadowMap.SampleCmpLevelZero(seen.xy * 0.5 + 0.5, seen.z);", failed: ["image"] },
   { lesson: "compute", name: "drawing while the compute shader still writes", region: "before-drawing", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "compute", name: "changing the buffer while the last frame still reads it", region: "after-last-frame", change: () => "", failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
+  { lesson: "compute-shader", name: "too few workgroups", region: "dispatch", change: replace("W / 8, H / 8", "W / 16, H / 8"), failed: ["image", "check:groups"] },
+  { lesson: "compute-shader", name: "one workgroup for each pixel", region: "dispatch", change: replace("W / 8, H / 8", "W, H"), failed: ["check:groups"] },
+  { lesson: "compute-shader", name: "a glow that is not squared", region: "glow", change: without("glow *= glow"), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

@@ -49,5 +49,22 @@
       "en": "Goal: a warehouse with lamps and shadows"
     },
     "picture": "warehouse"
+  },
+  {
+    "id": "d",
+    "name": "Milestone D",
+    "title": {
+      "vi": "lửa và khói",
+      "en": "fire and smoke"
+    },
+    "intro": {
+      "vi": "Cho GPU tính những việc không phải vẽ, và điều khiển hàng nghìn hạt. Đến cuối chặng, một chiếc thùng phuy bốc lửa và khói trong nhà kho của bạn.",
+      "en": "Let the GPU calculate things other than pictures, and move thousands of particles. By the end, a steel drum burns and smokes in your warehouse."
+    },
+    "goal": {
+      "vi": "Đích: lửa và khói trong nhà kho",
+      "en": "Goal: fire and smoke in the warehouse"
+    },
+    "picture": "fire"
   }
 ]
