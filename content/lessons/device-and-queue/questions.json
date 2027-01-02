@@ -1,96 +1,117 @@
 [
   {
     "text": {
-      "vi": "Physical device và device khác nhau thế nào?"
+      "vi": "Physical device và device khác nhau thế nào?",
+      "en": "What is the difference between a physical device and a device?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Physical device là GPU trong máy, device là kết nối mà chương trình tạo ra để dùng GPU đó"
+          "vi": "Physical device là GPU trong máy, device là kết nối mà chương trình tạo ra để dùng GPU đó",
+          "en": "A physical device is a GPU in the machine, and a device is the connection a program creates to use that GPU"
         },
         "correct": true,
         "explanation": {
-          "vi": "Bạn chọn một physical device có sẵn, rồi tạo device từ nó với những queue và feature mình cần."
+          "vi": "Bạn chọn một physical device có sẵn, rồi tạo device từ nó với những queue và feature mình cần.",
+          "en": "You pick an existing physical device, then create a device from it with the queues and features you need."
         }
       },
       {
         "text": {
-          "vi": "Physical device là card rời, device là GPU tích hợp"
+          "vi": "Physical device là card rời, device là GPU tích hợp",
+          "en": "A physical device is a graphics card, and a device is an integrated GPU"
         },
         "explanation": {
-          "vi": "Cả hai loại GPU đều là physical device. Device là thứ chương trình tạo ra từ một trong số đó."
+          "vi": "Cả hai loại GPU đều là physical device. Device là thứ chương trình tạo ra từ một trong số đó.",
+          "en": "Both kinds of GPU are physical devices. A device is what your program creates from one of them."
         }
       },
       {
         "text": {
-          "vi": "Hai tên gọi của cùng một thứ"
+          "vi": "Hai tên gọi của cùng một thứ",
+          "en": "They are two names for the same thing"
         },
         "explanation": {
-          "vi": "Chúng là hai đối tượng riêng. Từ một physical device có thể tạo nhiều device, ví dụ khi nhiều chương trình cùng dùng một GPU."
+          "vi": "Chúng là hai đối tượng riêng. Từ một physical device có thể tạo nhiều device, ví dụ khi nhiều chương trình cùng dùng một GPU.",
+          "en": "They are two separate objects. One physical device can have many devices, for example when several programs use the same GPU."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "GPU hỗ trợ `synchronization2`, nhưng bạn quên bật khi tạo device. Gọi `vkQueueSubmit2` thì sao?"
+      "vi": "GPU hỗ trợ `synchronization2`, nhưng bạn quên bật khi tạo device. Gọi `vkQueueSubmit2` thì sao?",
+      "en": "The GPU supports `synchronization2`, but you forgot to turn it on when creating the device. What happens when you call `vkQueueSubmit2`?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Vẫn đúng, vì GPU có hỗ trợ"
+          "vi": "Vẫn đúng, vì GPU có hỗ trợ",
+          "en": "It is fine, because the GPU supports it"
         },
         "explanation": {
-          "vi": "GPU hỗ trợ mới là điều kiện cần. Feature chỉ dùng được sau khi bạn bật nó trong `vkCreateDevice`."
+          "vi": "GPU hỗ trợ mới là điều kiện cần. Feature chỉ dùng được sau khi bạn bật nó trong `vkCreateDevice`.",
+          "en": "Support from the GPU is necessary but not enough. A feature can be used only after you turn it on in `vkCreateDevice`."
         }
       },
       {
         "text": {
-          "vi": "Sai quy định, dù chương trình có thể vẫn chạy trên máy này"
+          "vi": "Sai quy định, dù chương trình có thể vẫn chạy trên máy này",
+          "en": "It breaks the rules, although the program may still work on this machine"
         },
         "correct": true,
         "explanation": {
-          "vi": "Validation layers sẽ báo lỗi. Trên driver khác, kết quả có thể khác."
+          "vi": "Validation layers sẽ báo lỗi. Trên driver khác, kết quả có thể khác.",
+          "en": "The validation layers report an error. With another driver, the result may be different."
         }
       },
       {
         "text": {
-          "vi": "Vulkan tự bật feature đó"
+          "vi": "Vulkan tự bật feature đó",
+          "en": "Vulkan turns the feature on by itself"
         },
         "explanation": {
-          "vi": "Vulkan không tự bật gì cả. Mọi feature đều tắt cho đến khi bạn yêu cầu."
+          "vi": "Vulkan không tự bật gì cả. Mọi feature đều tắt cho đến khi bạn yêu cầu.",
+          "en": "Vulkan turns nothing on by itself. Every feature is off until you ask for it."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Một card có family 0 chỉ hỗ trợ transfer, family 1 hỗ trợ graphics và compute. Bạn gửi lệnh vẽ vào đâu?"
+      "vi": "Một card có family 0 chỉ hỗ trợ transfer, family 1 hỗ trợ graphics và compute. Bạn gửi lệnh vẽ vào đâu?",
+      "en": "On a graphics card, family 0 supports only transfer, and family 1 supports graphics and compute. Where do you send drawing commands?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Family 0, vì nó đứng đầu"
+          "vi": "Family 0, vì nó đứng đầu",
+          "en": "Family 0, because it comes first"
         },
         "explanation": {
-          "vi": "Thứ tự không nói lên khả năng. Family này chỉ sao chép được dữ liệu."
+          "vi": "Thứ tự không nói lên khả năng. Family này chỉ sao chép được dữ liệu.",
+          "en": "The order says nothing about abilities. This family can only copy data."
         }
       },
       {
         "text": {
-          "vi": "Family 1"
+          "vi": "Family 1",
+          "en": "Family 1"
         },
         "correct": true,
         "explanation": {
-          "vi": "Lệnh vẽ cần `VK_QUEUE_GRAPHICS_BIT`, và chỉ family 1 có."
+          "vi": "Lệnh vẽ cần `VK_QUEUE_GRAPHICS_BIT`, và chỉ family 1 có.",
+          "en": "Drawing commands need `VK_QUEUE_GRAPHICS_BIT`, and only family 1 has it."
         }
       },
       {
         "text": {
-          "vi": "Family nào cũng được"
+          "vi": "Family nào cũng được",
+          "en": "Any family will do"
         },
         "explanation": {
-          "vi": "Mỗi loại lệnh chỉ chạy được trên family hỗ trợ nó."
+          "vi": "Mỗi loại lệnh chỉ chạy được trên family hỗ trợ nó.",
+          "en": "Each kind of command runs only on a family that supports it."
         }
       }
     ]

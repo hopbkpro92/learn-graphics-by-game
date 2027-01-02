@@ -1,88 +1,107 @@
 [
   {
     "text": {
-      "vi": "Ảnh của một Run khớp ảnh mẫu, nhưng validation báo `SYNC-HAZARD-READ-AFTER-WRITE`. Nghĩa là gì?"
+      "vi": "Ảnh của một Run khớp ảnh mẫu, nhưng validation báo `SYNC-HAZARD-READ-AFTER-WRITE`. Nghĩa là gì?",
+      "en": "The image of a Run matches the sample image, but validation reports `SYNC-HAZARD-READ-AFTER-WRITE`. What does that mean?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Một lệnh đọc dữ liệu mà lệnh trước có thể chưa ghi xong"
+          "vi": "Một lệnh đọc dữ liệu mà lệnh trước có thể chưa ghi xong",
+          "en": "A command reads data that an earlier command may not have finished writing"
         },
         "correct": true,
         "explanation": {
-          "vi": "Lần này may mắn đọc đúng. Không có gì đảm bảo lần sau hoặc máy khác cũng vậy."
+          "vi": "Lần này may mắn đọc đúng. Không có gì đảm bảo lần sau hoặc máy khác cũng vậy.",
+          "en": "This time the read happened to be right. Nothing guarantees the same next time, or on another machine."
         }
       },
       {
         "text": {
-          "vi": "Ảnh bị đọc hai lần"
+          "vi": "Ảnh bị đọc hai lần",
+          "en": "The image is read twice"
         },
         "explanation": {
-          "vi": "Đọc nhiều lần không phải là hazard. Hazard cần ít nhất một bên ghi."
+          "vi": "Đọc nhiều lần không phải là hazard. Hazard cần ít nhất một bên ghi.",
+          "en": "Reading many times is not a hazard. A hazard needs at least one side that writes."
         }
       },
       {
         "text": {
-          "vi": "Validation layers báo nhầm, vì ảnh đúng"
+          "vi": "Validation layers báo nhầm, vì ảnh đúng",
+          "en": "The validation layers are mistaken, because the image is right"
         },
         "explanation": {
-          "vi": "Ảnh đúng chỉ cho thấy kết quả trên máy này. Chương trình vẫn không bắt lệnh đọc phải chờ."
+          "vi": "Ảnh đúng chỉ cho thấy kết quả trên máy này. Chương trình vẫn không bắt lệnh đọc phải chờ.",
+          "en": "A correct image only shows the result on this machine. The program still does not make the read wait."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Barrier trước khi copy có `oldLayout` là `UNDEFINED`. Điều gì có thể xảy ra?"
+      "vi": "Barrier trước khi copy có `oldLayout` là `UNDEFINED`. Điều gì có thể xảy ra?",
+      "en": "The barrier before the copy has `UNDEFINED` as its `oldLayout`. What can happen?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Không sao, GPU tự biết layout thật"
+          "vi": "Không sao, GPU tự biết layout thật",
+          "en": "Nothing, the GPU knows the real layout"
         },
         "explanation": {
-          "vi": "GPU làm theo những gì bạn khai báo. Nó không kiểm tra lại."
+          "vi": "GPU làm theo những gì bạn khai báo. Nó không kiểm tra lại.",
+          "en": "The GPU goes by what you declare. It does not check."
         }
       },
       {
         "text": {
-          "vi": "Kết quả vừa render có thể bị bỏ đi"
+          "vi": "Kết quả vừa render có thể bị bỏ đi",
+          "en": "The result that was just rendered may be thrown away"
         },
         "correct": true,
         "explanation": {
-          "vi": "`UNDEFINED` nghĩa là không cần nội dung cũ, nên GPU không có trách nhiệm giữ nó."
+          "vi": "`UNDEFINED` nghĩa là không cần nội dung cũ, nên GPU không có trách nhiệm giữ nó.",
+          "en": "`UNDEFINED` means that the old contents do not matter, so the GPU has no duty to keep them."
         }
       },
       {
         "text": {
-          "vi": "Image bị xóa thành màu đen"
+          "vi": "Image bị xóa thành màu đen",
+          "en": "The image is cleared to black"
         },
         "explanation": {
-          "vi": "Vulkan không hứa một màu cụ thể. Nội dung trở nên không xác định."
+          "vi": "Vulkan không hứa một màu cụ thể. Nội dung trở nên không xác định.",
+          "en": "Vulkan promises no particular color. The contents become undefined."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "`srcStageMask` của barrier sau khi render nên là gì?"
+      "vi": "`srcStageMask` của barrier sau khi render nên là gì?",
+      "en": "What should `srcStageMask` be in the barrier after rendering?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Stage của lệnh copy"
+          "vi": "Stage của lệnh copy",
+          "en": "The stage of the copy command"
         },
         "explanation": {
-          "vi": "Đó là bên phải chờ, nên nằm ở `dstStageMask`."
+          "vi": "Đó là bên phải chờ, nên nằm ở `dstStageMask`.",
+          "en": "That is the side that has to wait, so it belongs in `dstStageMask`."
         }
       },
       {
         "text": {
-          "vi": "Stage ghi màu: `COLOR_ATTACHMENT_OUTPUT`"
+          "vi": "Stage ghi màu: `COLOR_ATTACHMENT_OUTPUT`",
+          "en": "The stage that writes color: `COLOR_ATTACHMENT_OUTPUT`"
         },
         "correct": true,
         "explanation": {
-          "vi": "`src` là việc phải xong trước. Ở đây là render ghi màu vào image."
+          "vi": "`src` là việc phải xong trước. Ở đây là render ghi màu vào image.",
+          "en": "`src` is the work that must finish first. Here, that is rendering writing color to the image."
         }
       }
     ]

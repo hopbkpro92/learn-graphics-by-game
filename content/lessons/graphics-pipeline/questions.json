@@ -1,96 +1,117 @@
 [
   {
     "text": {
-      "vi": "Pipeline có `colorWriteMask` bằng 0, mọi thứ khác đều đúng. Kết quả là gì?"
+      "vi": "Pipeline có `colorWriteMask` bằng 0, mọi thứ khác đều đúng. Kết quả là gì?",
+      "en": "A pipeline has a `colorWriteMask` of 0, and everything else is right. What is the result?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Lỗi validation"
+          "vi": "Lỗi validation",
+          "en": "A validation error"
         },
         "explanation": {
-          "vi": "Giá trị 0 hoàn toàn hợp lệ, nên validation layers không báo gì. Đây là lý do lỗi này khó tìm."
+          "vi": "Giá trị 0 hoàn toàn hợp lệ, nên validation layers không báo gì. Đây là lý do lỗi này khó tìm.",
+          "en": "The value 0 is perfectly valid, so the validation layers say nothing. That is what makes this mistake hard to find."
         }
       },
       {
         "text": {
-          "vi": "Ảnh chỉ có màu nền, và không có lỗi nào"
+          "vi": "Ảnh chỉ có màu nền, và không có lỗi nào",
+          "en": "Only the background color, and no errors"
         },
         "correct": true,
         "explanation": {
-          "vi": "Fragment shader vẫn chạy, nhưng màu của nó không được ghi."
+          "vi": "Fragment shader vẫn chạy, nhưng màu của nó không được ghi.",
+          "en": "The fragment shader still runs, but its color is not written."
         }
       },
       {
         "text": {
-          "vi": "Tam giác màu đen"
+          "vi": "Tam giác màu đen",
+          "en": "A black triangle"
         },
         "explanation": {
-          "vi": "Màu đen cũng là một màu được ghi. Với mask bằng 0 thì không có gì được ghi."
+          "vi": "Màu đen cũng là một màu được ghi. Với mask bằng 0 thì không có gì được ghi.",
+          "en": "Black would be a color that is written. With a mask of 0, nothing is written."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Game muốn vẽ cùng một vật, lúc tô kín, lúc chỉ vẽ cạnh (`polygonMode`). Cách thường dùng là gì?"
+      "vi": "Game muốn vẽ cùng một vật, lúc tô kín, lúc chỉ vẽ cạnh (`polygonMode`). Cách thường dùng là gì?",
+      "en": "A game wants to draw the same object sometimes filled and sometimes as edges only (`polygonMode`). What is the usual way?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Đổi `polygonMode` trong pipeline đang có"
+          "vi": "Đổi `polygonMode` trong pipeline đang có",
+          "en": "Change `polygonMode` in the existing pipeline"
         },
         "explanation": {
-          "vi": "Phần lớn trạng thái của pipeline không đổi được sau khi tạo."
+          "vi": "Phần lớn trạng thái của pipeline không đổi được sau khi tạo.",
+          "en": "Most of a pipeline's state cannot change after it is created."
         }
       },
       {
         "text": {
-          "vi": "Tạo sẵn hai pipeline và bind cái cần dùng"
+          "vi": "Tạo sẵn hai pipeline và bind cái cần dùng",
+          "en": "Create two pipelines in advance and bind the one you need"
         },
         "correct": true,
         "explanation": {
-          "vi": "Pipeline được tạo lúc nạp game, còn khi vẽ chỉ cần bind."
+          "vi": "Pipeline được tạo lúc nạp game, còn khi vẽ chỉ cần bind.",
+          "en": "Pipelines are created while the game loads, and drawing only has to bind one."
         }
       },
       {
         "text": {
-          "vi": "Viết hai fragment shader"
+          "vi": "Viết hai fragment shader",
+          "en": "Write two fragment shaders"
         },
         "explanation": {
-          "vi": "Tô kín hay vẽ cạnh là việc của rasterizer, không phải của fragment shader."
+          "vi": "Tô kín hay vẽ cạnh là việc của rasterizer, không phải của fragment shader.",
+          "en": "Filling or drawing edges is up to the rasterizer, not the fragment shader."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "`vkCmdDraw(cmd, 6, 1, 0, 0)` với topology `TRIANGLE_LIST` vẽ gì?"
+      "vi": "`vkCmdDraw(cmd, 6, 1, 0, 0)` với topology `TRIANGLE_LIST` vẽ gì?",
+      "en": "What does `vkCmdDraw(cmd, 6, 1, 0, 0)` draw with the topology `TRIANGLE_LIST`?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Hai tam giác"
+          "vi": "Hai tam giác",
+          "en": "Two triangles"
         },
         "correct": true,
         "explanation": {
-          "vi": "Cứ ba đỉnh thành một tam giác, nên sáu đỉnh là hai."
+          "vi": "Cứ ba đỉnh thành một tam giác, nên sáu đỉnh là hai.",
+          "en": "Every three vertices form a triangle, so six vertices make two."
         }
       },
       {
         "text": {
-          "vi": "Sáu tam giác"
+          "vi": "Sáu tam giác",
+          "en": "Six triangles"
         },
         "explanation": {
-          "vi": "Con số 6 là số đỉnh, không phải số tam giác."
+          "vi": "Con số 6 là số đỉnh, không phải số tam giác.",
+          "en": "The 6 is the number of vertices, not of triangles."
         }
       },
       {
         "text": {
-          "vi": "Một hình lục giác"
+          "vi": "Một hình lục giác",
+          "en": "A hexagon"
         },
         "explanation": {
-          "vi": "`TRIANGLE_LIST` không nối các tam giác lại. Nó chỉ gom từng ba đỉnh."
+          "vi": "`TRIANGLE_LIST` không nối các tam giác lại. Nó chỉ gom từng ba đỉnh.",
+          "en": "`TRIANGLE_LIST` does not connect the triangles. It only takes three vertices at a time."
         }
       }
     ]

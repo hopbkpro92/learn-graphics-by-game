@@ -4,5 +4,5 @@ import { cookies } from "next/headers";
 
 export async function currentLocale(): Promise<Locale> {
   const chosen = (await cookies()).get("locale")?.value;
-  return LOCALES.find((locale) => locale === chosen) ?? "vi";
+  return LOCALES.find((locale) => locale === chosen) ?? "en";
 }

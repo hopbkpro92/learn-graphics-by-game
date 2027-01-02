@@ -1,0 +1,56 @@
+Before it can draw anything, a program has to answer three questions: how to talk to Vulkan, which GPU to use, and where to send the work. This Lesson takes them one by one.
+
+## Instance: talking to Vulkan
+
+A `VkInstance` is the connection between your program and Vulkan. When you create it, you say which version of Vulkan you are writing for, here 1.4. The instance is not tied to any GPU yet.
+
+## Physical device: a real GPU in the machine
+
+A machine can have several GPUs, for example an integrated one and a graphics card. `vkEnumeratePhysicalDevices` lists them as `VkPhysicalDevice` handles. You do not create a physical device. You only **pick** one and ask what it can do.
+
+## Queue family: what kinds of work the GPU accepts
+
+A GPU receives work through **queues**. Queues with the same abilities are grouped into a **queue family**, and the family's `queueFlags` tell you what it can do:
+
+- `VK_QUEUE_GRAPHICS_BIT`: drawing commands.
+- `VK_QUEUE_COMPUTE_BIT`: compute shaders.
+- `VK_QUEUE_TRANSFER_BIT`: copying data. A family with graphics or compute can always copy, even when this flag is not listed.
+
+Graphics cards often have an extra family just for copying, which works alongside drawing. So never assume that family 0 can draw. Look for one with `VK_QUEUE_GRAPHICS_BIT`.
+
+## Device: the part of the GPU your program uses
+
+A `VkDevice` is created **from** a physical device. At this point you have to declare two things:
+
+- How many queues you need, and from which family.
+- Which **features** to turn on.
+
+Every feature is off by default, even when the GPU supports it. Using a feature you have not turned on breaks the rules, even if the program seems to work. This course needs two features of Vulkan 1.3:
+
+- `dynamicRendering`: render without creating a `VkRenderPass`.
+- `synchronization2`: a newer, clearer way to write barriers and submits.
+
+Both live in `VkPhysicalDeviceVulkan13Features`. That struct is not a field of `VkDeviceCreateInfo`, so you attach it through the `pNext` pointer. This is how Vulkan adds new abilities without changing old structs.
+
+<DeviceSimulation />
+
+<OpenGLComparison>
+
+In OpenGL, you create a context and start calling drawing commands. The driver picks the GPU, creates the queues, and every feature of that version is already on.
+
+With Vulkan, you choose. That lets a game prefer the graphics card, or use a separate queue to load textures while it keeps drawing.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: pick a queue family and turn on features
+
+The program below creates a device and then sends an empty piece of work to the queue as a test. Two parts are missing:
+
+1. The function `canDraw` must return `true` when a queue family can run drawing commands. The GPU on the server has only one family, so the program also tries your function on a few families of a typical graphics card.
+2. The device must turn on `dynamicRendering` and `synchronization2`. To turn on a feature, set the field of that name to `VK_TRUE`.
+
+This Challenge produces no image. It passes when the device is created correctly and there are no validation errors.

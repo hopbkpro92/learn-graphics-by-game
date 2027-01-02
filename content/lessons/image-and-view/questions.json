@@ -1,88 +1,107 @@
 [
   {
     "text": {
-      "vi": "Ngay sau `vkCreateImage`, image có gì?"
+      "vi": "Ngay sau `vkCreateImage`, image có gì?",
+      "en": "What does an image have right after `vkCreateImage`?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Bộ nhớ chứa toàn pixel màu đen"
+          "vi": "Bộ nhớ chứa toàn pixel màu đen",
+          "en": "Memory full of black pixels"
         },
         "explanation": {
-          "vi": "Chưa có pixel nào cả. Bộ nhớ phải được cấp phát và gắn vào riêng."
+          "vi": "Chưa có pixel nào cả. Bộ nhớ phải được cấp phát và gắn vào riêng.",
+          "en": "There are no pixels at all yet. Memory has to be allocated and bound separately."
         }
       },
       {
         "text": {
-          "vi": "Chỉ có bản mô tả, chưa có bộ nhớ"
+          "vi": "Chỉ có bản mô tả, chưa có bộ nhớ",
+          "en": "Only a description, and no memory"
         },
         "correct": true,
         "explanation": {
-          "vi": "Image biết mình có kích thước, format và usage nào, nhưng chưa có chỗ chứa pixel."
+          "vi": "Image biết mình có kích thước, format và usage nào, nhưng chưa có chỗ chứa pixel.",
+          "en": "The image knows its size, format and usage, but has no place to keep pixels."
         }
       },
       {
         "text": {
-          "vi": "Bộ nhớ đã cấp phát nhưng chưa gắn"
+          "vi": "Bộ nhớ đã cấp phát nhưng chưa gắn",
+          "en": "Memory that is allocated but not bound yet"
         },
         "explanation": {
-          "vi": "`vkCreateImage` không cấp phát bộ nhớ cho pixel. Việc đó do `vkAllocateMemory` làm."
+          "vi": "`vkCreateImage` không cấp phát bộ nhớ cho pixel. Việc đó do `vkAllocateMemory` làm.",
+          "en": "`vkCreateImage` does not allocate memory for the pixels. `vkAllocateMemory` does that."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Vì sao Vulkan tách việc tạo image và cấp phát bộ nhớ?"
+      "vi": "Vì sao Vulkan tách việc tạo image và cấp phát bộ nhớ?",
+      "en": "Why does Vulkan separate creating an image from allocating its memory?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Để nhiều image dùng chung một khối bộ nhớ lớn"
+          "vi": "Để nhiều image dùng chung một khối bộ nhớ lớn",
+          "en": "So that many images can share one large block of memory"
         },
         "correct": true,
         "explanation": {
-          "vi": "Số lần cấp phát có giới hạn và cấp phát thì chậm, nên game cấp phát ít khối lớn rồi chia ra."
+          "vi": "Số lần cấp phát có giới hạn và cấp phát thì chậm, nên game cấp phát ít khối lớn rồi chia ra.",
+          "en": "The number of allocations is limited and allocating is slow, so games allocate a few large blocks and divide them up."
         }
       },
       {
         "text": {
-          "vi": "Vì image nằm trên GPU còn bộ nhớ nằm trên CPU"
+          "vi": "Vì image nằm trên GPU còn bộ nhớ nằm trên CPU",
+          "en": "Because images live on the GPU and memory lives on the CPU"
         },
         "explanation": {
-          "vi": "Bộ nhớ của image thường nằm ngay trên GPU. Cờ `DEVICE_LOCAL` yêu cầu đúng điều đó."
+          "vi": "Bộ nhớ của image thường nằm ngay trên GPU. Cờ `DEVICE_LOCAL` yêu cầu đúng điều đó.",
+          "en": "The memory of an image usually sits right on the GPU. That is what the `DEVICE_LOCAL` flag asks for."
         }
       },
       {
         "text": {
-          "vi": "Vì image có thể đổi bộ nhớ nhiều lần"
+          "vi": "Vì image có thể đổi bộ nhớ nhiều lần",
+          "en": "Because an image can change its memory many times"
         },
         "explanation": {
-          "vi": "Một image chỉ được gắn bộ nhớ một lần."
+          "vi": "Một image chỉ được gắn bộ nhớ một lần.",
+          "en": "Memory can be bound to an image only once."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Image chỉ có usage `TRANSFER_SRC`. Bạn render vào nó thì sao?"
+      "vi": "Image chỉ có usage `TRANSFER_SRC`. Bạn render vào nó thì sao?",
+      "en": "An image has only the usage `TRANSFER_SRC`. What happens if you render into it?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Được, usage chỉ là gợi ý cho driver"
+          "vi": "Được, usage chỉ là gợi ý cho driver",
+          "en": "It works, because usage is only a hint for the driver"
         },
         "explanation": {
-          "vi": "Usage là cam kết, không phải gợi ý. Dùng image ngoài những gì đã khai báo là sai quy định."
+          "vi": "Usage là cam kết, không phải gợi ý. Dùng image ngoài những gì đã khai báo là sai quy định.",
+          "en": "Usage is a promise, not a hint. Using an image for anything you did not declare breaks the rules."
         }
       },
       {
         "text": {
-          "vi": "Sai quy định, vì thiếu `COLOR_ATTACHMENT`"
+          "vi": "Sai quy định, vì thiếu `COLOR_ATTACHMENT`",
+          "en": "It breaks the rules, because `COLOR_ATTACHMENT` is missing"
         },
         "correct": true,
         "explanation": {
-          "vi": "Mọi cách dùng phải được khai báo khi tạo image."
+          "vi": "Mọi cách dùng phải được khai báo khi tạo image.",
+          "en": "Every use has to be declared when the image is created."
         }
       }
     ]

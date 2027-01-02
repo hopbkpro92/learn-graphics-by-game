@@ -1,0 +1,58 @@
+The previous Lesson had two `barrier` calls written for you. Without them, the image usually still comes out right on this machine, yet the program is wrong. This Lesson shows you why.
+
+## The GPU does not work in sequence
+
+A GPU splits work into many **stages** and overlaps them to go faster. Two commands recorded in order do not necessarily finish in order: a copy can read an image while rendering is still writing to it. This kind of error is called a **hazard**.
+
+On top of that, the GPU writes through several levels of cache. Data that has been written may not have reached the place where the next command reads it.
+
+## Image layout
+
+A GPU can arrange pixels in several ways, each suited to one job. Vulkan calls them **image layouts**:
+
+| Layout | Used when |
+|---|---|
+| `VK_IMAGE_LAYOUT_UNDEFINED` | the old contents do not matter, for example in a new image |
+| `VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL` | rendering into it |
+| `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL` | copying from it |
+| `VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL` | reading it in a shader |
+
+An image has to be in the right layout before you use it. If you declare the old layout as `UNDEFINED`, the GPU is allowed to **throw away the contents** of the image.
+
+## A barrier answers three questions
+
+A `VkImageMemoryBarrier2` tells the GPU:
+
+1. **What has to finish first?** `srcStageMask` is the stage that wrote, `srcAccessMask` is how it wrote.
+2. **Before what may start?** `dstStageMask` is the stage that comes next, `dstAccessMask` is how it uses the image.
+3. **Which layout changes into which?** `oldLayout` and `newLayout`.
+
+<ImageLayoutSimulation />
+
+## Why a correct image can still be wrong
+
+The GPU on this server is emulated on the CPU. It does not rearrange pixels for different layouts, so the image usually stays correct without the barrier. On a player's GPU, the same program can show noise, strange blocks, or go wrong only in a few frames. Errors like that are very hard to find, so trust the validation layers more than your eyes.
+
+<OpenGLComparison>
+
+OpenGL has no layouts, and no barrier for rendering followed by a copy. The driver keeps track of every texture and adds the waiting where it seems necessary.
+
+That tracking costs CPU time on every draw call, and the driver has to guess. Vulkan removes the guessing: you know what the image will be used for next, so you say it.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the missing barrier
+
+Press Run before you change anything. The image matches the sample image, but the Challenge does not pass. Read the validation errors to find out what the copy command complains about.
+
+Then write the second barrier, between rendering and copying. The first barrier above it is a complete example. Yours differs in six fields:
+
+- Wait for rendering to finish writing: stage `COLOR_ATTACHMENT_OUTPUT`, access `COLOR_ATTACHMENT_WRITE`.
+- Before the copy reads: stage `COPY`, access `TRANSFER_READ`.
+- Change the layout from the one for rendering to the one for copying from.
+
+Remember to give your variables different names from those of the first barrier.

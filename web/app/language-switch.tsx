@@ -3,7 +3,7 @@
 import type { Locale } from "@lgbg/content";
 import { useRouter } from "next/navigation";
 
-const NAMES: [Locale, string][] = [["vi", "Tiếng Việt"], ["en", "English"]];
+const NAMES: [Locale, string][] = [["en", "English"], ["vi", "Tiếng Việt"]];
 const ONE_YEAR = 365 * 24 * 60 * 60;
 
 export function LanguageSwitch({ current, label }: { current: Locale; label: string }) {

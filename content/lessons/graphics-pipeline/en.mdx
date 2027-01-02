@@ -1,0 +1,55 @@
+This is the Lesson where the triangle appears. You already have an image, a command buffer, barriers and shaders. The last piece is the **graphics pipeline**, which joins the shaders with every setting the GPU needs to draw.
+
+## One object for the whole process
+
+A `VkPipeline` packs up the entire way of drawing, and most of it cannot change once it is created. Each struct answers a question:
+
+| Struct | Question |
+|---|---|
+| Shader stage | Which shaders run? |
+| Vertex input | How is vertex data read from buffers? Empty here, because the shader holds the three vertices itself. |
+| Input assembly | What shapes do the vertices form? (`topology`) |
+| Viewport | Which part of the image is drawn to? |
+| Rasterization | Filled, or only the edges? Are back faces dropped? |
+| Multisample | How many samples per pixel? |
+| Color blend | Which color channels are written, and are they mixed with the old color? |
+
+In C++, a struct created with `{...}` has its remaining fields set to 0. In Vulkan, 0 is often a value with a meaning, not a "sensible default". For example, a `topology` of 0 is `POINT_LIST`, and a `colorWriteMask` of 0 means **write no channel at all**.
+
+## The pipeline has to know the format in advance
+
+The driver compiles the pipeline for the kind of image it will render into. With dynamic rendering, you declare this with `VkPipelineRenderingCreateInfo` and attach it to `pNext`. The format must match the image view used in `vkCmdBeginRendering`.
+
+## The draw command
+
+Inside a round of rendering:
+
+```cpp
+vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+vkCmdDraw(cmd, vertexCount, instanceCount, 0, 0);
+```
+
+`vkCmdDraw` runs the vertex shader `vertexCount` times, with `SV_VertexID` counting up from 0. `instanceCount` is how many times the whole shape is drawn, here 1.
+
+<PipelineStateSimulation />
+
+<OpenGLComparison>
+
+OpenGL keeps each setting as a global switch: `glEnable(GL_CULL_FACE)`, `glColorMask(...)`, `glUseProgram(...)`. You can flip them whenever you like, and the driver has to put them together right before the draw call. When it meets a new combination, the game can stutter because the driver has to compile the shaders again.
+
+Vulkan makes you assemble them into a pipeline in advance. The heavy work happens while the game loads, not in the middle of a match.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the first triangle
+
+The shaders are ready, and draw a triangle with a red, a green and a blue corner. Complete four places in `main.cpp`:
+
+1. **`topology`**: every three vertices form a triangle.
+2. **`colorWriteMask`**: write all four channels. Each channel is a flag such as `VK_COLOR_COMPONENT_R_BIT`, with the letters R, G, B, A.
+3. **`formats`**: the pipeline renders into one color image, whose format is `FORMAT`. The struct needs the count (`colorAttachmentCount`) and the address of the format (`pColorAttachmentFormats`).
+4. **The draw command**: between beginning and ending rendering, bind `pipeline` and draw 3 vertices.

@@ -1,8 +1,9 @@
 // Reading Lessons: the list, moving between them, Questions, and the two languages. Nobody is logged in.
 import { expect, test, type Page } from "@playwright/test";
 import { logInAsNewLearner } from "./login.ts";
-import { listLessons } from "../../packages/content/src/index.ts";
+import { listLessons, loadChallenge } from "../../packages/content/src/index.ts";
 
+const VIETNAMESE = /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđ]/i;
 const pathLinks = (page: Page) => page.getByRole("main").getByRole("list").getByRole("link");
 const english = (page: Page) => page.getByRole("button", { name: "English" }).click();
 
@@ -45,6 +46,32 @@ test("an answer is judged and explained at once, and a wrong one blocks nothing"
   await expect(question.getByRole("status")).toHaveText("Đúng. Ba đỉnh, ba cạnh.");
   await expect(question.getByRole("button", { name: "Ba" })).toHaveAttribute("aria-pressed", "true");
   await expect(question.getByRole("button", { name: "Hai", exact: true })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("someone who has not chosen a language reads English", async ({ page, context }) => {
+  await context.clearCookies();
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Milestone A: the first triangle");
+  await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("every real Lesson is fully in English", async ({ page, context }) => {
+  await context.clearCookies();
+  const real = (await listLessons("en")).filter(({ number }) => number < 900);
+  for (const { slug, locale, title } of real) {
+    expect(locale, slug).toBe("en");
+    const challenge = (await loadChallenge(slug))!;
+    const texts = [...challenge.hints, challenge.solutionNote!, ...challenge.checks.map((check) => check.title)];
+    if (challenge.passedNote) texts.push(challenge.passedNote);
+    for (const text of texts) expect(text.en, `${slug}: ${text.vi}`).toBeTruthy();
+    await page.goto(`/lessons/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.getByText(/not been translated/)).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(VIETNAMESE);
+    const html = await page.content();
+    for (const { en } of [...challenge.hints, challenge.solutionNote!]) expect(html, slug).not.toContain(en!.slice(0, 30));
+  }
 });
 
 test("changing the language keeps the Lesson, the code and the answer, and is remembered", async ({ page, context }) => {
@@ -91,7 +118,7 @@ test("a Run is graded the same in English, and every part of the result is in En
     /No validation errors$/,
     "Passed: Draws the triangle with exactly one vkCmdDraw",
   ]);
-  await expect(page.locator(".output")).not.toContainText(/[ạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđ]/i);
+  await expect(page.locator(".output")).not.toContainText(VIETNAMESE);
 });
 
 test("every Lesson opens in both languages", async ({ page }) => {
@@ -104,6 +131,13 @@ test("every Lesson opens in both languages", async ({ page }) => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     }
   }
+});
+
+test("a table in a Lesson is shown as a table", async ({ page }) => {
+  await page.goto("/lessons/image-and-view");
+  const table = page.getByRole("article").getByRole("table").first();
+  await expect(table.getByRole("columnheader")).toHaveText(["Muốn làm gì", "Usage"]);
+  await expect(table.getByRole("row")).toHaveCount(4);
 });
 
 test("an unknown Lesson is not found", async ({ page }) => {

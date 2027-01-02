@@ -12,7 +12,8 @@
     {
       "id": "layouts",
       "title": {
-        "vi": "Barrier đổi layout từ kiểu để render sang kiểu để copy, và giữ lại nội dung"
+        "vi": "Barrier đổi layout từ kiểu để render sang kiểu để copy, và giữ lại nội dung",
+        "en": "A barrier changes the layout from the one for rendering to the one for copying, and keeps the contents"
       },
       "call": "vkCmdPipelineBarrier2",
       "args": {
@@ -29,16 +30,20 @@
   ],
   "hints": [
     {
-      "vi": "Chép barrier thứ nhất xuống vùng của bạn và đổi tên hai biến. `src` là việc vừa làm xong, `dst` là việc sắp làm."
+      "vi": "Chép barrier thứ nhất xuống vùng của bạn và đổi tên hai biến. `src` là việc vừa làm xong, `dst` là việc sắp làm.",
+      "en": "Copy the first barrier into your region and rename the two variables. `src` is the work that was just done, `dst` is the work that comes next."
     },
     {
-      "vi": "`dst` của barrier thứ nhất chính là `src` của barrier thứ hai. Layout cũng vậy: `newLayout` ở trên trở thành `oldLayout` ở dưới."
+      "vi": "`dst` của barrier thứ nhất chính là `src` của barrier thứ hai. Layout cũng vậy: `newLayout` ở trên trở thành `oldLayout` ở dưới.",
+      "en": "The `dst` of the first barrier is exactly the `src` of the second one. The same goes for layouts: `newLayout` above becomes `oldLayout` below."
     },
     {
-      "vi": "Còn lại ba giá trị mới: `VK_PIPELINE_STAGE_2_COPY_BIT`, `VK_ACCESS_2_TRANSFER_READ_BIT` và `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL`. Đừng quên gọi `vkCmdPipelineBarrier2` ở cuối."
+      "vi": "Còn lại ba giá trị mới: `VK_PIPELINE_STAGE_2_COPY_BIT`, `VK_ACCESS_2_TRANSFER_READ_BIT` và `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL`. Đừng quên gọi `vkCmdPipelineBarrier2` ở cuối.",
+      "en": "Three new values are left: `VK_PIPELINE_STAGE_2_COPY_BIT`, `VK_ACCESS_2_TRANSFER_READ_BIT` and `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL`. Do not forget to call `vkCmdPipelineBarrier2` at the end."
     }
   ],
   "solutionNote": {
-    "vi": "Barrier này bắt copy chờ render ghi xong, đưa dữ liệu đã ghi đến chỗ copy đọc được, và đổi layout ở giữa hai việc. Các trường `src` mô tả đúng việc đã ghi, nên không còn hazard. `oldLayout` là layout thật của image, nên nội dung được giữ lại."
+    "vi": "Barrier này bắt copy chờ render ghi xong, đưa dữ liệu đã ghi đến chỗ copy đọc được, và đổi layout ở giữa hai việc. Các trường `src` mô tả đúng việc đã ghi, nên không còn hazard. `oldLayout` là layout thật của image, nên nội dung được giữ lại.",
+    "en": "This barrier makes the copy wait until rendering has finished writing, brings the written data to where the copy can read it, and changes the layout in between. The `src` fields describe the write that really happened, so no hazard is left. `oldLayout` is the real layout of the image, so its contents are kept."
   }
 }

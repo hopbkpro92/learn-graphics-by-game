@@ -1,6 +1,7 @@
 {
   "number": 4,
   "title": {
-    "vi": "Command buffer và xóa màn hình thành một màu"
+    "vi": "Command buffer và xóa màn hình thành một màu",
+    "en": "Command buffers, and clearing the screen to one color"
   }
 }

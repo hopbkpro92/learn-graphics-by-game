@@ -1,0 +1,64 @@
+So far the GPU has only filled the whole image with one color. To draw shapes, you write **shaders**: small functions that run on the GPU, thousands of times in parallel. This course writes shaders in **Slang**, whose syntax is close to C++ and HLSL.
+
+## Two shaders, two jobs
+
+- The **vertex shader** runs once per vertex. It answers: where is this vertex?
+- The **fragment shader** runs for every pixel the triangle covers. It answers: what color is this pixel?
+
+Between the two, the GPU itself finds the pixels inside the triangle.
+
+## Reading a shader
+
+```hlsl
+struct VertexOutput {
+    float4 position : SV_Position;
+    float2 uv;
+};
+
+[shader("vertex")]
+VertexOutput vertexMain(uint id : SV_VertexID) { ... }
+
+[shader("fragment")]
+float4 fragmentMain(VertexOutput input) : SV_Target { ... }
+```
+
+`float2`, `float3` and `float4` are vectors of 2, 3 and 4 numbers. The operators `+ - * /` work on each component. The `SV_...` names connect variables to the GPU:
+
+- `SV_VertexID`: the number of the vertex, given by the GPU.
+- `SV_Position`: the position of the vertex, returned by you.
+- `SV_Target`: the color written to the image, returned by you.
+
+## Positions go from -1 to 1
+
+Positions are not measured in pixels. In Vulkan, `(-1, -1)` is the **top** left corner and `(1, 1)` is the **bottom** right corner. This way one shader works for images of any size. For now, the fourth component of `SV_Position` is always `1`.
+
+## Passing data between the two shaders
+
+Every other field of `VertexOutput`, such as `uv`, is **interpolated** by the GPU. Each pixel receives a mix of the values at the three vertices, depending on how close it is to each. Three values at three vertices become a smooth range across the whole image.
+
+<ShaderSimulation />
+
+<OpenGLComparison>
+
+OpenGL uses GLSL, and the driver compiles shaders on the player's machine. Each driver may read the code slightly differently.
+
+With Vulkan, Slang is compiled in advance to **SPIR-V**, an intermediate form. Syntax errors show up on your machine, not on the player's.
+
+One difference that often causes confusion: in OpenGL, y = 1 is the **top** edge. In Vulkan, y = 1 is the **bottom** edge.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a sunset sky
+
+Draw a sky that changes color: `skyTop` at the very top, `skyBottom` at the very bottom. The graphics pipeline is already in `main.cpp`, so you only write `shader.slang`.
+
+The program draws **one** triangle larger than the image, so it covers every pixel.
+
+1. **Vertex shader.** `corners[id]` is the uv of the vertex. Assign it to `output.uv`, then turn the uv into a position: uv from 0 to 1 must become positions from -1 to 1.
+2. **Fragment shader.** Return a mix of `skyTop` and `skyBottom` based on `input.uv.y`. The function `lerp(a, b, t)` returns `a` when `t` is 0 and `b` when `t` is 1. The result still needs alpha: `float4(color, 1)`.
+
+If you make a syntax error, the page points to the line.

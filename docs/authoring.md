@@ -6,7 +6,7 @@ Mỗi Lesson là một thư mục trong `content/lessons/`. Tên thư mục là 
 content/lessons/<slug>/
   lesson.json              số thứ tự và tiêu đề
   vi.mdx                   bài viết tiếng Việt, luôn phải có
-  en.mdx                   bản dịch tiếng Anh, thêm sau cũng được
+  en.mdx                   bài viết tiếng Anh, ngôn ngữ mặc định của trang
   questions.json           các Question
   challenge/
     challenge.json         danh sách file và tiêu chí chấm
@@ -27,7 +27,7 @@ Nội dung được chép vào image, nên muốn xem trên trang web thì chạ
 
 ## Bài viết
 
-`vi.mdx` là Markdown. Không viết tiêu đề cấp 1, vì trang tự hiện tiêu đề từ `lesson.json`. Đặt `<Questions />` ở chỗ muốn hiện các Question, thường là ngay trước phần Challenge. Khung sửa code và nút Run tự nằm ở cuối trang.
+`vi.mdx` và `en.mdx` là Markdown, dùng được cả bảng. Không viết tiêu đề cấp 1, vì trang tự hiện tiêu đề từ `lesson.json`. Đặt `<Questions />` ở chỗ muốn hiện các Question, thường là ngay trước phần Challenge. Khung sửa code và nút Run tự nằm ở cuối trang.
 
 ## Question
 
@@ -90,9 +90,9 @@ Trang web chỉ gửi xuống trình duyệt những gì Learner đã mở. Hint
 
 ## Dịch sang tiếng Anh
 
-Viết tiếng Việt trước. Thuật ngữ Vulkan và thuật ngữ trong CONTEXT.md giữ nguyên tiếng Anh.
+Trang mở bằng tiếng Anh khi người đọc chưa chọn ngôn ngữ, nên Lesson của một Milestone đã phát hành phải có bản tiếng Anh; test kiểm tra điều này. Vẫn viết tiếng Việt trước, rồi dịch khi nội dung đã ổn định. Thuật ngữ Vulkan và thuật ngữ trong CONTEXT.md giữ nguyên tiếng Anh.
 
-Một Lesson được coi là đã dịch khi có `en.mdx`. Trước lúc đó, người chọn tiếng Anh thấy bản tiếng Việt kèm ghi chú. Khi thêm `en.mdx`, phải thêm luôn `"en"` bên cạnh mọi `"vi"` trong `lesson.json`, `questions.json` và `challenge.json`. Nếu thiếu, Lesson báo lỗi và `npm test` không qua.
+Một Lesson được coi là đã dịch khi có `en.mdx`. Trước lúc đó, người đọc tiếng Anh thấy bản tiếng Việt kèm ghi chú. Khi thêm `en.mdx`, phải thêm luôn `"en"` bên cạnh mọi `"vi"` trong `lesson.json`, `questions.json` và `challenge.json`. Nếu thiếu, Lesson báo lỗi và `npm test` không qua.
 
 Code, tiêu chí chấm và ảnh mẫu dùng chung cho mọi ngôn ngữ.
 

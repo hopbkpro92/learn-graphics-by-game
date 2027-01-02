@@ -1,0 +1,58 @@
+Vulkan draws nothing for you. Your program has to spell it out: which GPU to use, where to draw, which steps to take, and when the work is done. In return, you know exactly what the GPU is doing.
+
+In this Lesson you do not write those steps yet. You only need to see how they fit together, and then run the program for the first time.
+
+## The steps every Vulkan program goes through
+
+1. **Connect to the GPU.** Create a `VkInstance`, pick a physical device, then create a `VkDevice` and get a `VkQueue` to send work to.
+2. **Prepare a place for the result.** Create a `VkImage` to render into, and a buffer the CPU can read from.
+3. **Record commands.** `vkCmd...` commands do not run right away. They are recorded into a command buffer.
+4. **Send the commands.** `vkQueueSubmit2` puts the command buffer into the queue. Only now does the GPU start working.
+5. **Wait, then read the image.** The CPU and the GPU run in parallel, so the program waits for a fence before it reads the result.
+
+When you draw real shapes, step 3 also runs the **graphics pipeline**: the vertex shader places the vertices, the rasterizer finds the pixels inside the triangle, and the fragment shader computes their color. Go through the steps below, then move vertex A and watch the number of fragments change.
+
+<PipelineSimulation />
+
+You will build that pipeline near the end of the Milestone. Today, the program only clears the image to a single color.
+
+<OpenGLComparison>
+
+In OpenGL, clearing an image and reading the result takes two steps:
+
+```c
+glClearColor(0.2f, 0.4f, 0.8f, 1.0f);
+glClear(GL_COLOR_BUFFER_BIT);
+glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+```
+
+The driver decides when to send commands to the GPU. When `glReadPixels` writes to CPU memory, it waits for the GPU to finish before it returns.
+
+Vulkan does neither for you. You record commands into a command buffer, submit it, and wait, all by yourself:
+
+```cpp
+vkQueueSubmit2(queue, 1, &submit, fence);
+vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
+```
+
+The code is longer, but you know exactly when the CPU has to stop and wait. In a game, waiting in the wrong place lowers the frame rate.
+
+</OpenGLComparison>
+
+## When you press Run
+
+Your code is compiled and really runs on the server. It is not simulated. You get back the image and any errors found by the **validation layers**, which check whether you call Vulkan according to its rules.
+
+Keep this in mind: a correct image does not mean correct code. A wrong program can still produce a perfect image on this machine and break on another one. That is why a Challenge passes only when the image matches **and** there are no validation errors.
+
+## Check yourself
+
+A wrong answer is fine. You can always go on.
+
+<Questions />
+
+## Challenge: change the color of the image
+
+The program below clears the image to black. Change `clearColor` so that the image becomes blue: red `0.2`, green `0.4`, blue `0.8`. Keep alpha at `1.0`.
+
+Each color channel is a number from `0.0` to `1.0`. You can only edit the marked region, but try skimming the rest and finding the five steps above.
