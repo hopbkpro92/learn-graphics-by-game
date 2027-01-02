@@ -1,0 +1,54 @@
+Hãy nhìn lại ảnh trước. Các thùng phuy như đang lơ lửng, và ánh sáng xuyên thẳng qua thùng gỗ. Shader của bạn hỏi bề mặt quay về đâu, nhưng chưa bao giờ hỏi có gì chắn ở giữa không.
+
+## Hãy hỏi xem đèn nhìn thấy gì
+
+Một điểm nằm trong bóng khi đèn không nhìn thấy nó. Và bạn đã biết cách tìm ra một camera nhìn thấy gì: vẽ cảnh từ chỗ đó.
+
+Vì vậy mỗi ảnh giờ cần hai lượt vẽ:
+
+1. **Từ đèn.** Vẽ cảnh với camera đặt ở chỗ của đèn. Bạn không cần màu, chỉ cần **ảnh depth**. Nó cho biết ở mỗi hướng, ánh sáng đi được bao xa trước khi chạm vào thứ gì đó. Đó là **shadow map**.
+2. **Từ mắt bạn.** Vẽ ảnh như trước. Với mỗi pixel, tính xem nó nằm ở đâu trong shadow map, rồi so sánh.
+
+Điểm đó sâu hơn con số trong map? Vậy có thứ gì đó gần đèn hơn đã hứng mất ánh sáng, và điểm này nằm trong bóng.
+
+<ShadowMapSimulation />
+
+## Lượt vẽ thứ nhất
+
+Đây là một lượt vẽ bình thường, với ba điểm khác:
+
+- **Không có color attachment** và không có fragment shader.
+- Kích thước là 1024 x 1024, dù ảnh của bạn lớn hay nhỏ.
+- Depth phải được **giữ lại**. Đến giờ, bạn vẫn vứt nó đi khi vẽ xong.
+
+Sau đó, ảnh depth trở thành texture. Việc này cần một barrier, như mọi ảnh được ghi trước rồi đọc sau: đợi depth test xong, và đổi layout.
+
+## Tìm điểm đó trong map
+
+Vertex shader đổi một chỗ trong nhà kho thành một chỗ trên màn hình. Ma trận của đèn làm điều tương tự với shadow map. Trong fragment shader, bạn tự làm những việc mà GPU thường làm sau vertex shader:
+
+1. Nhân với ma trận, rồi chia cho w.
+2. Giờ x và y đi từ -1 đến 1. Tọa độ texture đi từ 0 đến 1, nên hãy chia đôi rồi cộng 0.5.
+3. z là độ sâu của điểm này theo cách nhìn của đèn. Hãy so nó với con số trong map.
+
+Nếu điểm nằm trong bóng, đèn chính không đóng góp gì. Ánh sáng ambient và hai đèn màu vẫn còn.
+
+<OpenGLComparison>
+
+Ý tưởng trong OpenGL giống hệt, với một framebuffer chỉ có depth texture. Ở đó, depth mặc định đi từ -1 đến 1, nên bạn phải đổi cả z. Trong Vulkan, nó đã đi từ 0 đến 1.
+
+OpenGL không đặt barrier giữa hai lượt vẽ: driver tự nhận ra.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: bóng trên sàn
+
+1. **Lượt vẽ bóng** trong `main.cpp`: vẽ mọi vật từ đèn vào shadow map, và giữ depth lại.
+2. **Barrier** ngay sau đó, để fragment shader được đọc map.
+3. **`litByLamp`** <Slang>trong `shader.slang`</Slang><Glsl>trong `shader.frag`</Glsl>: so độ sâu của một điểm với con số trong map.
+
+Đèn chính đã được dời sang phải, nên bóng đổ về bên trái.

@@ -1,0 +1,54 @@
+Look at the last picture again. The barrels seem to float, and light shines right through the crates. Your shader asks how a surface is turned, but never whether something is in the way.
+
+## Ask the lamp what it sees
+
+A point is in shadow when the lamp cannot see it. And you already know how to find out what a camera can see: you draw the scene from there.
+
+So each picture now takes two passes:
+
+1. **From the lamp.** Draw the scene with the camera where the lamp is. You do not need colors, only the **depth image**. It says, for each direction, how far the light gets before it hits something. This is the **shadow map**.
+2. **From your eye.** Draw the picture as before. For each pixel, work out where it is in the shadow map, and compare.
+
+Is the point deeper than what the map says? Then something closer to the lamp catches the light, and the point is in shadow.
+
+<ShadowMapSimulation />
+
+## The first pass
+
+It is an ordinary pass, with three differences:
+
+- There is **no color attachment** and no fragment shader.
+- The size is 1024 x 1024, no matter how large your picture is.
+- The depth has to be **stored**. Until now, you threw it away at the end.
+
+After that, the depth image turns into a texture. This needs a barrier, like any image that is written first and read later: wait for the depth tests, and change the layout.
+
+## Find the point in the map
+
+The vertex shader turns a place in the warehouse into a place on the screen. The matrix of the lamp does the same for the shadow map. In the fragment shader, you do by hand what the GPU usually does after the vertex shader:
+
+1. Multiply by the matrix, and divide by w.
+2. x and y now go from -1 to 1. Texture coordinates go from 0 to 1, so halve them and add 0.5.
+3. z is the depth of this point, as the lamp sees it. Compare it with the one in the map.
+
+If the point is in shadow, the main lamp adds nothing. The ambient light and the two colored lights stay.
+
+<OpenGLComparison>
+
+The idea is the same in OpenGL, with a framebuffer that only has a depth texture. There, depth goes from -1 to 1 by default, so you also have to convert z. In Vulkan, it already goes from 0 to 1.
+
+OpenGL puts no barrier between the passes: the driver notices by itself.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: shadows on the floor
+
+1. **The shadow pass** in `main.cpp`: draw all objects from the lamp into the shadow map, and keep the depth.
+2. **The barrier** after it, so that the fragment shader may read the map.
+3. **`litByLamp`** <Slang>in `shader.slang`</Slang><Glsl>in `shader.frag`</Glsl>: compare the depth of a point with the one in the map.
+
+The main lamp has moved to the right, so the shadows fall to the left.

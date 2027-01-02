@@ -296,6 +296,17 @@ test("a highlight needs the eye on the other side of the normal, and the bytes h
   await expect(reads).toHaveText("đúng");
 });
 
+test("a point is in shadow when the shadow map holds a smaller depth", async ({ page }) => {
+  await page.goto("/lessons/shadow-map", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "So sánh" }).click();
+  const verdict = stage.getByRole("row", { name: /^Điểm này/ }).locator("td");
+  for (const [place, expected] of [["2", "được chiếu sáng"], ["8", "được chiếu sáng"], ["11", "trong bóng"]]) {
+    await stage.getByLabel("Vị trí của điểm").fill(place);
+    await expect(verdict).toHaveText(expected);
+  }
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
