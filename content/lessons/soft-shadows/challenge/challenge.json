@@ -1,0 +1,77 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang",
+    "helpers.h",
+    "scene.h"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      null,
+      {
+        "vi": "Cộng dồn vào một `float sum = 0;`, với `x` và `y` cùng đi từ -1 đến 1. Mỗi lần đọc ở `seen.xy * 0.5 + 0.5 + vec2(x, y) * PIXEL`, độ sâu vẫn là `seen.z`. Cuối cùng trả về `sum / 9`.",
+        "en": "Add up in a `float sum = 0;`, with `x` and `y` both going from -1 to 1. Each time, read at `seen.xy * 0.5 + 0.5 + vec2(x, y) * PIXEL`, and the depth stays `seen.z`. In the end, return `sum / 9`."
+      }
+    ]
+  },
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      8,
+      15,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [
+    {
+      "id": "blend",
+      "title": {
+        "vi": "GPU trộn kết quả của 4 phép so sánh",
+        "en": "The GPU blends the results of 4 comparisons"
+      },
+      "call": "vkCreateSampler",
+      "args": {
+        "pCreateInfo": {
+          "compareEnable": true,
+          "magFilter": "VK_FILTER_LINEAR",
+          "minFilter": "VK_FILTER_LINEAR"
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Sọc đen trắng khắp nơi: depth bias vẫn là 0. Bóng rời khỏi vật: bias quá lớn. Mép bóng vẫn có bậc thang: thiếu vòng lặp trong shader, hoặc sampler vẫn là `NEAREST`. Bóng sáng hoặc tối sai hẳn: bạn quên chia cho 9.",
+      "en": "Dark stripes everywhere: the depth bias is still 0. The shadows come loose from the objects: the bias is too large. The edges still have steps: the loop in the shader is missing, or the sampler is still `NEAREST`. The light is far too bright: you forgot to divide by 9."
+    },
+    {
+      "vi": "`vkCmdSetDepthBias(cmd, phần cố định, giới hạn, phần theo độ dốc)`. Giới hạn để là 0, nghĩa là không giới hạn. Với sampler, chỉ cần đổi filter. Trong shader, hai vòng `for` lồng nhau đi qua 3 x 3 chỗ.",
+      "en": "`vkCmdSetDepthBias(cmd, fixed part, limit, part for the slope)`. Leave the limit at 0, which means none. In the sampler, only the filters change. In the shader, two nested `for` loops go through 3 x 3 places."
+    },
+    {
+      "vi": "Cộng dồn vào một `float sum = 0;`, với `x` và `y` cùng đi từ -1 đến 1. Mỗi lần đọc ở `seen.xy * 0.5 + 0.5 + float2(x, y) * PIXEL`, độ sâu vẫn là `seen.z`. Cuối cùng trả về `sum / 9`.",
+      "en": "Add up in a `float sum = 0;`, with `x` and `y` both going from -1 to 1. Each time, read at `seen.xy * 0.5 + 0.5 + float2(x, y) * PIXEL`, and the depth stays `seen.z`. In the end, return `sum / 9`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Depth bias làm việc ở lượt vẽ từ đèn: map hơi sâu hơn bề mặt thật một chút, nên bề mặt không còn tự che mình.\n\nMỗi lần đọc trộn 4 phép so sánh, và bạn đọc 9 lần. Mỗi pixel vì thế dựa trên một vùng 4 x 4 pixel của map, chỉ với 9 lệnh đọc. Shadow map lớn hơn cho mép bóng mảnh hơn, nhưng tốn thêm bộ nhớ và thời gian.\n\nBóng thật càng xa vật càng mờ. Ở đây mép bóng rộng như nhau khắp nơi. Các game lớn có những cách đắt hơn để làm điều đó.",
+    "en": "The depth bias works in the pass from the lamp: the map is slightly deeper than the real surface, so a surface no longer covers itself.\n\nEach read blends 4 comparisons, and you read 9 times. So every pixel is based on an area of 4 x 4 pixels of the map, with only 9 reads. A larger shadow map makes the edges finer, but costs more memory and time.\n\nReal shadows get blurrier the further they are from the object. Here, the edge is equally wide everywhere. Large games have more expensive ways to do that."
+  },
+  "passedNote": {
+    "vi": "Bạn vừa hoàn thành nhà kho. Renderer của bạn vẽ hàng chục vật thể, đọc model 3D, tính ba chiếc đèn với màu đúng, và có bóng mềm. Đây là nền tảng của mọi cảnh 3D trong game.",
+    "en": "You have finished the warehouse. Your renderer draws dozens of objects, loads 3D models, calculates three lights with correct colors, and has soft shadows. Every 3D scene in a game is built on this."
+  }
+}

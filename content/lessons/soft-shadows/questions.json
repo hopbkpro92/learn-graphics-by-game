@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Vì sao một mặt sàn phẳng, không có gì che, lại có sọc tối?",
+      "en": "Why does a flat floor with nothing above it get dark stripes?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì số thực bị làm tròn khi chia cho w",
+          "en": "Because numbers are rounded when dividing by w"
+        },
+        "explanation": {
+          "vi": "Làm tròn có góp phần, nhưng rất nhỏ. Sọc đều đặn thế này đến từ các pixel của map.",
+          "en": "Rounding adds a little, but very little. Stripes as regular as these come from the pixels of the map."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì một pixel của map phủ một mảng sàn, nhưng chỉ giữ một độ sâu",
+          "en": "Because one pixel of the map covers a patch of the floor, but holds only one depth"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nửa xa hơn của mảng đó sâu hơn con số này, nên nó tưởng mình bị che.",
+          "en": "The further half of the patch is deeper than that number, so it believes that something covers it."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì normal của sàn bị sai",
+          "en": "Because the normals of the floor are wrong"
+        },
+        "explanation": {
+          "vi": "Khi đó cả mặt sàn sẽ tối hoặc sáng đều, không có sọc.",
+          "en": "Then the whole floor would be evenly dark or bright, without stripes."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn tăng depth bias lên rất lớn cho chắc. Chuyện gì xảy ra?",
+      "en": "You make the depth bias very large, to be safe. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Bóng tách khỏi chân của vật",
+          "en": "The shadows come loose from the feet of the objects"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Map bị đẩy ra sau cả những bề mặt thật sự nằm trong bóng. Vật trông như đang bay.",
+          "en": "The map is pushed behind surfaces that really are in shadow. The objects seem to float."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không có gì, lớn hơn luôn an toàn hơn",
+          "en": "Nothing, more is always safer"
+        },
+        "explanation": {
+          "vi": "Mỗi chút bias đều làm mất một chút bóng.",
+          "en": "Every bit of bias takes away a bit of shadow."
+        }
+      },
+      {
+        "text": {
+          "vi": "Các sọc rộng ra",
+          "en": "The stripes get wider"
+        },
+        "explanation": {
+          "vi": "Sọc biến mất. Vấn đề mới là bóng bị hở.",
+          "en": "The stripes disappear. The new problem is a gap in the shadow."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao không làm mờ luôn shadow map, rồi so sánh một lần?",
+      "en": "Why not simply blur the shadow map, and compare once?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì GPU không làm mờ được ảnh depth",
+          "en": "Because a GPU cannot blur a depth image"
+        },
+        "explanation": {
+          "vi": "Làm được, nhưng kết quả không có nghĩa.",
+          "en": "It can, but the result makes no sense."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì như vậy chậm hơn",
+          "en": "Because that is slower"
+        },
+        "explanation": {
+          "vi": "Nó có thể còn nhanh hơn. Vấn đề là kết quả sai.",
+          "en": "It might even be faster. The problem is that the result is wrong."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì trung bình của hai độ sâu là một bề mặt không tồn tại",
+          "en": "Because the average of two depths is a surface that does not exist"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Một phép so sánh vẫn chỉ cho 0 hoặc 1, nên mép bóng vẫn cứng. Phải so sánh trước, rồi lấy trung bình.",
+          "en": "One comparison still gives only 0 or 1, so the edge stays hard. Compare first, and take the average afterwards."
+        }
+      }
+    ]
+  }
+]

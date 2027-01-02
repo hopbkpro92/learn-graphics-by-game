@@ -1,0 +1,60 @@
+Press Run on the code below before you change anything. The warehouse is covered in dark stripes. Yet this is the shadow map you built, with one line taken out.
+
+## A surface that shades itself
+
+A shadow map has pixels, and each one holds a **single** depth. But it covers a small patch of the floor, and the lamp sees that patch at an angle: one end is closer, the other one further away.
+
+The further end is deeper than the number in the map. So it concludes that something is in the way, although that something is the floor itself. This is called **shadow acne**.
+
+<SoftShadowSimulation />
+
+## Push the map back a little
+
+The remedy is the **depth bias**: while drawing from the lamp, the GPU adds a little to each depth. It has two parts:
+
+- a fixed part, the same for every surface
+- a part that grows with the **slope**, because steep surfaces change their depth more within one pixel
+
+Too little leaves stripes. Too much, and the shadow comes loose from the object, which then seems to float. So you look for the smallest values that work.
+
+The last Lesson did this for you. Now you set it yourself, with `vkCmdSetDepthBias`.
+
+## Edges without steps
+
+The shadow also has hard edges with small steps: the pixels of the map. To soften them, do not ask just one pixel, but several, and take the average of the **answers**. If 6 out of 9 places are lit, the point gets two thirds of the light. This is called **percentage-closer filtering**, or PCF.
+
+Vulkan helps with a sampler that compares. You give it a place and a depth, and you get back how much of it is lit. With a linear filter, it compares with the 4 nearest pixels and blends the results, all in one read.
+
+<Slang>
+
+In Slang, such a texture is a `Sampler2DShadow`, and you read it with `SampleCmpLevelZero(uv, depth)`.
+
+</Slang>
+
+<Glsl>
+
+In GLSL, such a texture is a `sampler2DShadow`, and you read it with `texture(shadowMap, vec3(uv, depth))`.
+
+</Glsl>
+
+## One shadow map for each frame
+
+There are 30 frames again, and two of them may be in flight. Each one draws its own shadow map, so each one needs its own image. Otherwise, one frame would overwrite the map while the other is still reading it.
+
+<OpenGLComparison>
+
+In OpenGL, the same things are called `glPolygonOffset` and `GL_TEXTURE_COMPARE_MODE`. The driver takes care that two frames do not share an image at the same time.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the finished warehouse
+
+1. **`setDepthBias`** in `main.cpp`: get rid of the stripes. Use 2 for the fixed part and 3 for the slope.
+2. **`createShadowSampler`** in `main.cpp`: let the GPU blend 4 comparisons.
+3. **`litByLamp`** <Slang>in `shader.slang`</Slang><Glsl>in `shader.frag`</Glsl>: take the average of 3 x 3 places.
+
+Press Run after each step. This completes Milestone C.
