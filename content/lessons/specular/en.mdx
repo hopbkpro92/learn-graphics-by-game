@@ -1,0 +1,51 @@
+The barrels are made of steel, but they look like blue cardboard. Something is missing: the bright spot where the lamp is reflected. And one lamp is lonely.
+
+## Shiny surfaces act a little like mirrors
+
+Diffuse light leaves the surface in all directions. But part of the light bounces off like a ball from a wall: at the same angle, to the other side. If your eye is there, you see a bright spot. This is called **specular** light, or a highlight.
+
+So it depends on three directions: the normal, the one to the light, and the one **to your eye**.
+
+There is a neat trick to compare them. Take the direction exactly halfway between the light and the eye, the **half vector**. If it points the same way as the normal, the surface reflects the light straight at you.
+
+<SpecularSimulation />
+
+The dot product of the normal and the half vector tells how close they are. Raise it to a power, and only values near 1 survive. That power is the **shininess**: a high one gives a small, sharp spot, a low one a wide, dull glow. The method is called Blinn-Phong, after the two people who came up with it.
+
+## Light adds up
+
+Two lamps are simply the sum of both. So the fragment shader goes through a list of lights, and adds up what each one gives.
+
+The diffuse part is multiplied by the color of the object. The highlight is not: it bounces off the paint without going inside, so it keeps the color of the lamp.
+
+## C++ and the shader have to agree on the bytes
+
+The list of lights is in the uniform buffer. Each light has two `vec3`: a position and a color. Here is a famous trap:
+
+- In C++, a `glm::vec3` takes 12 bytes, and the next one follows right after it.
+- In a uniform buffer, each `vec3` starts at a multiple of **16** bytes.
+
+So the shader looks for the color in a different place from where your program wrote it. There is no error message, because to Vulkan they are only bytes. You see the wrong colors instead.
+
+`alignas(16)` in front of a field tells C++ to start it at a multiple of 16.
+
+## What is new in the program
+
+The steel, wood and concrete have a `Material`: how strong the highlight is, and how sharp. It is different for each object, and small, so it is a push constant.
+
+<OpenGLComparison>
+
+OpenGL has the same rule about 16 bytes, under the name `std140`. It is the usual layout for uniform blocks in both.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: three lights and shiny steel
+
+1. **`struct Light`** in `main.cpp`: make its bytes match what the shader reads.
+2. **The fragment shader**, <Slang>in `shader.slang`</Slang><Glsl>in `shader.frag`</Glsl>: go through all lights, and add a highlight to each one. The code there now only knows the first lamp.
+
+Start with the struct. You can tell from the color of the main lamp whether it works.

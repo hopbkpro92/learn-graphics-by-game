@@ -1,0 +1,49 @@
+{
+  "files": [
+    "main.cpp",
+    "shader.slang",
+    "helpers.h",
+    "scene.h"
+  ],
+  "assets": [
+    "barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      null,
+      {
+        "vi": "Trước vòng lặp: `vec3 toEye = normalize(scene.eye - vertexWorld);`. Trong vòng lặp, với `arriving = scene.lights[i].color / (distance * distance)`: cộng `arriving * facing` vào `diffuse`, và nếu `facing` lớn hơn 0 thì cộng `arriving * material.strength * pow(max(dot(normal, halfway), 0), material.shininess)` vào `highlight`. Màu cuối là `color * diffuse + highlight`.",
+        "en": "Before the loop: `vec3 toEye = normalize(scene.eye - vertexWorld);`. In the loop, with `arriving = scene.lights[i].color / (distance * distance)`: add `arriving * facing` to `diffuse`, and if `facing` is above 0, add `arriving * material.strength * pow(max(dot(normal, halfway), 0), material.shininess)` to `highlight`. The final color is `color * diffuse + highlight`."
+      }
+    ]
+  },
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [],
+  "hints": [
+    {
+      "vi": "Cảnh tím hoặc đỏ rất tối: các byte của `Light` trong C++ không khớp với shader. Chỉ có một đèn: thiếu vòng lặp. Đốm sáng trên thùng phuy có màu xanh: highlight đã bị nhân với màu của vật.",
+      "en": "The scene is dark purple or red: the bytes of `Light` in C++ do not match the shader. There is only one light: the loop is missing. The bright spots on the barrels are blue: the highlight was multiplied by the color of the object."
+    },
+    {
+      "vi": "Trong C++, viết `alignas(16)` trước mỗi `glm::vec3` của `Light`. Trong shader, khai báo hai tổng trước vòng lặp: `diffuse`, bắt đầu từ `ambient`, và `highlight`, bắt đầu từ 0. Half vector là `normalize(toLight + toEye)`, khi cả hai hướng đều dài 1.",
+      "en": "In C++, write `alignas(16)` in front of each `glm::vec3` in `Light`. In the shader, declare two sums before the loop: `diffuse`, which starts as `ambient`, and `highlight`, which starts at 0. The half vector is `normalize(toLight + toEye)`, when both directions have length 1."
+    },
+    {
+      "vi": "Trước vòng lặp: `float3 toEye = normalize(scene.eye - input.world);`. Trong vòng lặp, với `arriving = scene.lights[i].color / (distance * distance)`: cộng `arriving * facing` vào `diffuse`, và nếu `facing` lớn hơn 0 thì cộng `arriving * material.strength * pow(max(dot(normal, halfway), 0), material.shininess)` vào `highlight`. Màu cuối là `color * diffuse + highlight`.",
+      "en": "Before the loop: `float3 toEye = normalize(scene.eye - input.world);`. In the loop, with `arriving = scene.lights[i].color / (distance * distance)`: add `arriving * facing` to `diffuse`, and if `facing` is above 0, add `arriving * material.strength * pow(max(dot(normal, halfway), 0), material.shininess)` to `highlight`. The final color is `color * diffuse + highlight`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Khi bạn đổi chỗ nhìn, đốm sáng trên thùng phuy di chuyển theo, còn phần khuếch tán đứng yên. Vì vậy mắt nhận ra ngay đó là kim loại.\n\nMỗi pixel giờ phải tính cả 3 đèn. Với vài chục đèn, người ta chia màn hình thành các ô và chỉ tính những đèn chiếu tới ô đó.\n\n`alignas(16)` không phải lúc nào cũng cần ở cả hai dòng. Nhưng cứ ghi nó cho mọi `vec3` trong uniform buffer thì bạn không phải nhớ quy tắc.",
+    "en": "When you move, the bright spots on the barrels move along, while the diffuse part stays where it is. That is how your eyes can tell that something is metal.\n\nEvery pixel now has to calculate 3 lights. With dozens of them, games divide the screen into tiles, and only calculate the lights that reach each tile.\n\nYou do not always need `alignas(16)` on both lines. But if you write it for every `vec3` in a uniform buffer, you never have to remember the rule."
+  }
+}

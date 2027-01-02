@@ -106,6 +106,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "diffuse-light", name: "normals that do not turn with the object", region: "normal", change: () => "output.normal = input.normal;", failed: ["image"] },
   { lesson: "diffuse-light", name: "normals that are stretched with the object", region: "normal", change: (code) => code.replace(/ \/ dot\([^)]*\)/g, ""), failed: ["image"] },
   { lesson: "diffuse-light", name: "light that does not fade with the distance", region: "light", change: replace(" / (distance * distance)", ""), failed: ["image"] },
+  { lesson: "specular", name: "a struct that C++ packs differently from the shader", region: "light-struct", change: replace("alignas(16) ", ""), failed: ["image"] },
+  { lesson: "specular", name: "a highlight in the color of the object", region: "light", change: replace("color * diffuse + highlight", "color * (diffuse + highlight)"), failed: ["image"] },
+  { lesson: "specular", name: "only one lamp", region: "light", change: replace("i < LIGHT_COUNT", "i < 1"), failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {

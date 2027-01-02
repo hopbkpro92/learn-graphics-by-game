@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Bạn đi vòng quanh một thùng phuy bóng. Đèn đứng yên. Điều gì thay đổi trên thùng?",
+      "en": "You walk around a shiny barrel. The lamp does not move. What changes on the barrel?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Chỉ đốm sáng di chuyển",
+          "en": "Only the bright spot moves"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nó phụ thuộc vào hướng đến mắt. Ánh sáng khuếch tán thì không.",
+          "en": "It depends on the direction to your eye. Diffuse light does not."
+        }
+      },
+      {
+        "text": {
+          "vi": "Cả hai phần cùng di chuyển",
+          "en": "Both parts move"
+        },
+        "explanation": {
+          "vi": "Phần khuếch tán chỉ phụ thuộc vào bề mặt và đèn, nên nó đứng yên.",
+          "en": "The diffuse part only depends on the surface and the lamp, so it stays."
+        }
+      },
+      {
+        "text": {
+          "vi": "Không có gì thay đổi",
+          "en": "Nothing changes"
+        },
+        "explanation": {
+          "vi": "Hãy thử với một cái thìa: ánh phản chiếu chạy theo khi bạn di chuyển đầu.",
+          "en": "Try it with a spoon: the reflection moves along when you move your head."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao đốm sáng không được nhân với màu xanh của thùng phuy?",
+      "en": "Why is the highlight not multiplied by the blue of the barrel?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì như vậy nhanh hơn",
+          "en": "Because it is faster that way"
+        },
+        "explanation": {
+          "vi": "Một phép nhân không đáng kể. Lý do là vật lý.",
+          "en": "One multiplication makes no difference. The reason is physics."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì ánh sáng đó dội ngay trên lớp sơn, không đi vào trong",
+          "en": "Because this light bounces right off the paint, and never goes inside"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Chỉ ánh sáng đi vào lớp sơn rồi trở ra mới mang màu của nó. Kim loại không sơn là ngoại lệ: nó nhuộm màu cả ánh phản chiếu.",
+          "en": "Only light that enters the paint and comes out again takes on its color. Bare metal is an exception: it tints its reflections too."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì texture không có ở đó",
+          "en": "Because there is no texture there"
+        },
+        "explanation": {
+          "vi": "Texture phủ cả thùng, kể cả chỗ có đốm sáng.",
+          "en": "The texture covers the whole barrel, including the bright spot."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Trong uniform buffer, shader có `vec3 a; vec3 b;`. Shader đọc `b` từ byte nào?",
+      "en": "In a uniform buffer, the shader has `vec3 a; vec3 b;`. At which byte does it read `b`?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Byte 12, ngay sau `a`",
+          "en": "Byte 12, right after `a`"
+        },
+        "explanation": {
+          "vi": "C++ xếp như vậy. Quy tắc của uniform buffer thì khác.",
+          "en": "That is what C++ does. Uniform buffers have a different rule."
+        }
+      },
+      {
+        "text": {
+          "vi": "Byte 16",
+          "en": "Byte 16"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Mỗi `vec3` bắt đầu ở một bội số của 16. `alignas(16)` làm C++ xếp giống như vậy.",
+          "en": "Each `vec3` starts at a multiple of 16. `alignas(16)` makes C++ do the same."
+        }
+      },
+      {
+        "text": {
+          "vi": "Byte 32",
+          "en": "Byte 32"
+        },
+        "explanation": {
+          "vi": "Đó là chỗ phần tử tiếp theo của một mảng bắt đầu, nếu mỗi phần tử có hai `vec3`.",
+          "en": "That is where the next element of an array starts, if each element holds two `vec3`."
+        }
+      }
+    ]
+  }
+]
