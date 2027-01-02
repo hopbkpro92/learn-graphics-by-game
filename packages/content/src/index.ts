@@ -20,6 +20,10 @@ export type Challenge = {
   /** null when the program renders nothing. Then only `checks` and validation decide. */
   image: { width: number; height: number; channelTolerance: number; maxDifferentRatio: number } | null;
   checks: Check[];
+  /** From the gentlest to the most direct. Not for the browser until the Learner opens them, like the Solution. */
+  hints: Localized[];
+  /** Why the Solution works. */
+  solutionNote: Localized | null;
   expectedImagePath: string;
 };
 
@@ -119,7 +123,15 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
       segments: parseStarter(await readText(join(dir, "starter", name))),
     })),
   );
-  return { id, files, image: config.image, checks: readChecks(id, config), expectedImagePath: join(dir, "expected.png") };
+  return {
+    id,
+    files,
+    image: config.image,
+    checks: readChecks(id, config),
+    hints: config.hints ?? [],
+    solutionNote: config.solutionNote ?? null,
+    expectedImagePath: join(dir, "expected.png"),
+  };
 }
 
 function readChecks(challengeId: string, config: { image: unknown; checks?: Partial<Check>[] }): Check[] {

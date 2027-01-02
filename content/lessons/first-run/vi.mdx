@@ -10,7 +10,34 @@ Trong Lesson này bạn chưa cần viết những bước đó. Bạn chỉ c�
 4. **Gửi lệnh đi.** `vkQueueSubmit2` đưa command buffer vào queue. Lúc này GPU mới bắt đầu làm việc.
 5. **Chờ rồi đọc ảnh.** CPU và GPU chạy song song, nên chương trình chờ một fence trước khi đọc kết quả.
 
-Khi vẽ hình thật, bước 3 còn chạy **graphics pipeline**: vertex shader đặt các đỉnh, rasterizer tìm những pixel nằm trong tam giác, rồi fragment shader tính màu cho chúng. Bạn sẽ dựng pipeline đó ở cuối Milestone. Hôm nay chương trình mới chỉ xóa ảnh thành một màu.
+Khi vẽ hình thật, bước 3 còn chạy **graphics pipeline**: vertex shader đặt các đỉnh, rasterizer tìm những pixel nằm trong tam giác, rồi fragment shader tính màu cho chúng. Hãy đi qua từng bước dưới đây, rồi thử di chuyển đỉnh A để xem số fragment thay đổi.
+
+<PipelineSimulation />
+
+Bạn sẽ dựng pipeline đó ở cuối Milestone. Hôm nay chương trình mới chỉ xóa ảnh thành một màu.
+
+<OpenGLComparison>
+
+Trong OpenGL, xóa ảnh rồi đọc kết quả chỉ cần hai việc:
+
+```c
+glClearColor(0.2f, 0.4f, 0.8f, 1.0f);
+glClear(GL_COLOR_BUFFER_BIT);
+glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+```
+
+Driver tự quyết định khi nào gửi lệnh đến GPU. Khi `glReadPixels` ghi vào bộ nhớ của CPU, nó tự chờ GPU làm xong rồi mới trả về.
+
+Vulkan không làm hộ hai việc đó. Bạn tự ghi lệnh vào command buffer, tự submit, rồi tự chờ:
+
+```cpp
+vkQueueSubmit2(queue, 1, &submit, fence);
+vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
+```
+
+Code dài hơn, nhưng bạn biết chính xác lúc nào CPU phải đứng chờ. Trong game, chờ sai chỗ làm giảm tốc độ khung hình.
+
+</OpenGLComparison>
 
 ## Khi bạn bấm Run
 
