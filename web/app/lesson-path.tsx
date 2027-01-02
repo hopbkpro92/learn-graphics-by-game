@@ -1,31 +1,47 @@
 // The Lessons as a path. Every Lesson is a vertex, and consecutive vertices form a triangle strip, the way a GPU
-// draws one: a new vertex closes a new triangle. The path ends at the triangle the Learner will have drawn.
-import type { LessonSummary, Locale } from "@lgbg/content";
+// draws one: a new vertex closes a new triangle. Each Milestone is one strip, ending at what the Learner will have drawn.
+import type { LessonSummary, Locale, Milestone } from "@lgbg/content";
 import Link from "next/link";
 import type { Progress } from "../server/progress.ts";
 import { MESSAGES } from "./messages";
 
-/** `progress` is by slug, and null when nobody is logged in. */
-type PathProps = { locale: Locale; lessons: LessonSummary[]; progress: Map<string, Progress> | null };
+type ProgressBySlug = Map<string, Progress>;
+const passedIn = (progress: ProgressBySlug | null, { slug }: LessonSummary) => progress?.get(slug)?.status.startsWith("passed") ?? false;
 
-export function LessonPath({ locale, lessons, progress }: PathProps) {
+/** Where the Learner continues. */
+export const firstOpen = (lessons: LessonSummary[], progress: ProgressBySlug) =>
+  lessons.find((lesson) => !passedIn(progress, lesson)) ?? null;
+
+type PathProps = {
+  locale: Locale;
+  milestone: Milestone;
+  /** The number of its first Lesson. */
+  first: number;
+  /** null when nobody is logged in. */
+  progress: ProgressBySlug | null;
+  /** May be in another Milestone. */
+  next: LessonSummary | null;
+};
+
+export function LessonPath({ locale, milestone, first, progress, next }: PathProps) {
+  const { lessons } = milestone;
   const t = MESSAGES[locale];
   const last = lessons.length; // The goal comes after the last Lesson.
   const statusOf = ({ slug }: LessonSummary) => progress?.get(slug)?.status;
-  const isPassed = (lesson: LessonSummary) => statusOf(lesson)?.startsWith("passed") ?? false;
-  const next = progress && lessons.find((lesson) => !isPassed(lesson));
+  const isPassed = (lesson: LessonSummary) => passedIn(progress, lesson);
+  const isNext = (lesson: LessonSummary) => lesson.slug === next?.slug;
   const noteOn = (lesson: LessonSummary) => {
     const status = statusOf(lesson);
-    return status ? t.progress[status] : lesson === next ? t.next : null;
+    return status ? t.progress[status] : isNext(lesson) ? t.next : null;
   };
   return (
     <ol className="path">
       {lessons.map((lesson, index) => (
-        <li key={lesson.slug} className={`${sideOf(index)}${!progress || isPassed(lesson) ? "" : " open"}${lesson === next ? " next" : ""}`} style={{ "--hue": hueAt(index, last) } as React.CSSProperties}>
+        <li key={lesson.slug} className={`${sideOf(index)}${!progress || isPassed(lesson) ? "" : " open"}${isNext(lesson) ? " next" : ""}`} style={{ "--hue": hueAt(index, last) } as React.CSSProperties}>
           <Strip index={index} last={last} />
           <Link href={`/lessons/${lesson.slug}`}>
             <span className="vertex">
-              {index + 1}
+              {first + index}
               {isPassed(lesson) && <PassedMark withSolution={statusOf(lesson) === "passed_with_solution"} />}
             </span>
             <span className="label">
@@ -37,8 +53,8 @@ export function LessonPath({ locale, lessons, progress }: PathProps) {
         </li>
       ))}
       <li className={`goal ${sideOf(last)}`}>
-        <FirstTriangle />
-        <span className="label">{t.goal}</span>
+        {milestone.picture === "triangle" ? <FirstTriangle /> : <Cube />}
+        <span className="label">{milestone.goal}</span>
       </li>
     </ol>
   );
@@ -78,7 +94,7 @@ function FirstTriangle() {
     ["blue", "#00f", 4, 94, 73, 50],
   ];
   return (
-    <svg className="first-triangle" viewBox="0 0 100 100" aria-hidden="true">
+    <svg className="goal-picture first-triangle" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
         {corners.map(([id, color, x1, y1, x2, y2]) => (
           <linearGradient key={id} id={`corner-${id}`} gradientUnits="userSpaceOnUse" {...{ x1, y1, x2, y2 }}>
@@ -88,6 +104,27 @@ function FirstTriangle() {
         ))}
       </defs>
       {corners.map(([id]) => <polygon key={id} points="50,6 96,94 4,94" fill={`url(#corner-${id})`} />)}
+    </svg>
+  );
+}
+
+/** A wooden crate: the same face three times, each turned into place by its own matrix. */
+function Cube() {
+  const faces: [string, string, string][] = [
+    ["top", "matrix(0.46 0.23 -0.46 0.23 50 4)", "#e0a867"],
+    ["left", "matrix(0.46 0.23 0 0.46 4 27)", "#b97f45"],
+    ["right", "matrix(0.46 -0.23 0 0.46 50 50)", "#8f5d30"],
+  ];
+  return (
+    <svg className="goal-picture" viewBox="0 0 100 100" aria-hidden="true">
+      {faces.map(([name, transform, wood]) => (
+        <g key={name} transform={transform} fill={wood} stroke="#4f3017" strokeWidth="3">
+          <rect width="100" height="100" />
+          <path d="M16 16 84 84M84 16 16 84" strokeWidth="11" />
+          <path d="M16 16 84 84M84 16 16 84" stroke={wood} strokeWidth="6" />
+          <path d="M0 0H100V100H0ZM16 16V84H84V16Z" fillRule="evenodd" />
+        </g>
+      ))}
     </svg>
   );
 }

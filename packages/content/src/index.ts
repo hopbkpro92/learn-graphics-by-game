@@ -35,7 +35,9 @@ export type Locale = (typeof LOCALES)[number];
 export type Localized = { vi: string } & Partial<Record<Locale, string>>;
 
 /** `locale` is the language the Lesson is actually in: Vietnamese while it has no translation. */
-export type LessonSummary = { slug: string; number: number; title: string; locale: Locale };
+export type LessonSummary = { slug: string; number: number; milestone: string; title: string; locale: Locale };
+/** `name` is the same in every language. `picture` is what the Learner will have drawn by the end. */
+export type Milestone = { id: string; name: string; title: string; intro: string; goal: string; picture: "triangle" | "cube"; lessons: LessonSummary[] };
 export type Lesson = LessonSummary & { body: string; questions: Question[] };
 export type Question = { text: string; choices: { text: string; correct: boolean; explanation: string }[] };
 
@@ -60,7 +62,7 @@ async function findLessonDir(slug: string): Promise<string | null> {
 export async function listLessons(locale: Locale): Promise<LessonSummary[]> {
   const lessons: LessonSummary[] = [];
   for (const dir of contentDirs()) {
-    for (const slug of await readdir(dir)) lessons.push(await readSummary(dir, slug, locale));
+    for (const slug of (await readdir(dir)).filter((name) => SLUG.test(name))) lessons.push(await readSummary(dir, slug, locale));
   }
   lessons.sort((a, b) => a.number - b.number);
   const repeated = lessons.find(({ number }, index) => number === lessons[index + 1]?.number);
@@ -68,12 +70,32 @@ export async function listLessons(locale: Locale): Promise<LessonSummary[]> {
   return lessons;
 }
 
+/** In the order Learners take them, each with its Lessons. One that has no Lessons yet is left out. */
+export async function listMilestones(locale: Locale): Promise<Milestone[]> {
+  type File = { id: string; name: string; title: Localized; intro: Localized; goal: Localized; picture: Milestone["picture"] }[];
+  const known = (await Promise.all(contentDirs().map(async (dir) => JSON.parse(await readText(join(dir, "milestones.json"))) as File))).flat();
+  const lessons = await listLessons(locale);
+  const milestones = known.map(({ id, name, title, intro, goal, picture }) => ({
+    id, name, picture,
+    title: localize(title, locale, id),
+    intro: localize(intro, locale, id),
+    goal: localize(goal, locale, id),
+    lessons: lessons.filter(({ milestone }) => milestone === id),
+  }));
+  // Catches an unknown or repeated Milestone, and Lessons whose numbers put them between those of another one.
+  const grouped = milestones.flatMap((milestone) => milestone.lessons);
+  if (grouped.length !== lessons.length || grouped.some(({ slug }, index) => slug !== lessons[index].slug)) {
+    throw new Error("The Milestones in milestones.json and the numbers in lesson.json do not put the Lessons in the same order");
+  }
+  return milestones.filter((milestone) => milestone.lessons.length > 0);
+}
+
 /** A Lesson counts as translated once its text is. From then on everything else in it must be translated too. */
 async function readSummary(parent: string, slug: string, wanted: Locale): Promise<LessonSummary> {
   const dir = join(parent, slug);
-  const { number, title } = JSON.parse(await readText(join(dir, "lesson.json")));
+  const { number, milestone, title } = JSON.parse(await readText(join(dir, "lesson.json")));
   const locale = (await readdir(dir)).includes(`${wanted}.mdx`) ? wanted : "vi";
-  return { slug, number, title: localize(title, locale, slug), locale };
+  return { slug, number, milestone, title: localize(title, locale, slug), locale };
 }
 
 export async function loadLesson(slug: string, wanted: Locale): Promise<Lesson | null> {

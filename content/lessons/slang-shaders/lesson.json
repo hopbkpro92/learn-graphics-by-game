@@ -1,5 +1,6 @@
 {
   "number": 6,
+  "milestone": "a",
   "title": {
     "vi": "Shader bằng Slang",
     "en": "Shaders in Slang"
