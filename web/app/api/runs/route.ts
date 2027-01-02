@@ -1,11 +1,12 @@
+import { isJson } from "../../../server/http.ts";
+import { currentLearner } from "../../../server/session.ts";
+
 // Passes a Run to the Run service. Web adds nothing: the Run service checks the input and owns the Starter Code.
 const RUN_SERVICE_URL = process.env.RUN_SERVICE_URL ?? "http://run-service:4000";
 
 export async function POST(request: Request) {
-  // Anything else could be sent here by another website without the browser asking first (CORS).
-  if (request.headers.get("content-type") !== "application/json") {
-    return Response.json({ error: "Content-Type must be application/json" }, { status: 415 });
-  }
+  if (!isJson(request)) return Response.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  if (!(await currentLearner())) return Response.json({ error: "Log in first" }, { status: 401 });
   const { challengeId, regions } = (await request.json().catch(() => null)) ?? {};
   try {
     const response = await fetch(`${RUN_SERVICE_URL}/runs`, {

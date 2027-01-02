@@ -1,5 +1,6 @@
 // Writing code for a Challenge: colors, files, saving, reset and the keyboard.
 import { expect, test, type Page } from "@playwright/test";
+import { logInAsNewLearner } from "./login.ts";
 import { loadChallenge } from "../../packages/content/src/index.ts";
 
 const fragment = (page: Page) => page.getByLabel("Vùng được sửa: fragment");
@@ -103,6 +104,8 @@ test("everything works from the keyboard, and Tab leaves the editor", async ({ p
 });
 
 test("an error in the other file is counted on its tab, and leads there", async ({ page }) => {
+  await logInAsNewLearner(page);
+  await page.reload();
   await tab(page, "shader.slang").click();
   await fragment(page).fill("return oops;");
   await tab(page, "main.cpp").click();

@@ -1,0 +1,26 @@
+dn: dc=example,dc=test
+objectClass: domain
+dc: example
+
+# The account the website looks Learners up with.
+dn: cn=reader,dc=example,dc=test
+objectClass: applicationProcess
+objectClass: simpleSecurityObject
+cn: reader
+userPassword: fake-reader-password
+
+dn: uid=an,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: an
+cn: An
+sn: An
+displayName:: QW4gKHTDoGkga2hv4bqjbiB0ZXN0KQ==
+userPassword: fake-password-an
+
+dn: uid=binh,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: binh
+cn: Binh
+sn: Binh
+displayName:: QsOsbmggKHTDoGkga2hv4bqjbiB0ZXN0KQ==
+userPassword: fake-password-binh

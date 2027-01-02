@@ -3,6 +3,7 @@
 import type { Locale, StarterFile } from "@lgbg/content";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { useLogin } from "../../login";
 import { MESSAGES, type Messages } from "../../messages";
 import { CodeEditor, showLine, type Place } from "./code-editor";
 import { useSavedCode } from "./use-saved-code";
@@ -39,12 +40,19 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
   const t = MESSAGES[locale];
   const code = useSavedCode(challengeId, regionsOf(files));
   const [file, setFile] = useState(files[0].name);
+  const login = useLogin();
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   // After an edit the reported lines may hold other code.
   const [edited, setEdited] = useState(false);
 
   async function run() {
+    // The server decides; asking here first only saves a request.
+    if (login.name === null && !(await login.ask())) return;
+    await start();
+  }
+
+  async function start() {
     setRunning(true);
     setResult(null);
     setEdited(false);
@@ -54,6 +62,8 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ challengeId, regions: code.regions }),
       });
+      // The session ended since the page was loaded.
+      if (response.status === 401) return void login.ask().then((loggedIn) => loggedIn && start());
       setResult(response.ok ? await response.json() : SYSTEM_ERROR);
     } catch {
       setResult(SYSTEM_ERROR);

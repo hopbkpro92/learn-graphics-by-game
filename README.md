@@ -14,9 +14,22 @@ docker compose up --build
 
 Mở <http://localhost:3000>. Lần đầu mất vài phút để tải và build các image; những lần sau nhanh hơn nhiều. Dừng bằng `Ctrl+C`.
 
-Không cần cấu hình gì thêm. Nếu muốn đổi cổng hoặc mật khẩu database, chép `.env.example` thành `.env` rồi sửa. Không bao giờ commit `.env`.
+Không cần cấu hình gì thêm. Nếu muốn đổi cổng, mật khẩu database hoặc dùng LDAP khác, chép `.env.example` thành `.env` rồi sửa. Không bao giờ commit `.env`.
 
-Chưa có đăng nhập, nên trang web chỉ mở trên `127.0.0.1`. Đừng đổi địa chỉ này để mở ra mạng.
+Cách chạy này dành cho development: các tài khoản bên dưới ai cũng đọc được, nên trang web chỉ mở trên `127.0.0.1`. Đừng đổi địa chỉ này để mở ra mạng.
+
+## Đăng nhập
+
+Đọc bài không cần đăng nhập, chỉ Run mới cần. Development có sẵn một LDAP server giả lập (`dev-ldap/`) với hai tài khoản:
+
+| Tên đăng nhập | Mật khẩu |
+|---|---|
+| `an` | `fake-password-an` |
+| `binh` | `fake-password-binh` |
+
+Để dùng LDAP khác, đặt các biến `LDAP_*` trong `.env`; `.env.example` giải thích từng biến. Kết nối phải được mã hóa. Nếu LDAP dùng chứng chỉ do công ty tự cấp, trang web cần biết chứng chỉ đó qua `NODE_EXTRA_CA_CERTS`. Không bao giờ ghi địa chỉ hay tài khoản LDAP thật vào file được commit.
+
+Trang web tìm người dùng bằng một tài khoản chỉ đọc, rồi thử mật khẩu của chính họ. Mật khẩu không được lưu và không được ghi log. Muốn thêm cách đăng nhập khác thì viết thêm một `LoginMethod` trong `web/server/`.
 
 ## Chạy test
 
@@ -45,10 +58,11 @@ Kiểm tra kiểu TypeScript: `npm ci`, rồi `npm run typecheck`.
 | `run-service/` | Ghép code của Learner vào Starter Code, chạy trong container, rồi chấm. Chỉ service này điều khiển Docker, và nó không mở cổng ra ngoài Compose. |
 | `run-service/sandbox/` | Image mà mỗi Run chạy trong đó. |
 | `packages/content/` | Đọc file nội dung, dùng chung cho hai service trên. |
+| `dev-ldap/` | LDAP giả lập cho development và test. |
 | `content/lessons/` | Nội dung Lesson. |
 | `tests/` | Test và các Challenge chỉ dành cho test. |
 
-PostgreSQL đã chạy cùng hệ thống nhưng chưa lưu gì, vì tiến độ của Learner chưa được làm.
+PostgreSQL lưu Learner và các phiên đăng nhập. Bảng được tạo và nâng cấp tự động khi web khởi động.
 
 Run service giữ Docker socket, tức là có quyền rất lớn trên máy. Đừng cho service khác dùng chung socket này.
 
