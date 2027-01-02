@@ -1,0 +1,58 @@
+You have a device, a queue and an image. Now it is time to give the GPU orders, and to see the first image made by your own commands.
+
+## Record first, run later
+
+The GPU does not take commands one at a time. You record a whole list of them into a `VkCommandBuffer` and send it in one go:
+
+1. `vkBeginCommandBuffer`: start recording.
+2. `vkCmd...`: record each command. The names always start with `vkCmd`, and **nothing runs yet**.
+3. `vkEndCommandBuffer`: recording is done.
+4. `vkQueueSubmit2`: send it to the queue. The GPU starts working.
+
+A command buffer comes from a `VkCommandPool`. The pool manages its memory and belongs to one queue family.
+
+## Rendering just to clear
+
+With dynamic rendering, each round of rendering sits between `vkCmdBeginRendering` and `vkCmdEndRendering`. You describe the image to write to with `VkRenderingAttachmentInfo`, in which:
+
+- **`loadOp`** says what to do with the old contents at the start. `VK_ATTACHMENT_LOAD_OP_CLEAR` clears the whole image to `clearValue`.
+- **`storeOp`** says what to do with the result at the end. `VK_ATTACHMENT_STORE_OP_STORE` keeps it.
+
+So if you begin and end rendering without drawing anything in between, you already have an image of a single color.
+
+## Send, then wait
+
+`vkQueueSubmit2` returns immediately, and the GPU may not even have started. If the CPU reads the image right away, it reads unfinished data. A **fence** solves this: you hand over a `VkFence` when you submit, the GPU signals it when the work is done, and `vkWaitForFences` makes the CPU wait until then.
+
+<CommandBufferSimulation />
+
+<OpenGLComparison>
+
+In OpenGL, `glClear` looks as if it runs at once. In fact the driver also collects commands and sends them to the GPU later. You just cannot see it, or decide when.
+
+Vulkan lets you do the recording yourself. That way a game can record several command buffers on several threads at the same time.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: an orange background
+
+Clear the image to orange: red `1.0`, green `0.5`, blue `0.1`, alpha `1.0`. There are two places to write:
+
+1. **Record the commands.** Set `loadOp` and `clearValue.color` of `attachment`, then begin and end rendering. `vkCmdBeginRendering` takes `cmd` and the address of `rendering`; `vkCmdEndRendering` takes only `cmd`.
+2. **Send and wait.** Fill in the structs following this pattern, then wait for `fence`:
+
+```cpp
+VkCommandBufferSubmitInfo cmdSubmit{VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
+cmdSubmit.commandBuffer = ...;
+VkSubmitInfo2 submit{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+submit.commandBufferInfoCount = 1;
+submit.pCommandBufferInfos = ...;
+VK(vkQueueSubmit2(queue, 1, &submit, ...));
+VK(vkWaitForFences(device, 1, ..., VK_TRUE, UINT64_MAX));
+```
+
+The two `barrier` calls that are already there prepare the image for each job. The next Lesson explains them.

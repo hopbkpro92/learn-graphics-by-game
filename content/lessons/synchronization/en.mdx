@@ -1,0 +1,72 @@
+Your program draws one image and stops. A game draws 60 images per second to the screen, while the CPU and the GPU run in parallel. For that to work, everyone has to know when they may go on.
+
+## Three tools for waiting
+
+| Tool | Who waits for whom | Example |
+|---|---|---|
+| **Barrier** | A command waits for a command, on the same queue | The copy waits for rendering |
+| **Semaphore** | A submit waits for another submit, or presenting waits for a submit | The image is shown after it has been rendered |
+| **Fence** | The CPU waits for the GPU | The CPU reuses a command buffer |
+
+The CPU cannot wait for this kind of semaphore, and the GPU does not wait for fences. Pick the tool by asking: **who** has to wait?
+
+## The swapchain: images that go to the screen
+
+The screen reads one image while the game draws the next. A **swapchain** holds a few images, usually 2 or 3, and takes turns with them. For each frame:
+
+1. `vkAcquireNextImageKHR` asks for an image. It can return before the image is ready to use, and signals the semaphore `imageAvailable` once it is.
+2. `vkQueueSubmit2` sends the drawing commands. This submit waits for `imageAvailable`, and signals `renderFinished` and a fence when it is done.
+3. `vkQueuePresentKHR` waits for `renderFinished`, then puts the image on the screen.
+4. Before reusing this frame's command buffer, the CPU waits for the fence.
+
+<SwapchainSimulation />
+
+When you write a real game, remember one detail: every swapchain **image** needs its own `renderFinished` semaphore, not every frame. The fence of the submit does not tell you whether presenting has finished with the semaphore.
+
+## Why a Run has no swapchain
+
+Your code runs on a server without a screen or a window, so there is nothing to present to. That is why the program renders into an ordinary image and copies it out. You will use a real swapchain in Milestone B, when you download the project and run it on your own machine.
+
+The synchronization is the same. In this Challenge, the second submit copies the image and plays the part of presenting.
+
+## Semaphores have stages too
+
+When you submit, each semaphore comes with a `stageMask`:
+
+- On the **signal** side: signal once which stage is done?
+- On the **wait** side: which stage has to stop and wait? Other stages may still run before that.
+
+Choosing the wrong stage on the wait side is a very common mistake: the program does wait, but in the wrong place.
+
+<OpenGLComparison>
+
+In OpenGL, a whole frame ends with one call such as `glfwSwapBuffers`. The driver keeps the images, waits for the GPU, and limits how many frames may run ahead.
+
+The game does not know how many frames the driver is holding, so it is hard to control the delay between pressing a button and seeing the result. With Vulkan, you decide that number.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a pretty image that is wrong
+
+The program submits twice: first it renders the triangle, then it copies the image. Press Run first: the image is right, but validation reports a `SYNC-HAZARD`, because nothing makes the copy wait for the rendering.
+
+Connect the two submits with the semaphore `renderFinished`:
+
+1. `renderSubmit` signals it once the stage that **writes color** is done.
+2. `copySubmit` waits for it at the **copy** stage.
+
+Each side needs a `VkSemaphoreSubmitInfo`:
+
+```cpp
+VkSemaphoreSubmitInfo signal{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
+signal.semaphore = ...;
+signal.stageMask = ...;
+renderSubmit.signalSemaphoreInfoCount = 1;
+renderSubmit.pSignalSemaphoreInfos = &signal;
+```
+
+Write the waiting side the same way, with the fields `waitSemaphoreInfoCount` and `pWaitSemaphoreInfos` of `copySubmit`. The stage names are the same ones you used in the barrier of Lesson 5.

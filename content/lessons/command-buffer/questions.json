@@ -1,88 +1,107 @@
 [
   {
     "text": {
-      "vi": "Chương trình ghi 100 lệnh `vkCmd...` rồi thoát mà không submit. GPU đã chạy bao nhiêu lệnh?"
+      "vi": "Chương trình ghi 100 lệnh `vkCmd...` rồi thoát mà không submit. GPU đã chạy bao nhiêu lệnh?",
+      "en": "A program records 100 `vkCmd...` commands and exits without submitting. How many commands has the GPU run?"
     },
     "choices": [
       {
         "text": {
-          "vi": "0"
+          "vi": "0",
+          "en": "0"
         },
         "correct": true,
         "explanation": {
-          "vi": "Lệnh chỉ nằm trong command buffer. Không submit thì GPU không nhận được gì."
+          "vi": "Lệnh chỉ nằm trong command buffer. Không submit thì GPU không nhận được gì.",
+          "en": "The commands only sit in the command buffer. Without a submit, the GPU receives nothing."
         }
       },
       {
         "text": {
-          "vi": "100"
+          "vi": "100",
+          "en": "100"
         },
         "explanation": {
-          "vi": "Ghi lệnh không làm GPU chạy. Chỉ `vkQueueSubmit2` mới gửi việc đi."
+          "vi": "Ghi lệnh không làm GPU chạy. Chỉ `vkQueueSubmit2` mới gửi việc đi.",
+          "en": "Recording a command does not make the GPU run it. Only `vkQueueSubmit2` sends the work."
         }
       },
       {
         "text": {
-          "vi": "Tùy tốc độ GPU"
+          "vi": "Tùy tốc độ GPU",
+          "en": "It depends on how fast the GPU is"
         },
         "explanation": {
-          "vi": "GPU nhanh hay chậm cũng không khác, vì nó chưa nhận được command buffer."
+          "vi": "GPU nhanh hay chậm cũng không khác, vì nó chưa nhận được command buffer.",
+          "en": "A faster GPU makes no difference, because it never received the command buffer."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "`vkQueueSubmit2` vừa trả về `VK_SUCCESS`. Điều nào chắc chắn đúng?"
+      "vi": "`vkQueueSubmit2` vừa trả về `VK_SUCCESS`. Điều nào chắc chắn đúng?",
+      "en": "`vkQueueSubmit2` has just returned `VK_SUCCESS`. What is certain?"
     },
     "choices": [
       {
         "text": {
-          "vi": "GPU đã làm xong"
+          "vi": "GPU đã làm xong",
+          "en": "The GPU is done"
         },
         "explanation": {
-          "vi": "Hàm này không chờ GPU. Muốn biết đã xong hay chưa, hãy chờ fence."
+          "vi": "Hàm này không chờ GPU. Muốn biết đã xong hay chưa, hãy chờ fence.",
+          "en": "The function does not wait for the GPU. To find out whether the work is done, wait for the fence."
         }
       },
       {
         "text": {
-          "vi": "Ảnh đã nằm trong buffer"
+          "vi": "Ảnh đã nằm trong buffer",
+          "en": "The image is already in the buffer"
         },
         "explanation": {
-          "vi": "Việc copy cũng là một lệnh trong command buffer, và có thể chưa chạy."
+          "vi": "Việc copy cũng là một lệnh trong command buffer, và có thể chưa chạy.",
+          "en": "The copy is also a command in the command buffer, and may not have run yet."
         }
       },
       {
         "text": {
-          "vi": "Công việc đã được gửi vào queue"
+          "vi": "Công việc đã được gửi vào queue",
+          "en": "The work has been sent to the queue"
         },
         "correct": true,
         "explanation": {
-          "vi": "Chỉ có vậy. GPU có thể chưa bắt đầu, đang chạy hoặc đã xong."
+          "vi": "Chỉ có vậy. GPU có thể chưa bắt đầu, đang chạy hoặc đã xong.",
+          "en": "That is all. The GPU may not have started, may be working, or may be done."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Chương trình chờ một fence chưa từng được đưa vào lần submit nào. Chuyện gì xảy ra?"
+      "vi": "Chương trình chờ một fence chưa từng được đưa vào lần submit nào. Chuyện gì xảy ra?",
+      "en": "A program waits for a fence that was never part of any submit. What happens?"
     },
     "choices": [
       {
         "text": {
-          "vi": "`vkWaitForFences` trả về ngay"
+          "vi": "`vkWaitForFences` trả về ngay",
+          "en": "`vkWaitForFences` returns at once"
         },
         "explanation": {
-          "vi": "Fence mới tạo ở trạng thái chưa signal, nên lệnh chờ phải đợi."
+          "vi": "Fence mới tạo ở trạng thái chưa signal, nên lệnh chờ phải đợi.",
+          "en": "A new fence is not signaled, so the call has to wait."
         }
       },
       {
         "text": {
-          "vi": "Chương trình đứng chờ mãi"
+          "vi": "Chương trình đứng chờ mãi",
+          "en": "The program waits forever"
         },
         "correct": true,
         "explanation": {
-          "vi": "Không có việc nào signal fence này. Khi bấm Run, bạn sẽ thấy kết quả là chạy quá thời gian."
+          "vi": "Không có việc nào signal fence này. Khi bấm Run, bạn sẽ thấy kết quả là chạy quá thời gian.",
+          "en": "Nothing will ever signal this fence. When you press Run, the result says that it took too long."
         }
       }
     ]

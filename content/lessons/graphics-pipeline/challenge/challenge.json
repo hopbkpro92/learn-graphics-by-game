@@ -13,7 +13,8 @@
     {
       "id": "formats",
       "title": {
-        "vi": "Pipeline biết format của image mà nó render vào"
+        "vi": "Pipeline biết format của image mà nó render vào",
+        "en": "The pipeline knows the format of the image it renders into"
       },
       "call": "vkCreateGraphicsPipelines",
       "args": {
@@ -32,7 +33,8 @@
     {
       "id": "draw",
       "title": {
-        "vi": "Tam giác được vẽ bằng một lệnh vkCmdDraw với 3 đỉnh"
+        "vi": "Tam giác được vẽ bằng một lệnh vkCmdDraw với 3 đỉnh",
+        "en": "The triangle is drawn by one vkCmdDraw with 3 vertices"
       },
       "call": "vkCmdDraw",
       "args": {
@@ -44,19 +46,24 @@
   ],
   "hints": [
     {
-      "vi": "Nếu ảnh chỉ có màu nền mà không có lỗi, hãy kiểm tra hai chỗ: `colorWriteMask` và lệnh vẽ."
+      "vi": "Nếu ảnh chỉ có màu nền mà không có lỗi, hãy kiểm tra hai chỗ: `colorWriteMask` và lệnh vẽ.",
+      "en": "If you see only the background color and no errors, check two places: `colorWriteMask` and the draw command."
     },
     {
-      "vi": "Topology cần dùng có trong Simulation, với tên đầy đủ bắt đầu bằng `VK_PRIMITIVE_TOPOLOGY_`. Bốn flag màu nối với nhau bằng `|`."
+      "vi": "Topology cần dùng có trong Simulation, với tên đầy đủ bắt đầu bằng `VK_PRIMITIVE_TOPOLOGY_`. Bốn flag màu nối với nhau bằng `|`.",
+      "en": "The topology you need appears in the Simulation. Its full name starts with `VK_PRIMITIVE_TOPOLOGY_`. Join the four color flags with `|`."
     },
     {
-      "vi": "Lệnh bind phải đứng trước lệnh vẽ, và cả hai nằm giữa `vkCmdBeginRendering` và `vkCmdEndRendering`. Với `formats`, số lượng là 1 và địa chỉ là `&FORMAT`."
+      "vi": "Lệnh bind phải đứng trước lệnh vẽ, và cả hai nằm giữa `vkCmdBeginRendering` và `vkCmdEndRendering`. Với `formats`, số lượng là 1 và địa chỉ là `&FORMAT`.",
+      "en": "Binding has to come before drawing, and both go between `vkCmdBeginRendering` and `vkCmdEndRendering`. In `formats`, the count is 1 and the address is `&FORMAT`."
     }
   ],
   "solutionNote": {
-    "vi": "Bốn chỗ này là bốn lý do hay gặp nhất khiến tam giác không hiện ra. `colorWriteMask` bằng 0 khó tìm nhất: giá trị đó hợp lệ nên validation không báo gì, chỉ là không có màu nào được ghi. Còn `formats` mà thiếu thì ảnh có thể vẫn đúng trên server này, nhưng pipeline không khớp với image nó render vào."
+    "vi": "Bốn chỗ này là bốn lý do hay gặp nhất khiến tam giác không hiện ra. `colorWriteMask` bằng 0 khó tìm nhất: giá trị đó hợp lệ nên validation không báo gì, chỉ là không có màu nào được ghi. Còn `formats` mà thiếu thì ảnh có thể vẫn đúng trên server này, nhưng pipeline không khớp với image nó render vào.",
+    "en": "These four places are the four most common reasons why a triangle does not appear. A `colorWriteMask` of 0 is the hardest to find: the value is valid, so validation says nothing, and no color is written. Without `formats`, the image may still be right on this server, but the pipeline does not match the image it renders into."
   },
   "passedNote": {
-    "vi": "Bạn vừa tự vẽ tam giác đầu tiên bằng Vulkan. Từ device, image, command buffer, barrier, shader đến pipeline, phần chính của mỗi bước là do bạn viết. Đây là thành phẩm của Milestone A."
+    "vi": "Bạn vừa tự vẽ tam giác đầu tiên bằng Vulkan. Từ device, image, command buffer, barrier, shader đến pipeline, phần chính của mỗi bước là do bạn viết. Đây là thành phẩm của Milestone A.",
+    "en": "You have just drawn your first triangle with Vulkan. From the device, image, command buffer, barriers and shaders to the pipeline, you wrote the main part of every step. This is what Milestone A was leading to."
   }
 }

@@ -12,7 +12,8 @@
     {
       "id": "submit",
       "title": {
-        "vi": "Command buffer được gửi lên queue"
+        "vi": "Command buffer được gửi lên queue",
+        "en": "The command buffer is sent to the queue"
       },
       "call": "vkQueueSubmit2",
       "args": {
@@ -28,16 +29,20 @@
   ],
   "hints": [
     {
-      "vi": "Màu chỉ được dùng khi `loadOp` là `VK_ATTACHMENT_LOAD_OP_CLEAR`. Trường màu viết giống Lesson 1: `{{red, green, blue, alpha}}`."
+      "vi": "Màu chỉ được dùng khi `loadOp` là `VK_ATTACHMENT_LOAD_OP_CLEAR`. Trường màu viết giống Lesson 1: `{{red, green, blue, alpha}}`.",
+      "en": "The color is used only when `loadOp` is `VK_ATTACHMENT_LOAD_OP_CLEAR`. Write the color the same way as in Lesson 1: `{{red, green, blue, alpha}}`."
     },
     {
-      "vi": "Nếu Run báo chạy quá thời gian, CPU đang chờ một fence không ai signal. Hãy xem tham số cuối của `vkQueueSubmit2`."
+      "vi": "Nếu Run báo chạy quá thời gian, CPU đang chờ một fence không ai signal. Hãy xem tham số cuối của `vkQueueSubmit2`.",
+      "en": "If the Run takes too long, the CPU is waiting for a fence that nobody signals. Look at the last argument of `vkQueueSubmit2`."
     },
     {
-      "vi": "Các chỗ `...` trong mẫu lần lượt là: `cmd`, địa chỉ của `cmdSubmit`, `fence`, và địa chỉ của `fence`."
+      "vi": "Các chỗ `...` trong mẫu lần lượt là: `cmd`, địa chỉ của `cmdSubmit`, `fence`, và địa chỉ của `fence`.",
+      "en": "The `...` in the pattern are, in order: `cmd`, the address of `cmdSubmit`, `fence`, and the address of `fence`."
     }
   ],
   "solutionNote": {
-    "vi": "Lần render này không vẽ gì, nhưng `loadOp` đã ghi màu cam lên cả image. `fence` nằm trong lần submit, nên GPU signal nó khi mọi lệnh đã xong. Bỏ `vkWaitForFences` thì ảnh có thể vẫn đúng trên máy này, nhưng chương trình đọc buffer và hủy các đối tượng khi GPU có thể còn đang dùng."
+    "vi": "Lần render này không vẽ gì, nhưng `loadOp` đã ghi màu cam lên cả image. `fence` nằm trong lần submit, nên GPU signal nó khi mọi lệnh đã xong. Bỏ `vkWaitForFences` thì ảnh có thể vẫn đúng trên máy này, nhưng chương trình đọc buffer và hủy các đối tượng khi GPU có thể còn đang dùng.",
+    "en": "This round of rendering draws nothing, but `loadOp` has already written orange to the whole image. `fence` is part of the submit, so the GPU signals it once every command is done. Without `vkWaitForFences` the image may still be right on this machine, but the program would read the buffer and destroy objects while the GPU may still be using them."
   }
 }

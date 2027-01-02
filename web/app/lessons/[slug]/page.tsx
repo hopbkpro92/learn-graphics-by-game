@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
+import remarkGfm from "remark-gfm";
 import { runsUntilSolution, type Progress } from "../../../server/progress.ts";
 import { CodeLines, highlight } from "../../highlight";
 import { currentProgress } from "../../current-progress";
@@ -55,7 +56,7 @@ export default async function LessonPage({ params }: Props) {
   ]);
   const own = progress?.get(slug);
   if (!lesson || !challenge) notFound();
-  const { default: Body } = await evaluate(lesson.body, jsxRuntime);
+  const { default: Body } = await evaluate(lesson.body, { ...jsxRuntime, remarkPlugins: [remarkGfm] });
   const components = {
     OpenGLComparison,
     code: LessonCode,

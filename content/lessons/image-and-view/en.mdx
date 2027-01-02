@@ -1,0 +1,58 @@
+The GPU needs a place to write its result. That place is a `VkImage`. In Vulkan, getting a usable image takes three separate steps, plus one more to look at it.
+
+## Step 1: describe the image
+
+`vkCreateImage` only stores a description. The two most important fields are:
+
+- **`format`**: what each pixel is made of. `VK_FORMAT_R8G8B8A8_UNORM` means four channels, red, green, blue and alpha, with 8 bits each, read as numbers from 0 to 1.
+- **`usage`**: what the image will be used for. You have to declare **every** use up front, joined with `|`.
+
+| What you want to do | Usage |
+|---|---|
+| Render into the image | `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` |
+| Copy from the image to somewhere else | `VK_IMAGE_USAGE_TRANSFER_SRC_BIT` |
+| Read the image in a shader, as a texture | `VK_IMAGE_USAGE_SAMPLED_BIT` |
+
+Knowing this in advance, the driver can arrange the pixels in a suitable way.
+
+## Step 2: allocate memory
+
+A new image **has no memory**. `vkGetImageMemoryRequirements` tells you how many bytes it needs and which kinds of memory it can use. Then `vkAllocateMemory` allocates a block.
+
+## Step 3: bind the two together
+
+`vkBindImageMemory` connects the image to the block of memory, starting at a position in the block called `memoryOffset`.
+
+Why split this up? Allocating GPU memory is slow, and the number of allocations is limited. Games usually allocate a few very large blocks and place many images in each one. That only works when an image and its memory are two separate things.
+
+## Step 4: the image view
+
+Rendering does not use a `VkImage` directly. It goes through a `VkImageView`, which says which part of the image to look at, and in which format to read it. The view's format usually has to be the same as the image's.
+
+<ImageMemorySimulation />
+
+<OpenGLComparison>
+
+In OpenGL, one call does all three steps:
+
+```c
+glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, W, H);
+```
+
+The driver picks the kind of memory, allocates it, and guesses what you will use the texture for. If you later use it differently, the driver may have to rearrange it on the fly, and the game stutters.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: an image to render into
+
+Fix three places to get a 512 x 512 image that the next Lessons can use:
+
+1. The image has the format `VK_FORMAT_R8G8B8A8_UNORM`. It is used for two things: rendering into it, and copying out of it.
+2. Bind `imageMemory` to `image`, starting at byte 0. The function `vkBindImageMemory` takes the device, the image, the memory and the starting position, in that order. Wrap it in `VK(...)` like the other calls, so the program stops if something goes wrong.
+3. The view has the same format as the image.
+
+This Challenge does not produce an image on the page yet, because nothing is drawn. After a Run, look at the program output to see how many bytes the image needs.

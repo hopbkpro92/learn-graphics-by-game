@@ -1,6 +1,7 @@
 {
   "number": 3,
   "title": {
-    "vi": "Image và image view để render vào"
+    "vi": "Image và image view để render vào",
+    "en": "An image and an image view to render into"
   }
 }

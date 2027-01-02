@@ -56,20 +56,26 @@ test("a Simulation fits a narrow screen", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("every Simulation says it runs no Vulkan code, and fits a narrow screen at every step", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const { slug } of (await listLessons("vi")).filter(({ number }) => number < 900)) {
-    await page.goto(`/lessons/${slug}`, { waitUntil: "networkidle" });
-    const stage = page.locator(".simulation");
-    await expect(stage, slug).toContainText("không chạy code Vulkan");
-    const forward = stage.getByRole("button", { name: "Bước sau" });
-    for (let step = 0; step < 6; step++) {
-      expect(await stage.evaluate((element) => element.scrollWidth <= element.clientWidth), `${slug}, step ${step}`).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(320);
-      await forward.press("Enter");
+for (const { locale, note, next } of [
+  { locale: "vi", note: "không chạy code Vulkan", next: "Bước sau" },
+  { locale: "en", note: "does not run any Vulkan code", next: "Next step" },
+] as const) {
+  test(`every Simulation says it runs no Vulkan code, and fits a narrow screen at every step (${locale})`, async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: locale, domain: "localhost", path: "/" }]);
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const { slug } of (await listLessons(locale)).filter(({ number }) => number < 900)) {
+      await page.goto(`/lessons/${slug}`, { waitUntil: "networkidle" });
+      const stage = page.locator(".simulation");
+      await expect(stage, slug).toContainText(note);
+      const forward = stage.getByRole("button", { name: next });
+      for (let step = 0; step < 6; step++) {
+        expect(await stage.evaluate((element) => element.scrollWidth <= element.clientWidth), `${slug}, step ${step}`).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(320);
+        await forward.press("Enter");
+      }
     }
-  }
-});
+  });
+}
 
 test("leaving out the barrier shows what goes wrong", async ({ page }) => {
   await page.goto("/lessons/barrier-and-layout", { waitUntil: "networkidle" });

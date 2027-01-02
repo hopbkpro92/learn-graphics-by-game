@@ -1,51 +1,51 @@
 [
   {
-    "text": { "vi": "Chương trình vừa gọi `vkCmdBeginRendering`. Lúc này GPU đã bắt đầu render chưa?" },
+    "text": { "vi": "Chương trình vừa gọi `vkCmdBeginRendering`. Lúc này GPU đã bắt đầu render chưa?", "en": "The program has just called `vkCmdBeginRendering`. Has the GPU started rendering yet?" },
     "choices": [
       {
-        "text": { "vi": "Rồi, GPU chạy ngay khi lệnh được gọi" },
-        "explanation": { "vi": "Các lệnh `vkCmd...` chỉ được ghi vào command buffer. GPU chưa nhận được gì cho đến khi command buffer được submit." }
+        "text": { "vi": "Rồi, GPU chạy ngay khi lệnh được gọi", "en": "Yes, the GPU runs a command as soon as it is called" },
+        "explanation": { "vi": "Các lệnh `vkCmd...` chỉ được ghi vào command buffer. GPU chưa nhận được gì cho đến khi command buffer được submit.", "en": "`vkCmd...` commands are only recorded into the command buffer. The GPU receives nothing until the command buffer is submitted." }
       },
       {
-        "text": { "vi": "Chưa, lệnh mới chỉ được ghi vào command buffer" },
+        "text": { "vi": "Chưa, lệnh mới chỉ được ghi vào command buffer", "en": "No, the command has only been recorded into the command buffer" },
         "correct": true,
-        "explanation": { "vi": "GPU chỉ bắt đầu làm việc sau khi `vkQueueSubmit2` đưa command buffer vào queue." }
+        "explanation": { "vi": "GPU chỉ bắt đầu làm việc sau khi `vkQueueSubmit2` đưa command buffer vào queue.", "en": "The GPU starts working only after `vkQueueSubmit2` puts the command buffer into the queue." }
       },
       {
-        "text": { "vi": "Chưa, GPU chờ đến khi chương trình kết thúc" },
-        "explanation": { "vi": "Thời điểm bắt đầu không phụ thuộc vào lúc chương trình kết thúc. Việc submit mới là thứ đưa công việc đến GPU." }
+        "text": { "vi": "Chưa, GPU chờ đến khi chương trình kết thúc", "en": "No, the GPU waits until the program ends" },
+        "explanation": { "vi": "Thời điểm bắt đầu không phụ thuộc vào lúc chương trình kết thúc. Việc submit mới là thứ đưa công việc đến GPU.", "en": "The start does not depend on when the program ends. Submitting is what brings the work to the GPU." }
       }
     ]
   },
   {
-    "text": { "vi": "Vì sao chương trình phải chờ fence trước khi đọc ảnh?" },
+    "text": { "vi": "Vì sao chương trình phải chờ fence trước khi đọc ảnh?", "en": "Why must the program wait for the fence before it reads the image?" },
     "choices": [
       {
-        "text": { "vi": "Vì CPU chạy tiếp ngay sau khi submit, có thể trước khi GPU làm xong" },
+        "text": { "vi": "Vì CPU chạy tiếp ngay sau khi submit, có thể trước khi GPU làm xong", "en": "Because the CPU goes on right after submitting, perhaps before the GPU is done" },
         "correct": true,
-        "explanation": { "vi": "CPU và GPU chạy song song. Fence là cách GPU báo cho CPU biết công việc đã xong." }
+        "explanation": { "vi": "CPU và GPU chạy song song. Fence là cách GPU báo cho CPU biết công việc đã xong.", "en": "The CPU and the GPU run in parallel. A fence is how the GPU tells the CPU that the work is finished." }
       },
       {
-        "text": { "vi": "Vì fence chép ảnh từ GPU về CPU" },
-        "explanation": { "vi": "Fence chỉ là tín hiệu báo đã xong. Việc chép ảnh do lệnh `vkCmdCopyImageToBuffer` làm." }
+        "text": { "vi": "Vì fence chép ảnh từ GPU về CPU", "en": "Because the fence copies the image from the GPU to the CPU" },
+        "explanation": { "vi": "Fence chỉ là tín hiệu báo đã xong. Việc chép ảnh do lệnh `vkCmdCopyImageToBuffer` làm.", "en": "A fence is only a signal that says the work is done. The copying is done by `vkCmdCopyImageToBuffer`." }
       },
       {
-        "text": { "vi": "Vì mỗi lệnh `vkCmd...` cần một fence riêng" },
-        "explanation": { "vi": "Một fence báo cho cả lần submit, không phải cho từng lệnh." }
+        "text": { "vi": "Vì mỗi lệnh `vkCmd...` cần một fence riêng", "en": "Because every `vkCmd...` command needs its own fence" },
+        "explanation": { "vi": "Một fence báo cho cả lần submit, không phải cho từng lệnh.", "en": "One fence stands for a whole submit, not for each command." }
       }
     ]
   },
   {
-    "text": { "vi": "Một Run cho ảnh đúng nhưng có lỗi validation. Điều nào đúng?" },
+    "text": { "vi": "Một Run cho ảnh đúng nhưng có lỗi validation. Điều nào đúng?", "en": "A Run gives the right image but has validation errors. Which is true?" },
     "choices": [
       {
-        "text": { "vi": "Code đã đúng, vì ảnh là thứ người dùng nhìn thấy" },
-        "explanation": { "vi": "Chương trình dùng sai Vulkan vẫn có thể cho ảnh đúng nhờ may mắn, rồi hỏng trên GPU hoặc driver khác." }
+        "text": { "vi": "Code đã đúng, vì ảnh là thứ người dùng nhìn thấy", "en": "The code is right, because the image is what people see" },
+        "explanation": { "vi": "Chương trình dùng sai Vulkan vẫn có thể cho ảnh đúng nhờ may mắn, rồi hỏng trên GPU hoặc driver khác.", "en": "A program that misuses Vulkan can still give the right image by luck, and then break on another GPU or driver." }
       },
       {
-        "text": { "vi": "Code vẫn sai, và có thể cho ảnh khác trên máy khác" },
+        "text": { "vi": "Code vẫn sai, và có thể cho ảnh khác trên máy khác", "en": "The code is still wrong, and may give a different image on another machine" },
         "correct": true,
-        "explanation": { "vi": "Khi vi phạm quy định, Vulkan không đảm bảo kết quả nữa. Vì vậy Challenge chỉ đạt khi không có lỗi validation." }
+        "explanation": { "vi": "Khi vi phạm quy định, Vulkan không đảm bảo kết quả nữa. Vì vậy Challenge chỉ đạt khi không có lỗi validation.", "en": "Once the rules are broken, Vulkan no longer guarantees the result. That is why a Challenge passes only without validation errors." }
       }
     ]
   }

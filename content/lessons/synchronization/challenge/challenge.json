@@ -13,7 +13,8 @@
     {
       "id": "signal",
       "title": {
-        "vi": "Lần submit render signal một semaphore"
+        "vi": "Lần submit render signal một semaphore",
+        "en": "The submit that renders signals a semaphore"
       },
       "call": "vkQueueSubmit2",
       "args": {
@@ -29,7 +30,8 @@
     {
       "id": "wait",
       "title": {
-        "vi": "Lần submit copy chờ một semaphore"
+        "vi": "Lần submit copy chờ một semaphore",
+        "en": "The submit that copies waits for a semaphore"
       },
       "call": "vkQueueSubmit2",
       "args": {
@@ -45,16 +47,20 @@
   ],
   "hints": [
     {
-      "vi": "Cả hai struct dùng chung một semaphore là `renderFinished`. Chúng chỉ khác nhau ở `stageMask` và ở lần submit mà chúng thuộc về."
+      "vi": "Cả hai struct dùng chung một semaphore là `renderFinished`. Chúng chỉ khác nhau ở `stageMask` và ở lần submit mà chúng thuộc về.",
+      "en": "Both structs use the same semaphore, `renderFinished`. They differ only in their `stageMask` and in the submit they belong to."
     },
     {
-      "vi": "Nếu đã chờ mà vẫn còn `SYNC-HAZARD`, hãy xem `stageMask` của bên chờ. Nó phải là stage của việc **đứng lại chờ**, không phải của việc được chờ."
+      "vi": "Nếu đã chờ mà vẫn còn `SYNC-HAZARD`, hãy xem `stageMask` của bên chờ. Nó phải là stage của việc **đứng lại chờ**, không phải của việc được chờ.",
+      "en": "If the submit already waits and there is still a `SYNC-HAZARD`, look at the `stageMask` of the waiting side. It must be the stage that **stops and waits**, not the stage it waits for."
     },
     {
-      "vi": "Bên signal dùng `VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT`, bên chờ dùng `VK_PIPELINE_STAGE_2_COPY_BIT`."
+      "vi": "Bên signal dùng `VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT`, bên chờ dùng `VK_PIPELINE_STAGE_2_COPY_BIT`.",
+      "en": "The signaling side uses `VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT`, and the waiting side uses `VK_PIPELINE_STAGE_2_COPY_BIT`."
     }
   ],
   "solutionNote": {
-    "vi": "Semaphore tạo ra thứ tự giữa hai lần submit: render ghi màu xong, rồi copy mới bắt đầu. Stage ở bên chờ là `COPY` vì cả lệnh đổi layout lẫn lệnh copy đều nằm ở đó. Nếu chờ ở `COLOR_ATTACHMENT_OUTPUT`, lần submit thứ hai không có việc gì ở stage này, nên phần copy vẫn chạy trước."
+    "vi": "Semaphore tạo ra thứ tự giữa hai lần submit: render ghi màu xong, rồi copy mới bắt đầu. Stage ở bên chờ là `COPY` vì cả lệnh đổi layout lẫn lệnh copy đều nằm ở đó. Nếu chờ ở `COLOR_ATTACHMENT_OUTPUT`, lần submit thứ hai không có việc gì ở stage này, nên phần copy vẫn chạy trước.",
+    "en": "The semaphore puts the two submits in order: rendering finishes writing color, and only then does the copy begin. The waiting stage is `COPY` because both the layout change and the copy happen there. Waiting at `COLOR_ATTACHMENT_OUTPUT` would not help: the second submit has no work at that stage, so the copy would still run early."
   }
 }

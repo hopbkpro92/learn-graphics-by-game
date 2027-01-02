@@ -1,96 +1,117 @@
 [
   {
     "text": {
-      "vi": "CPU muốn ghi lại command buffer của frame trước. Nó cần chờ gì?"
+      "vi": "CPU muốn ghi lại command buffer của frame trước. Nó cần chờ gì?",
+      "en": "The CPU wants to record the previous frame's command buffer again. What does it have to wait for?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Fence của lần submit đó"
+          "vi": "Fence của lần submit đó",
+          "en": "The fence of that submit"
         },
         "correct": true,
         "explanation": {
-          "vi": "Fence cho CPU biết GPU đã dùng xong command buffer."
+          "vi": "Fence cho CPU biết GPU đã dùng xong command buffer.",
+          "en": "The fence tells the CPU that the GPU is done with the command buffer."
         }
       },
       {
         "text": {
-          "vi": "Semaphore `renderFinished`"
+          "vi": "Semaphore `renderFinished`",
+          "en": "The semaphore `renderFinished`"
         },
         "explanation": {
-          "vi": "Semaphore này để present chờ. CPU không chờ được nó."
+          "vi": "Semaphore này để present chờ. CPU không chờ được nó.",
+          "en": "That semaphore is for presenting to wait on. The CPU cannot wait for it."
         }
       },
       {
         "text": {
-          "vi": "Một barrier"
+          "vi": "Một barrier",
+          "en": "A barrier"
         },
         "explanation": {
-          "vi": "Barrier chỉ xếp thứ tự các lệnh trên GPU. CPU không chờ barrier."
+          "vi": "Barrier chỉ xếp thứ tự các lệnh trên GPU. CPU không chờ barrier.",
+          "en": "A barrier only puts commands on the GPU in order. The CPU does not wait for barriers."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Present không chờ `renderFinished`. Người chơi có thể thấy gì?"
+      "vi": "Present không chờ `renderFinished`. Người chơi có thể thấy gì?",
+      "en": "Presenting does not wait for `renderFinished`. What might the player see?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Game chạy chậm hơn"
+          "vi": "Game chạy chậm hơn",
+          "en": "The game runs slower"
         },
         "explanation": {
-          "vi": "Bỏ việc chờ không làm chậm đi. Vấn đề là thứ hiện lên màn hình."
+          "vi": "Bỏ việc chờ không làm chậm đi. Vấn đề là thứ hiện lên màn hình.",
+          "en": "Leaving out the wait does not slow anything down. The problem is what appears on the screen."
         }
       },
       {
         "text": {
-          "vi": "Ảnh vẽ dở, lúc có lúc không"
+          "vi": "Ảnh vẽ dở, lúc có lúc không",
+          "en": "Half-drawn images, now and then"
         },
         "correct": true,
         "explanation": {
-          "vi": "Màn hình có thể đọc image khi GPU chưa vẽ xong. Trên máy nhanh, lỗi này có thể không bao giờ lộ ra."
+          "vi": "Màn hình có thể đọc image khi GPU chưa vẽ xong. Trên máy nhanh, lỗi này có thể không bao giờ lộ ra.",
+          "en": "The screen may read the image before the GPU has finished it. On a fast machine, this mistake may never show."
         }
       },
       {
         "text": {
-          "vi": "Luôn luôn là màn hình đen"
+          "vi": "Luôn luôn là màn hình đen",
+          "en": "Always a black screen"
         },
         "explanation": {
-          "vi": "Kết quả không đoán trước được, và thường trông vẫn đúng."
+          "vi": "Kết quả không đoán trước được, và thường trông vẫn đúng.",
+          "en": "The result is unpredictable, and often still looks right."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Vì sao Run trên trang này không dùng swapchain thật?"
+      "vi": "Vì sao Run trên trang này không dùng swapchain thật?",
+      "en": "Why does a Run on this page not use a real swapchain?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Vì server không có màn hình hay cửa sổ để present"
+          "vi": "Vì server không có màn hình hay cửa sổ để present",
+          "en": "Because the server has no screen or window to present to"
         },
         "correct": true,
         "explanation": {
-          "vi": "Chương trình render vào image thường, rồi copy ra để gửi về cho bạn."
+          "vi": "Chương trình render vào image thường, rồi copy ra để gửi về cho bạn.",
+          "en": "The program renders into an ordinary image, then copies it out to send it back to you."
         }
       },
       {
         "text": {
-          "vi": "Vì swapchain không dùng được với dynamic rendering"
+          "vi": "Vì swapchain không dùng được với dynamic rendering",
+          "en": "Because a swapchain does not work with dynamic rendering"
         },
         "explanation": {
-          "vi": "Hai thứ dùng chung với nhau bình thường, và bạn sẽ làm vậy ở Milestone B."
+          "vi": "Hai thứ dùng chung với nhau bình thường, và bạn sẽ làm vậy ở Milestone B.",
+          "en": "The two work together without trouble, and you will do just that in Milestone B."
         }
       },
       {
         "text": {
-          "vi": "Vì swapchain chỉ có trong OpenGL"
+          "vi": "Vì swapchain chỉ có trong OpenGL",
+          "en": "Because only OpenGL has a swapchain"
         },
         "explanation": {
-          "vi": "Swapchain của Vulkan nằm trong extension `VK_KHR_swapchain`."
+          "vi": "Swapchain của Vulkan nằm trong extension `VK_KHR_swapchain`.",
+          "en": "Vulkan's swapchain is in the extension `VK_KHR_swapchain`."
         }
       }
     ]

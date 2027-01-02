@@ -2,11 +2,12 @@
   "files": ["main.cpp"],
   "image": { "width": 512, "height": 512, "channelTolerance": 8, "maxDifferentRatio": 0.001 },
   "hints": [
-    { "vi": "Bốn số trong `clearColor` lần lượt là red, green, blue và alpha." },
-    { "vi": "Số `0.0` là không có màu đó, `1.0` là sáng nhất. Ảnh đang màu đen vì ba số đầu đều là `0.0f`." },
-    { "vi": "Thay ba số đầu bằng ba giá trị trong đề bài, theo đúng thứ tự. Giữ chữ `f` ở cuối mỗi số, và đừng đổi số thứ tư." }
+    { "vi": "Bốn số trong `clearColor` lần lượt là red, green, blue và alpha.", "en": "The four numbers in `clearColor` are red, green, blue and alpha, in that order." },
+    { "vi": "Số `0.0` là không có màu đó, `1.0` là sáng nhất. Ảnh đang màu đen vì ba số đầu đều là `0.0f`.", "en": "`0.0` means none of that color, `1.0` means the brightest. The image is black because the first three numbers are all `0.0f`." },
+    { "vi": "Thay ba số đầu bằng ba giá trị trong đề bài, theo đúng thứ tự. Giữ chữ `f` ở cuối mỗi số, và đừng đổi số thứ tư.", "en": "Replace the first three numbers with the three values from the task, in the same order. Keep the `f` at the end of each number, and leave the fourth one alone." }
   ],
   "solutionNote": {
-    "vi": "Chỉ ba số đầu thay đổi. Màu này được dùng khi render bắt đầu, vì `loadOp` của attachment là `VK_ATTACHMENT_LOAD_OP_CLEAR`: GPU xóa cả ảnh thành `clearColor` trước khi vẽ bất cứ thứ gì."
+    "vi": "Chỉ ba số đầu thay đổi. Màu này được dùng khi render bắt đầu, vì `loadOp` của attachment là `VK_ATTACHMENT_LOAD_OP_CLEAR`: GPU xóa cả ảnh thành `clearColor` trước khi vẽ bất cứ thứ gì.",
+    "en": "Only the first three numbers change. The color is used when rendering begins, because the attachment's `loadOp` is `VK_ATTACHMENT_LOAD_OP_CLEAR`: the GPU clears the whole image to `clearColor` before it draws anything."
   }
 }

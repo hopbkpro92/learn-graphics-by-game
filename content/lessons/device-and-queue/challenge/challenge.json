@@ -7,7 +7,8 @@
     {
       "id": "dynamic-rendering",
       "title": {
-        "vi": "Device bật dynamicRendering"
+        "vi": "Device bật dynamicRendering",
+        "en": "The device turns on dynamicRendering"
       },
       "call": "vkCreateDevice",
       "args": {
@@ -21,7 +22,8 @@
     {
       "id": "synchronization2",
       "title": {
-        "vi": "Device bật synchronization2"
+        "vi": "Device bật synchronization2",
+        "en": "The device turns on synchronization2"
       },
       "call": "vkCreateDevice",
       "args": {
@@ -35,16 +37,20 @@
   ],
   "hints": [
     {
-      "vi": "`queueFlags` chứa nhiều flag trong cùng một số. Toán tử `&` cho biết một flag có nằm trong đó hay không."
+      "vi": "`queueFlags` chứa nhiều flag trong cùng một số. Toán tử `&` cho biết một flag có nằm trong đó hay không.",
+      "en": "`queueFlags` holds many flags in a single number. The operator `&` tells you whether one flag is among them."
     },
     {
-      "vi": "Lệnh vẽ cần đúng một flag là `VK_QUEUE_GRAPHICS_BIT`. Với feature, chương trình đã có sẵn struct `features`, bạn chỉ cần bật hai trường của nó."
+      "vi": "Lệnh vẽ cần đúng một flag là `VK_QUEUE_GRAPHICS_BIT`. Với feature, chương trình đã có sẵn struct `features`, bạn chỉ cần bật hai trường của nó.",
+      "en": "Drawing needs exactly one flag, `VK_QUEUE_GRAPHICS_BIT`. For the features, the struct `features` is already there, and you only have to turn on two of its fields."
     },
     {
-      "vi": "Bật hai trường vẫn chưa đủ: `vkCreateDevice` chỉ nhìn thấy `deviceInfo`. Hãy cho `deviceInfo.pNext` trỏ đến `features`."
+      "vi": "Bật hai trường vẫn chưa đủ: `vkCreateDevice` chỉ nhìn thấy `deviceInfo`. Hãy cho `deviceInfo.pNext` trỏ đến `features`.",
+      "en": "Turning on the two fields is not enough: `vkCreateDevice` only sees `deviceInfo`. Make `deviceInfo.pNext` point to `features`."
     }
   ],
   "solutionNote": {
-    "vi": "Phép `&` giữ lại riêng bit graphics, và kết quả khác 0 nghĩa là family vẽ được. Hai feature chỉ có tác dụng khi `features` nằm trong chuỗi `pNext` của `deviceInfo`. Thiếu dòng đó, device vẫn được tạo, nhưng không feature nào được bật."
+    "vi": "Phép `&` giữ lại riêng bit graphics, và kết quả khác 0 nghĩa là family vẽ được. Hai feature chỉ có tác dụng khi `features` nằm trong chuỗi `pNext` của `deviceInfo`. Thiếu dòng đó, device vẫn được tạo, nhưng không feature nào được bật.",
+    "en": "The `&` keeps only the graphics bit, and anything other than 0 means that the family can draw. The two features take effect only when `features` is in the `pNext` chain of `deviceInfo`. Without that line the device is still created, but with no feature turned on."
   }
 }

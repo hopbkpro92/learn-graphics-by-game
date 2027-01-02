@@ -1,88 +1,107 @@
 [
   {
     "text": {
-      "vi": "Ảnh 512 x 512, một tam giác phủ kín ảnh. Mỗi shader chạy khoảng bao nhiêu lần?"
+      "vi": "Ảnh 512 x 512, một tam giác phủ kín ảnh. Mỗi shader chạy khoảng bao nhiêu lần?",
+      "en": "The image is 512 x 512, and one triangle covers all of it. Roughly how many times does each shader run?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Vertex shader 3 lần, fragment shader khoảng 262.000 lần"
+          "vi": "Vertex shader 3 lần, fragment shader khoảng 262.000 lần",
+          "en": "The vertex shader 3 times, the fragment shader about 262,000 times"
         },
         "correct": true,
         "explanation": {
-          "vi": "Ba đỉnh, và 512 x 512 pixel. Vì vậy việc nặng nên đặt ở vertex shader nếu được."
+          "vi": "Ba đỉnh, và 512 x 512 pixel. Vì vậy việc nặng nên đặt ở vertex shader nếu được.",
+          "en": "Three vertices, and 512 x 512 pixels. That is why heavy work belongs in the vertex shader when possible."
         }
       },
       {
         "text": {
-          "vi": "Mỗi shader một lần"
+          "vi": "Mỗi shader một lần",
+          "en": "Each shader once"
         },
         "explanation": {
-          "vi": "Shader không chạy một lần cho cả ảnh. Nó chạy riêng cho từng đỉnh hoặc từng pixel."
+          "vi": "Shader không chạy một lần cho cả ảnh. Nó chạy riêng cho từng đỉnh hoặc từng pixel.",
+          "en": "A shader does not run once for the whole image. It runs separately for every vertex or every pixel."
         }
       },
       {
         "text": {
-          "vi": "Cả hai đều khoảng 262.000 lần"
+          "vi": "Cả hai đều khoảng 262.000 lần",
+          "en": "Both about 262,000 times"
         },
         "explanation": {
-          "vi": "Chỉ fragment shader chạy theo pixel. Vertex shader chạy theo đỉnh."
+          "vi": "Chỉ fragment shader chạy theo pixel. Vertex shader chạy theo đỉnh.",
+          "en": "Only the fragment shader runs per pixel. The vertex shader runs per vertex."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Vertex shader trả về `uv.y` là 0 ở đỉnh trên và 1 ở đỉnh dưới. Một pixel ở chính giữa hai đỉnh đó nhận `uv.y` bằng bao nhiêu?"
+      "vi": "Vertex shader trả về `uv.y` là 0 ở đỉnh trên và 1 ở đỉnh dưới. Một pixel ở chính giữa hai đỉnh đó nhận `uv.y` bằng bao nhiêu?",
+      "en": "The vertex shader returns a `uv.y` of 0 at the top vertex and 1 at the bottom vertex. What `uv.y` does a pixel halfway between them receive?"
     },
     "choices": [
       {
         "text": {
-          "vi": "0 hoặc 1, tùy đỉnh nào gần hơn"
+          "vi": "0 hoặc 1, tùy đỉnh nào gần hơn",
+          "en": "0 or 1, whichever vertex is closer"
         },
         "explanation": {
-          "vi": "GPU không chọn một đỉnh, nó pha trộn theo khoảng cách."
+          "vi": "GPU không chọn một đỉnh, nó pha trộn theo khoảng cách.",
+          "en": "The GPU does not pick one vertex. It mixes the values according to distance."
         }
       },
       {
         "text": {
-          "vi": "Khoảng 0,5"
+          "vi": "Khoảng 0,5",
+          "en": "About 0.5"
         },
         "correct": true,
         "explanation": {
-          "vi": "Giá trị giữa các đỉnh được nội suy."
+          "vi": "Giá trị giữa các đỉnh được nội suy.",
+          "en": "Values between the vertices are interpolated."
         }
       },
       {
         "text": {
-          "vi": "Không có giá trị, phải tự tính"
+          "vi": "Không có giá trị, phải tự tính",
+          "en": "None, you have to compute it yourself"
         },
         "explanation": {
-          "vi": "GPU nội suy sẵn trước khi fragment shader chạy."
+          "vi": "GPU nội suy sẵn trước khi fragment shader chạy.",
+          "en": "The GPU interpolates it before the fragment shader runs."
         }
       }
     ]
   },
   {
     "text": {
-      "vi": "Trong Vulkan, đỉnh có vị trí `(0, 1)` nằm ở đâu?"
+      "vi": "Trong Vulkan, đỉnh có vị trí `(0, 1)` nằm ở đâu?",
+      "en": "In Vulkan, where is a vertex with the position `(0, 1)`?"
     },
     "choices": [
       {
         "text": {
-          "vi": "Giữa cạnh trên"
+          "vi": "Giữa cạnh trên",
+          "en": "In the middle of the top edge"
         },
         "explanation": {
-          "vi": "Đó là quy ước của OpenGL. Trong Vulkan, y tăng dần xuống dưới."
+          "vi": "Đó là quy ước của OpenGL. Trong Vulkan, y tăng dần xuống dưới.",
+          "en": "That is the OpenGL convention. In Vulkan, y grows downwards."
         }
       },
       {
         "text": {
-          "vi": "Giữa cạnh dưới"
+          "vi": "Giữa cạnh dưới",
+          "en": "In the middle of the bottom edge"
         },
         "correct": true,
         "explanation": {
-          "vi": "x = 0 là chính giữa, y = 1 là cạnh dưới."
+          "vi": "x = 0 là chính giữa, y = 1 là cạnh dưới.",
+          "en": "x = 0 is the center, and y = 1 is the bottom edge."
         }
       }
     ]
