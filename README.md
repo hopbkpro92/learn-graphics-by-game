@@ -2,7 +2,7 @@
 
 Trang web tương tác dạy Vulkan cho người đã biết C++ cơ bản. Learner sửa code Vulkan ngay trên trình duyệt, bấm Run, và nhận lại ảnh cùng các lỗi validation từ chương trình chạy thật trên server.
 
-Thuật ngữ nằm trong [CONTEXT.md](CONTEXT.md), các quyết định kiến trúc nằm trong [docs/adr](docs/adr).
+Kiến trúc hệ thống nằm trong [docs/architecture.md](docs/architecture.md), lý do của các quyết định lớn nằm trong [docs/adr](docs/adr), thuật ngữ nằm trong [CONTEXT.md](CONTEXT.md).
 
 ## Khởi động
 
