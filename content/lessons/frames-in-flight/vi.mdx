@@ -1,0 +1,63 @@
+Từ trước đến giờ, mỗi chương trình vẽ đúng một ảnh. Giờ khối hộp bắt đầu xoay: 30 frame, và CPU không đứng chờ GPU sau từng frame.
+
+## Vì sao `submitAndWait` quá chậm
+
+Trong một frame, CPU chuẩn bị dữ liệu và ghi lệnh, rồi GPU render. Với `submitAndWait`, hai bên thay phiên nhau: GPU nghỉ khi CPU ghi, CPU nghỉ khi GPU render.
+
+Nếu CPU cần 6 ms và GPU cần 10 ms, mỗi frame tốn 16 ms. Nhưng CPU có thể ghi frame sau trong lúc GPU render frame trước. Khi đó mỗi frame chỉ còn 10 ms.
+
+Số frame đang được xử lý cùng lúc gọi là **frames in flight**. Hầu hết game dùng 2.
+
+<FramesInFlightSimulation />
+
+## Không được ghi đè thứ GPU đang đọc
+
+Khi CPU chuẩn bị frame 1, GPU có thể vẫn đang đọc uniform buffer của frame 0. Ghi đè lên nó thì camera của frame 0 thay đổi giữa chừng.
+
+Vì vậy, mỗi thứ **bị ghi ở mỗi frame** cần một bản cho từng frame in flight:
+
+| Mỗi frame một bản | Dùng chung |
+|---|---|
+| Command buffer, fence | Pipeline và layout |
+| Uniform buffer và descriptor set của nó | Vertex buffer và index buffer |
+| Ảnh màu và depth buffer | Texture và sampler |
+
+Trong code, chúng nằm trong struct `Frame`. Các ảnh luân phiên dùng `frames[0]`, `frames[1]`, `frames[0]`, …
+
+## Fence cho biết lúc nào dùng lại được
+
+Frame 2 dùng lại tài nguyên của frame 0. Trước khi động vào chúng, CPU chờ **fence** mà lần submit của frame 0 signal. Nếu GPU đã xong, CPU đi tiếp ngay.
+
+Hai chi tiết dễ quên:
+
+- Fence không tự quay về trạng thái chưa signal. Bạn gọi `vkResetFences` sau khi chờ.
+- Ở frame đầu tiên chưa có gì để chờ. Vì vậy `createFrame` tạo fence ở trạng thái **đã signal**, nếu không thì CPU chờ mãi.
+
+Command pool cũng có thêm `RESET_COMMAND_BUFFER_BIT`, để ghi lại từng command buffer.
+
+## Nhiều hơn có tốt hơn không?
+
+Hãy thử 3 frame in flight trong Simulation. Tốc độ không tăng khi GPU đã bận suốt, nhưng **độ trễ** tăng: ảnh hiện ra phản ánh thao tác của người chơi từ lâu hơn trước.
+
+<OpenGLComparison>
+
+Trong OpenGL, driver tự xếp vài frame vào hàng đợi. Khi bạn ghi đè một buffer đang được đọc, driver âm thầm tạo bản sao, hoặc dừng CPU lại để chờ.
+
+Trong Vulkan, bạn chọn số frame, và bạn lo việc không ghi đè.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: khối hộp xoay
+
+Hãy viết trọn hàm `drawFrame` trong `main.cpp`. Hàm này vẽ một frame bằng tài nguyên của `frame`:
+
+1. Chờ fence `frame.finished`, rồi reset nó.
+2. Dùng `fill` để ghi `Scene{createViewProjection(frameNumber)}` vào `frame.scene`.
+3. Gọi `recordFrame`.
+4. Submit `frame.cmd` bằng `vkQueueSubmit2`, và để nó signal `frame.finished`.
+
+Chuyển động tính từ `frameNumber`, không từ đồng hồ, nên mỗi lần Run cho kết quả giống nhau. Kết quả là một đoạn hoạt hình; bạn có thể dừng và kéo đến từng frame.

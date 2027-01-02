@@ -1,0 +1,63 @@
+So far, each program has drawn exactly one image. Now the cube starts to turn: 30 frames, and the CPU does not stand still after each one to wait for the GPU.
+
+## Why `submitAndWait` is too slow
+
+In each frame, the CPU prepares data and records commands, and then the GPU renders. With `submitAndWait` they take turns: the GPU rests while the CPU records, and the CPU rests while the GPU renders.
+
+If the CPU needs 6 ms and the GPU 10 ms, each frame takes 16 ms. But the CPU can record the next frame while the GPU renders the last one. Then each frame takes only 10 ms.
+
+The number of frames being worked on at the same time is called **frames in flight**. Most games use 2.
+
+<FramesInFlightSimulation />
+
+## Do not overwrite what the GPU is reading
+
+While the CPU prepares frame 1, the GPU may still be reading the uniform buffer of frame 0. If you overwrite it, the camera of frame 0 changes halfway through.
+
+So everything that is **written in each frame** needs one copy for each frame in flight:
+
+| One per frame | Shared |
+|---|---|
+| Command buffer, fence | Pipeline and layout |
+| Uniform buffer and its descriptor set | Vertex buffer and index buffer |
+| Color image and depth buffer | Texture and sampler |
+
+In the code they are in the struct `Frame`. The images take turns with `frames[0]`, `frames[1]`, `frames[0]`, …
+
+## A fence tells when to reuse them
+
+Frame 2 reuses the resources of frame 0. Before touching them, the CPU waits for the **fence** that the submit of frame 0 signals. If the GPU has already finished, the CPU goes on at once.
+
+Two details are easy to forget:
+
+- A fence does not go back to unsignaled on its own. You call `vkResetFences` after the wait.
+- In the first frame there is nothing to wait for. So `createFrame` creates the fence **already signaled**, or the CPU would wait forever.
+
+The command pool also gets `RESET_COMMAND_BUFFER_BIT`, so that each command buffer can be recorded again.
+
+## Are more frames better?
+
+Try 3 frames in flight in the Simulation. It gets no faster once the GPU is always busy, but the **latency** grows: the image on the screen shows what the player did longer ago.
+
+<OpenGLComparison>
+
+In OpenGL, the driver queues a few frames by itself. When you overwrite a buffer that is being read, the driver quietly makes a copy, or stops the CPU to wait.
+
+In Vulkan you choose the number of frames, and you make sure that nothing is overwritten.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the turning cube
+
+Write the whole function `drawFrame` in `main.cpp`. It draws one picture with the resources of `frame`:
+
+1. Wait for the fence `frame.finished`, then reset it.
+2. Use `fill` to write `Scene{createViewProjection(frameNumber)}` into `frame.scene`.
+3. Call `recordFrame`.
+4. Submit `frame.cmd` with `vkQueueSubmit2`, and let it signal `frame.finished`.
+
+The motion comes from `frameNumber` and not from a clock, so each Run gives the same result. The result is an animation. You can stop it and drag to any frame.

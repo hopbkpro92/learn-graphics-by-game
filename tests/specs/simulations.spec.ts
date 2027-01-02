@@ -183,6 +183,18 @@ test("mipmaps bring the far floor closer to its real color", async ({ page }) =>
   expect(await error()).toBeGreaterThan(withMipmaps);
 });
 
+test("a second frame in flight saves time, and a third one only adds latency", async ({ page }) => {
+  await page.goto("/lessons/frames-in-flight", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const measured = async (inFlight: string) => {
+    await stage.getByRole("combobox", { name: "Frames in flight" }).selectOption({ label: inFlight });
+    return Promise.all([/^Thời gian mỗi frame/, /^Độ trễ/].map(async (name) => parseInt((await stage.getByRole("row", { name }).locator("td").textContent())!)));
+  };
+  expect(await measured("1")).toEqual([16, 16]);
+  expect(await measured("2")).toEqual([10, 20]);
+  expect(await measured("3")).toEqual([10, 30]);
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
