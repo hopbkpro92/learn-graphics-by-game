@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Vì sao các tia lửa vẫn cần kiểm tra depth, dù không ghi depth?",
+      "en": "The sparks do not write depth. Why do they still need the depth test?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Để tia ở sau thùng gỗ bị che",
+          "en": "So that sparks behind a crate are hidden"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Depth của cảnh đã có sẵn, nên mỗi pixel của tia lửa biết có vật rắn nào ở phía trước hay không.",
+          "en": "The depth of the scene is already there, so each pixel of a spark knows whether something solid is in front of it."
+        }
+      },
+      {
+        "text": {
+          "vi": "Để các tia che lẫn nhau đúng thứ tự",
+          "en": "So that the sparks hide each other in the right order"
+        },
+        "explanation": {
+          "vi": "Chúng không được che nhau, chúng cộng màu vào nhau.",
+          "en": "They must not hide each other. Their colors add up."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì Vulkan bắt buộc",
+          "en": "Because Vulkan requires it"
+        },
+        "explanation": {
+          "vi": "Không bắt buộc. Nếu tắt đi, lửa sẽ hiện xuyên qua thùng gỗ.",
+          "en": "It does not. Without the test, the fire would shine through crates."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Camera đi vòng quanh một billboard. Ảnh của nó thay đổi thế nào?",
+      "en": "The camera walks around a billboard. How does its picture change?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Hẹp dần rồi biến mất khi nhìn từ bên cạnh",
+          "en": "It gets narrow, and disappears when seen from the side"
+        },
+        "explanation": {
+          "vi": "Hình vuông cố định thì như vậy. Billboard được dựng lại theo hướng của camera trong mỗi frame.",
+          "en": "A fixed square does that. A billboard is built again in each frame, from the directions of the camera."
+        }
+      },
+      {
+        "text": {
+          "vi": "Gần như không đổi",
+          "en": "Hardly at all"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nó luôn quay mặt về phía camera. Điều đó hợp với tia lửa, vì nhìn từ đâu chúng cũng tròn.",
+          "en": "It always faces the camera. This suits sparks, which look round from everywhere."
+        }
+      },
+      {
+        "text": {
+          "vi": "Nó chỉ quay quanh trục đứng",
+          "en": "It only turns around the vertical axis"
+        },
+        "explanation": {
+          "vi": "Một số game làm vậy với cây cối. Ở đây ta dùng cả hướng phải và hướng lên của camera.",
+          "en": "Some games do this for trees. Here, you use both directions of the camera, right and up."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Không có vertex buffer. Vertex shader lấy vị trí từ đâu?",
+      "en": "There is no vertex buffer. Where does the vertex shader get the positions?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Từ push constants",
+          "en": "From the push constants"
+        },
+        "explanation": {
+          "vi": "Chúng chỉ chứa camera, và rất nhỏ. Mười nghìn hạt không thể nằm vừa.",
+          "en": "They only hold the camera, and are very small. Ten thousand particles would not fit."
+        }
+      },
+      {
+        "text": {
+          "vi": "Từ storage buffer, theo số thứ tự của instance",
+          "en": "From the storage buffer, by the number of the instance"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Một instance là một hạt. Số thứ tự của đỉnh, từ 0 đến 5, chọn góc của hình vuông.",
+          "en": "One instance is one particle. The number of the vertex, from 0 to 5, selects the corner of the square."
+        }
+      },
+      {
+        "text": {
+          "vi": "GPU nhớ vị trí từ frame trước",
+          "en": "The GPU remembers them from the last frame"
+        },
+        "explanation": {
+          "vi": "GPU không tự nhớ gì cả. Dữ liệu còn đó vì nó nằm trong buffer.",
+          "en": "The GPU remembers nothing by itself. The data is still there because it is in a buffer."
+        }
+      }
+    ]
+  }
+]

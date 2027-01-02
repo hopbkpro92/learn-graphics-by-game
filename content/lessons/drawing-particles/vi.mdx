@@ -1,0 +1,50 @@
+Một tia lửa chỉ bằng một pixel thì không giống lửa. Ở đây, mỗi tia thành một đốm sáng nhỏ, và chỗ nhiều tia chồng lên nhau sẽ sáng trắng. Ta cần 10.000 hình vuông và một ý tưởng mới: blending.
+
+## Hình vuông luôn quay về phía bạn
+
+Một tia lửa không có hình dạng, chỉ có vị trí. Vì vậy bạn dựng một hình vuông quanh nó, ngay trong vertex shader. Hình vuông nằm theo hai hướng của **camera**: sang phải và lên trên. Camera đi đâu, bạn vẫn nhìn thấy nó từ phía trước. Cách này gọi là **billboard**.
+
+Lần này không có vertex buffer. Vertex shader tự đọc hạt từ storage buffer:
+
+- Số thứ tự của **instance** cho biết đó là hạt nào.
+- Số thứ tự của **đỉnh**, từ 0 đến 5, cho biết đó là góc nào của hai tam giác.
+
+Đốm sáng ở Lesson 25 làm hình vuông thành tròn: bên ngoài vòng tròn, màu của nó bằng 0.
+
+<BlendingSimulation />
+
+## Blending: trộn với màu đã có
+
+Đến giờ, màu mới luôn thay thế màu cũ. Với **blending**, GPU tính toán với cả hai:
+
+```
+kết quả = màu mới * srcFactor + màu cũ * dstFactor
+```
+
+Ánh sáng thì cộng vào nhau, nên tia lửa cần `ONE` và `ONE`. Đây là **additive blending**. Chỗ nào độ sáng bằng 0 thì không có gì được cộng vào, và bạn nhìn thấy cảnh phía sau.
+
+## Kiểm tra depth, nhưng không ghi
+
+Tia lửa ở sau thùng gỗ phải bị che, nên việc **kiểm tra** depth vẫn bật. Nhưng tia này không được che tia khác. Nếu nó ghi depth, cả hình vuông sẽ ghi, kể cả những góc mà bạn không nhìn thấy gì. Vì vậy bạn tắt việc **ghi** depth.
+
+Điều này cũng có nghĩa: vẽ các vật rắn trước, rồi vẽ tia lửa sau cùng.
+
+<OpenGLComparison>
+
+Trong OpenGL, đó là `glBlendFunc(GL_ONE, GL_ONE)` và `glDepthMask(GL_FALSE)`. Bạn đổi được cả hai giữa hai lệnh vẽ. Trong Vulkan, chúng là một phần của pipeline, nên tia lửa có pipeline riêng.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: tia lửa từ thùng phuy
+
+Nhà kho giờ nằm trong `warehouse.h`, và một thùng phuy đã mở nắp. Các tia lửa đang chờ sẵn bên trong.
+
+1. **`vertexMain`** <Slang>trong `particles.slang`</Slang><Glsl>trong `particles.vert`</Glsl>: đưa từng góc ra xa tâm, theo các hướng của camera.
+2. **`createSparkPipeline`** trong `main.cpp`: cộng màu, và không ghi depth.
+3. **`memoryBarrier`** trong `main.cpp`: như ở Lesson trước, nhưng giờ vertex **shader** là bên đọc các hạt.
+
+Hãy bấm Run sau mỗi bước.

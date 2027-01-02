@@ -355,6 +355,21 @@ test("gravity slows a particle down, and both barriers are needed", async ({ pag
   await expect(stage.locator(".box.failed")).not.toHaveCount(0);
 });
 
+test("a billboard stays wide, and colors only add up without depth writes", async ({ page }) => {
+  await page.goto("/lessons/drawing-particles", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const value = (name: RegExp) => stage.getByRole("row", { name }).locator("td");
+  await stage.getByLabel("Góc của camera").fill("60");
+  await expect(value(/^Bề rộng nhìn thấy/)).toHaveText("100%");
+  await stage.getByLabel("Billboard").uncheck();
+  await expect(value(/^Bề rộng nhìn thấy/)).toHaveText("50%");
+  await stage.getByRole("button", { name: "Cộng màu" }).click();
+  await stage.getByLabel("Blending").check();
+  await expect(value(/^Số tia góp màu/)).toHaveText("1");
+  await stage.getByLabel("Ghi depth").uncheck();
+  await expect(value(/^Số tia góp màu/)).toHaveText("3");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
