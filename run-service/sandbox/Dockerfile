@@ -20,12 +20,14 @@ COPY --from=slang /opt/slang/lib /opt/slang/lib
 COPY --from=gfxreconstruct /sdk/bin/ /usr/local/bin/
 COPY --from=gfxreconstruct /sdk/lib/libVkLayer_gfxreconstruct.so /usr/local/lib/
 COPY --from=gfxreconstruct /sdk/share/vulkan/explicit_layer.d/VkLayer_gfxreconstruct.json /usr/share/vulkan/explicit_layer.d/
-COPY guard_layer.cpp readback_layer.cpp /usr/local/src/
+COPY guard_layer.cpp readback_layer.cpp recordable_io.cpp /usr/local/src/
 COPY VkLayer_LGBG_guard.json VkLayer_LGBG_readback.json /usr/share/vulkan/explicit_layer.d/
 RUN for layer in guard readback; do \
       g++ -std=c++20 -O2 -Wall -Wextra -Werror -Wno-missing-field-initializers -shared -fPIC -fvisibility=hidden \
         /usr/local/src/${layer}_layer.cpp -o /usr/local/lib/libVkLayer_LGBG_$layer.so || exit 1; \
-    done && ldconfig
+    done && \
+    g++ -std=c++20 -O2 -Wall -Wextra -Werror -shared -fPIC -fvisibility=hidden \
+      /usr/local/src/recordable_io.cpp -o /usr/local/lib/librecordable_io.so && ldconfig
 COPY vk_layer_settings.txt /etc/run/vk_layer_settings.txt
 COPY entry.sh /usr/local/bin/entry.sh
 ENV PATH=/opt/slang/bin:/usr/local/bin:/usr/bin:/bin \

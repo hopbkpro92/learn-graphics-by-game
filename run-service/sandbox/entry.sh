@@ -32,10 +32,11 @@ program)
     step shader 10 slangc shader.slang -target spirv -profile spirv_1_4 -emit-spirv-directly \
       -fvk-use-entrypoint-name -entry vertexMain -entry fragmentMain -o shader.spv
   fi
-  step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lvulkan
+  step compile 20 g++ -std=c++20 -O0 main.cpp -o /work/app -lvulkan -Wl,--no-as-needed -lrecordable_io
+  # page_guard notices every write to mapped memory, with the help of recordable_io.cpp. `unassisted` loses what was written before vkUnmapMemory.
   export VK_INSTANCE_LAYERS=VK_LAYER_LUNARG_gfxreconstruct \
     GFXRECON_CAPTURE_FILE=/work/recording.gfxr GFXRECON_CAPTURE_FILE_TIMESTAMP=false GFXRECON_CAPTURE_FILE_FLUSH=true \
-    GFXRECON_MEMORY_TRACKING_MODE=unassisted GFXRECON_LOG_LEVEL=fatal
+    GFXRECON_MEMORY_TRACKING_MODE=page_guard GFXRECON_LOG_LEVEL=fatal
   step run 10 /work/app
   # Files the program put here would only take up room.
   find /work/out -mindepth 1 ! -name '*.log' -delete
