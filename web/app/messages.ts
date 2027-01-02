@@ -13,6 +13,7 @@ const vi = {
     what: {
       swapchain: "Learner Renderer dưới dạng project C++ cho Windows: thùng gỗ xoay trong một cửa sổ, do chính GPU của bạn vẽ.",
       "soft-shadows": "Cả nhà kho dưới dạng project C++ cho Windows, do chính GPU của bạn vẽ. Bạn đi lại trong đó bằng WASD và nhìn quanh bằng chuột.",
+      smoke: "Nhà kho có lửa và khói dưới dạng project C++ cho Windows, do chính GPU của bạn vẽ. Bạn tăng dần số hạt để xem GPU chịu được bao nhiêu.",
     },
     needs: "Bạn cần Visual Studio và Vulkan SDK. File README.vi.md trong project hướng dẫn từng bước.",
     link: "Tải project",
@@ -122,6 +123,7 @@ const en: Messages = {
     what: {
       swapchain: "The Learner Renderer as a C++ project for Windows: the crate turns in a window, drawn by your own GPU.",
       "soft-shadows": "The whole warehouse as a C++ project for Windows, drawn by your own GPU. Walk through it with WASD, and look around with the mouse.",
+      smoke: "The warehouse with its fire and smoke as a C++ project for Windows, drawn by your own GPU. Add more and more particles, and see how many it can handle.",
     },
     needs: "You need Visual Studio and the Vulkan SDK. The README.md in the project explains each step.",
     link: "Download the project",
