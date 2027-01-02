@@ -1,0 +1,46 @@
+Tia lửa chỉ bay một lần rồi hết. Còn ngọn lửa thì cháy mãi. Mẹo rất đơn giản: hạt nào tắt thì bắt đầu lại. Thêm vài quy tắc cho màu và kích thước, một ngọn lửa sẽ hiện ra mà không ai vẽ nó.
+
+## Tái sinh
+
+Mỗi hạt có **tuổi** và **thời gian sống**. Khi tuổi vượt quá thời gian sống, shader thay nó bằng một hạt mới, ở đúng chỗ đó trong buffer. Số hạt không bao giờ thay đổi.
+
+Mỗi hạt có thời gian sống khác nhau, nên lúc nào cũng có hạt vừa bắt đầu và hạt vừa tắt.
+
+<FireSimulation />
+
+## Số ngẫu nhiên mà không ngẫu nhiên
+
+Các hạt mới phải khác nhau, nhưng shader không có số ngẫu nhiên. Vì vậy ta tính ra chúng: vài phép nhân trộn số của hạt với số của frame, cho đến khi không còn thấy quy luật. Cách này gọi là **hash**.
+
+Cùng đầu vào thì luôn cùng kết quả. Điều đó có ích: lần Run nào cũng vẽ ra đúng một ngọn lửa, nên so được với ảnh mẫu.
+
+## Hạt già trông khác hạt trẻ
+
+`life` đi từ 0 lúc sinh ra đến 1 lúc tắt. Có hai thứ phụ thuộc vào nó:
+
+- **Màu**: lúc đầu vàng cam, về sau đỏ sẫm. Nó cũng mờ dần về 0, để không hạt nào biến mất đột ngột.
+- **Kích thước**: lúc đầu lớn, về cuối nhỏ. Nhờ vậy ngọn lửa nhọn dần lên trên.
+
+Phần chuyển động đã có sẵn: khí nóng bay lên, hút vào giữa, và cuộn nhẹ xung quanh.
+
+## Lửa phát ra ánh sáng
+
+Nếu thùng gỗ không được chiếu sáng, ngọn lửa trông như dán lên ảnh. Vì vậy một trong ba đèn của nhà kho giờ là ngọn lửa. Lửa thật không bao giờ đứng yên, và ánh sáng của nó cũng vậy. Hai sóng sin là đủ, miễn là tốc độ của chúng không khớp nhau: khi đó bạn khó nhận ra chúng lặp lại.
+
+<OpenGLComparison>
+
+Ở đây không có gì riêng của Vulkan. Trong OpenGL, bạn viết compute shader y như vậy, với shader storage buffer. Trước khi có compute shader, nhiều game dùng **transform feedback** cho việc này: một vertex shader ghi kết quả của nó vào buffer.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: đốt lửa trong thùng phuy
+
+1. **`computeMain`** <Slang>trong `particles.slang`</Slang><Glsl>trong `particles.comp`</Glsl>: khi hạt quá già, thay nó bằng `birth(id)`.
+2. **`vertexMain`** <Slang>trong `particles.slang`</Slang><Glsl>trong `particles.vert`</Glsl>: cho màu và kích thước phụ thuộc vào `life`.
+3. **`fireLight`** trong `main.cpp`: cho ánh sáng nhấp nháy, bằng hai sóng sin.
+
+Hãy bấm Run sau mỗi bước. Sau bước đầu tiên, bạn sẽ thấy một cột sáng chói: lửa trông như vậy khi không có gì mờ đi.

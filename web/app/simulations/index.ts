@@ -9,6 +9,7 @@ import { DiffuseSimulation } from "./diffuse";
 import { DepthSimulation } from "./depth";
 import { DescriptorSimulation } from "./descriptor";
 import { DeviceSimulation } from "./device";
+import { FireSimulation } from "./fire";
 import { FramesInFlightSimulation } from "./frames-in-flight";
 import { ImageLayoutSimulation } from "./image-layout";
 import { ImageMemorySimulation } from "./image-memory";
@@ -30,7 +31,7 @@ import { SwapchainSimulation } from "./swapchain";
 import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
-  BlendingSimulation, CameraSimulation, CommandBufferSimulation, ComputeSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
+  BlendingSimulation, CameraSimulation, CommandBufferSimulation, ComputeSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FireSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
   ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, ParticleSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

@@ -128,6 +128,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "drawing-particles", name: "sparks that replace what is behind them", region: "blending", change: without("colorTarget"), failed: ["image", "check:depth"] },
   { lesson: "drawing-particles", name: "a barrier for a vertex buffer that no longer exists", region: "barrier", change: (code) => replace("VERTEX_SHADER", "VERTEX_INPUT")(replace("SHADER_STORAGE_READ", "VERTEX_ATTRIBUTE_READ")(code)), failed: ["validation"], validation: "SYNC-HAZARD-READ-AFTER-WRITE" },
   { lesson: "drawing-particles", name: "a square that does not turn with the camera", region: "billboard", change: () => "corner += float3(output.corner, 0) * size * 2;", failed: ["image"] },
+  { lesson: "fire", name: "particles that burn only once", region: "rebirth", change: () => "", failed: ["image"] },
+  { lesson: "fire", name: "flames that do not fade", region: "look", change: replace(" * (1 - life)", ""), failed: ["image"] },
+  { lesson: "fire", name: "a steady light", region: "flicker", change: () => "return color;", failed: ["image"] },
   { lesson: "swapchain", name: "waiting for the image in the wrong stage", region: "draw-and-present", change: replace("VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT", "VK_PIPELINE_STAGE_2_TRANSFER_BIT"), failed: ["validation"], validation: "SYNC-HAZARD-WRITE-AFTER-READ" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed", mayCrash } of MISTAKES) {
