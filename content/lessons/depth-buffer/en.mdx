@@ -1,0 +1,50 @@
+This Lesson draws the first object in 3D: a cube. It has only 12 triangles, but the first Run will look strange: you see right into the cube.
+
+## The GPU draws in the order you give it
+
+The GPU does not know which triangle is close. It draws them in the order of the index buffer, and later triangles cover earlier ones. In the Challenge, the three faces near the camera are drawn first, and then the three behind them are drawn on top.
+
+Sorting the triangles from far to near is not enough. The order changes when the camera turns, and for two triangles that cut through each other, no order is right.
+
+## Remembering a distance for each pixel
+
+A **depth buffer** solves this pixel by pixel. It is an image of the same size as the color image, but each pixel holds just one number: the distance of the closest fragment so far. 0 is the closest, 1 is the farthest.
+
+For each new fragment, the GPU does three things:
+
+1. It compares its depth with the stored one (`depthTestEnable`, `depthCompareOp`).
+2. If it is farther away, the fragment is dropped. Its color is not written.
+3. If it is closer, its color is written, and its depth goes into the depth buffer (`depthWriteEnable`).
+
+Turn off each part in the Simulation to see what it does.
+
+<DepthSimulation />
+
+## Three places to declare it
+
+**The image.** A depth buffer is an image, so you create it as in Lesson 3. What differs is the format, the usage and the aspect: `D32_SFLOAT`, `DEPTH_STENCIL_ATTACHMENT` and `ASPECT_DEPTH`. It also needs a barrier that changes it to the depth layout.
+
+**The pipeline.** `VkPipelineDepthStencilStateCreateInfo` says whether to compare, whether to write, and how to compare. With every field at 0, all of it is off.
+
+**The attachment.** When rendering begins, you pass the depth buffer next to the color image, with another `VkRenderingAttachmentInfo`. It has to be cleared to **1**, the farthest value, so that the first fragment of each pixel is always written.
+
+After rendering, nobody needs the depth anymore. `VK_ATTACHMENT_STORE_OP_DONT_CARE` says so, which saves some GPUs from writing it to memory.
+
+<OpenGLComparison>
+
+In OpenGL, a window usually comes with a depth buffer. You only call `glEnable(GL_DEPTH_TEST)` and `glClear(GL_DEPTH_BUFFER_BIT)`.
+
+In Vulkan you create that image yourself, clear it when rendering begins, and the comparison is part of the pipeline.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a closed cube
+
+The program has created the image `depth` and changed its layout. Press Run first to look inside the cube, then complete two places in `main.cpp`:
+
+1. **`depthState`**: turn on the depth test, turn on depth writes, and keep the fragment with the smaller depth.
+2. **`depthAttachment`**: use the view of `depth` with the layout `VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL`. Clear it to 1 at the start. It does not have to be stored at the end.

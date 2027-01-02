@@ -1,0 +1,412 @@
+// What you wrote in Lessons 2 to 11, as functions. You can read this file, but not change it.
+#pragma once
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
+#include <vulkan/vulkan.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#include <vector>
+
+#define VK(call) do { VkResult r = (call); if (r != VK_SUCCESS) { \
+    std::fprintf(stderr, "%s:%d: %s -> VkResult %d\n", __FILE__, __LINE__, #call, r); std::exit(1); } } while (0)
+
+static const uint32_t W = 512, H = 512;
+static const VkFormat FORMAT = VK_FORMAT_R8G8B8A8_UNORM, DEPTH_FORMAT = VK_FORMAT_D32_SFLOAT;
+static const VkMemoryPropertyFlags CPU_CAN_WRITE = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+
+static VkInstance instance;
+static VkPhysicalDevice gpu;
+static VkDevice device;
+static VkQueue queue;
+static VkCommandPool pool;
+
+struct Vertex { float position[3]; float color[3]; };
+
+struct Buffer { VkBuffer buffer; VkDeviceMemory memory; };
+struct Image { VkImage image; VkDeviceMemory memory; VkImageView view; };
+struct Mesh { Buffer vertices, indices; uint32_t indexCount; };
+
+// Lesson 2: instance, physical device, device and queue. Also the command pool of Lesson 4.
+inline void createDevice() {
+    VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
+    app.apiVersion = VK_API_VERSION_1_4;
+    VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
+    instanceInfo.pApplicationInfo = &app;
+    VK(vkCreateInstance(&instanceInfo, nullptr, &instance));
+
+    uint32_t count = 1;
+    VkResult found = vkEnumeratePhysicalDevices(instance, &count, &gpu);
+    if (count == 0 || found < 0) { std::fprintf(stderr, "no Vulkan device\n"); std::exit(1); }
+
+    uint32_t familyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &familyCount, nullptr);
+    std::vector<VkQueueFamilyProperties> families(familyCount);
+    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &familyCount, families.data());
+    uint32_t family = 0;
+    while (!(families[family].queueFlags & VK_QUEUE_GRAPHICS_BIT)) family++;
+
+    float priority = 1.0f;
+    VkDeviceQueueCreateInfo queueInfo{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
+    queueInfo.queueFamilyIndex = family;
+    queueInfo.queueCount = 1;
+    queueInfo.pQueuePriorities = &priority;
+    VkPhysicalDeviceVulkan13Features features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+    features.dynamicRendering = VK_TRUE;
+    features.synchronization2 = VK_TRUE;
+    VkDeviceCreateInfo deviceInfo{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
+    deviceInfo.pNext = &features;
+    deviceInfo.queueCreateInfoCount = 1;
+    deviceInfo.pQueueCreateInfos = &queueInfo;
+    VK(vkCreateDevice(gpu, &deviceInfo, nullptr, &device));
+    vkGetDeviceQueue(device, family, 0, &queue);
+
+    VkCommandPoolCreateInfo poolInfo{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    poolInfo.queueFamilyIndex = family;
+    VK(vkCreateCommandPool(device, &poolInfo, nullptr, &pool));
+}
+
+// Lesson 3: finds a kind of memory that fits, and allocates it
+inline VkDeviceMemory allocate(VkMemoryRequirements needs, VkMemoryPropertyFlags wanted) {
+    VkPhysicalDeviceMemoryProperties memory;
+    vkGetPhysicalDeviceMemoryProperties(gpu, &memory);
+    for (uint32_t i = 0; i < memory.memoryTypeCount; i++) {
+        bool allowed = needs.memoryTypeBits & (1u << i);
+        if (!allowed || (memory.memoryTypes[i].propertyFlags & wanted) != wanted) continue;
+        VkMemoryAllocateInfo info{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
+        info.allocationSize = needs.size;
+        info.memoryTypeIndex = i;
+        VkDeviceMemory result;
+        VK(vkAllocateMemory(device, &info, nullptr, &result));
+        return result;
+    }
+    std::fprintf(stderr, "no suitable memory type\n");
+    std::exit(1);
+}
+
+// A buffer and its memory, created the same way as an image
+inline Buffer createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags wanted) {
+    VkBufferCreateInfo info{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+    info.size = size;
+    info.usage = usage;
+    Buffer result;
+    VK(vkCreateBuffer(device, &info, nullptr, &result.buffer));
+    VkMemoryRequirements needs;
+    vkGetBufferMemoryRequirements(device, result.buffer, &needs);
+    result.memory = allocate(needs, wanted);
+    VK(vkBindBufferMemory(device, result.buffer, result.memory, 0));
+    return result;
+}
+
+// Lesson 9: copies data from the program into a buffer the CPU can write
+inline void fill(const Buffer& to, VkDeviceSize offset, const void* data, VkDeviceSize size) {
+    void* mapped;
+    VK(vkMapMemory(device, to.memory, 0, VK_WHOLE_SIZE, 0, &mapped));
+    std::memcpy(static_cast<char*>(mapped) + offset, data, size);
+    vkUnmapMemory(device, to.memory);
+}
+
+// Lesson 3: an image, its memory and a view of it. `aspect` says whether it holds colors or depth.
+inline Image createImage(VkFormat format, VkImageUsageFlags usage, VkImageAspectFlags aspect) {
+    VkImageCreateInfo info{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
+    info.imageType = VK_IMAGE_TYPE_2D;
+    info.format = format;
+    info.extent = {W, H, 1};
+    info.mipLevels = 1;
+    info.arrayLayers = 1;
+    info.samples = VK_SAMPLE_COUNT_1_BIT;
+    info.usage = usage;
+    Image result;
+    VK(vkCreateImage(device, &info, nullptr, &result.image));
+    VkMemoryRequirements needs;
+    vkGetImageMemoryRequirements(device, result.image, &needs);
+    result.memory = allocate(needs, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    VK(vkBindImageMemory(device, result.image, result.memory, 0));
+    VkImageViewCreateInfo viewInfo{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+    viewInfo.image = result.image;
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = format;
+    viewInfo.subresourceRange = {aspect, 0, 1, 0, 1};
+    VK(vkCreateImageView(device, &viewInfo, nullptr, &result.view));
+    return result;
+}
+
+// Lessons 6, 7 and 9: both shaders, and a pipeline that draws triangles made of `Vertex` with them
+inline VkPipeline createPipeline(VkPipelineLayout layout, const VkPipelineDepthStencilStateCreateInfo& depthState) {
+    std::ifstream file("shader.spv", std::ios::binary);
+    std::vector<char> code((std::istreambuf_iterator<char>(file)), {});
+    VkShaderModuleCreateInfo shaderInfo{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+    shaderInfo.codeSize = code.size();
+    shaderInfo.pCode = reinterpret_cast<const uint32_t*>(code.data());
+    VkShaderModule shader;
+    VK(vkCreateShaderModule(device, &shaderInfo, nullptr, &shader));
+    VkPipelineShaderStageCreateInfo stages[2] = {
+        {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}, {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}};
+    stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stages[0].module = shader;
+    stages[0].pName = "vertexMain";
+    stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stages[1].module = shader;
+    stages[1].pName = "fragmentMain";
+
+    VkVertexInputBindingDescription binding{0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX};
+    VkVertexInputAttributeDescription attributes[] = {
+        {0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)},
+        {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)},
+    };
+    VkPipelineVertexInputStateCreateInfo vertexInput{VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
+    vertexInput.vertexBindingDescriptionCount = 1;
+    vertexInput.pVertexBindingDescriptions = &binding;
+    vertexInput.vertexAttributeDescriptionCount = std::size(attributes);
+    vertexInput.pVertexAttributeDescriptions = attributes;
+    VkPipelineInputAssemblyStateCreateInfo assembly{VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
+    assembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    VkViewport viewport{0, 0, float(W), float(H), 0, 1};
+    VkRect2D scissor{{0, 0}, {W, H}};
+    VkPipelineViewportStateCreateInfo viewportState{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
+    viewportState.viewportCount = 1;
+    viewportState.pViewports = &viewport;
+    viewportState.scissorCount = 1;
+    viewportState.pScissors = &scissor;
+    VkPipelineRasterizationStateCreateInfo raster{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
+    raster.polygonMode = VK_POLYGON_MODE_FILL;
+    raster.cullMode = VK_CULL_MODE_NONE;
+    raster.lineWidth = 1.0f;
+    VkPipelineMultisampleStateCreateInfo multisample{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
+    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    VkPipelineColorBlendAttachmentState colorTarget{};
+    colorTarget.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    VkPipelineColorBlendStateCreateInfo blend{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
+    blend.attachmentCount = 1;
+    blend.pAttachments = &colorTarget;
+    VkPipelineRenderingCreateInfo formats{VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
+    formats.colorAttachmentCount = 1;
+    formats.pColorAttachmentFormats = &FORMAT;
+    formats.depthAttachmentFormat = DEPTH_FORMAT;
+
+    VkGraphicsPipelineCreateInfo info{VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO};
+    info.pNext = &formats;
+    info.stageCount = 2;
+    info.pStages = stages;
+    info.pVertexInputState = &vertexInput;
+    info.pInputAssemblyState = &assembly;
+    info.pViewportState = &viewportState;
+    info.pRasterizationState = &raster;
+    info.pMultisampleState = &multisample;
+    info.pColorBlendState = &blend;
+    info.pDepthStencilState = &depthState;
+    info.layout = layout;
+    VkPipeline pipeline;
+    VK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &info, nullptr, &pipeline));
+    vkDestroyShaderModule(device, shader, nullptr); // The pipeline has its own copy
+    return pipeline;
+}
+
+// Lesson 11: the matrix for an object that is turned by `degrees`, seen from above
+inline glm::mat4 createMvp(float degrees) {
+    glm::mat4 model = glm::rotate(glm::mat4(1), glm::radians(degrees), glm::vec3(0, 1, 0));
+    glm::mat4 view = glm::lookAt(glm::vec3(0, 2.6f, 4.6f), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    glm::mat4 projection = glm::perspective(glm::radians(45.0f), float(W) / H, 0.1f, 100.0f);
+    projection[1][1] *= -1;
+    return projection * view * model;
+}
+
+// Lesson 11: a pipeline layout with room for one matrix
+inline VkPipelineLayout createLayout() {
+    VkPushConstantRange range{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)};
+    VkPipelineLayoutCreateInfo info{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
+    info.pushConstantRangeCount = 1;
+    info.pPushConstantRanges = &range;
+    VkPipelineLayout layout;
+    VK(vkCreatePipelineLayout(device, &info, nullptr, &layout));
+    return layout;
+}
+
+// Lesson 5: a barrier that also changes the layout of an image
+inline void barrier(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayout to,
+                    VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+                    VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess,
+                    VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT) {
+    VkImageMemoryBarrier2 info{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
+    info.srcStageMask = srcStage;
+    info.srcAccessMask = srcAccess;
+    info.dstStageMask = dstStage;
+    info.dstAccessMask = dstAccess;
+    info.oldLayout = from;
+    info.newLayout = to;
+    info.srcQueueFamilyIndex = info.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    info.image = image;
+    info.subresourceRange = {aspect, 0, 1, 0, 1};
+    VkDependencyInfo dependency{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+    dependency.imageMemoryBarrierCount = 1;
+    dependency.pImageMemoryBarriers = &info;
+    vkCmdPipelineBarrier2(cmd, &dependency);
+}
+
+// Lesson 4: a command buffer that is ready to record
+inline VkCommandBuffer beginCommands() {
+    VkCommandBufferAllocateInfo info{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+    info.commandPool = pool;
+    info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    info.commandBufferCount = 1;
+    VkCommandBuffer cmd;
+    VK(vkAllocateCommandBuffers(device, &info, &cmd));
+    VkCommandBufferBeginInfo begin{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+    begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    VK(vkBeginCommandBuffer(cmd, &begin));
+    return cmd;
+}
+
+// Lesson 4: submits the commands, and waits until the GPU has finished them
+inline void submitAndWait(VkCommandBuffer cmd) {
+    VK(vkEndCommandBuffer(cmd));
+    VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+    VkFence fence;
+    VK(vkCreateFence(device, &fenceInfo, nullptr, &fence));
+    VkCommandBufferSubmitInfo cmdSubmit{VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
+    cmdSubmit.commandBuffer = cmd;
+    VkSubmitInfo2 submit{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+    submit.commandBufferInfoCount = 1;
+    submit.pCommandBufferInfos = &cmdSubmit;
+    VK(vkQueueSubmit2(queue, 1, &submit, fence));
+    VK(vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX));
+    vkDestroyFence(device, fence, nullptr);
+}
+
+inline void destroy(const Buffer& b) {
+    vkDestroyBuffer(device, b.buffer, nullptr);
+    vkFreeMemory(device, b.memory, nullptr);
+}
+
+// Lesson 10: a buffer in the GPU's memory, filled through a staging buffer
+inline Buffer upload(VkBufferUsageFlags usage, const void* data, VkDeviceSize size) {
+    Buffer staging = createBuffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, CPU_CAN_WRITE);
+    fill(staging, 0, data, size);
+    Buffer result = createBuffer(size, usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    VkCommandBuffer cmd = beginCommands();
+    VkBufferCopy region{0, 0, size};
+    vkCmdCopyBuffer(cmd, staging.buffer, result.buffer, 1, &region);
+    VkMemoryBarrier2 uploaded{VK_STRUCTURE_TYPE_MEMORY_BARRIER_2};
+    uploaded.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+    uploaded.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+    uploaded.dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT;
+    uploaded.dstAccessMask = VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_2_INDEX_READ_BIT;
+    VkDependencyInfo dependency{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+    dependency.memoryBarrierCount = 1;
+    dependency.pMemoryBarriers = &uploaded;
+    vkCmdPipelineBarrier2(cmd, &dependency);
+    submitAndWait(cmd);
+    destroy(staging);
+    return result;
+}
+
+// Lesson 9: the vertices and indices of one object
+inline Mesh createMesh(const std::vector<Vertex>& vertices, const std::vector<uint16_t>& indices) {
+    return {upload(VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, vertices.data(), vertices.size() * sizeof(Vertex)),
+            upload(VK_BUFFER_USAGE_INDEX_BUFFER_BIT, indices.data(), indices.size() * sizeof(uint16_t)),
+            uint32_t(indices.size())};
+}
+
+// A cube around the origin. Each face has its own color, so it has its own four vertices.
+inline Mesh createCube() {
+    const glm::vec3 colors[6] = {{0.98f, 0.75f, 0.30f}, {0.93f, 0.40f, 0.35f}, {0.35f, 0.72f, 0.62f},
+                                 {0.30f, 0.45f, 0.85f}, {0.60f, 0.40f, 0.80f}, {0.45f, 0.50f, 0.60f}};
+    // For each face: where it is, and which way its first edge goes. The top, front and right come first.
+    const glm::vec3 faces[6][2] = {{{0, 1, 0}, {1, 0, 0}}, {{0, 0, 1}, {1, 0, 0}}, {{1, 0, 0}, {0, 0, 1}},
+                                   {{0, 0, -1}, {1, 0, 0}}, {{-1, 0, 0}, {0, 0, 1}}, {{0, -1, 0}, {1, 0, 0}}};
+    std::vector<Vertex> vertices;
+    std::vector<uint16_t> indices;
+    for (int face = 0; face < 6; face++) {
+        glm::vec3 out = faces[face][0], along = faces[face][1], up = glm::cross(out, along);
+        uint16_t first = uint16_t(vertices.size());
+        for (auto [a, b] : {std::pair{-1.0f, -1.0f}, {1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, 1.0f}}) {
+            glm::vec3 p = out + a * along + b * up, c = colors[face];
+            vertices.push_back({{p.x, p.y, p.z}, {c.r, c.g, c.b}});
+        }
+        for (int corner : {0, 1, 2, 2, 3, 0}) indices.push_back(uint16_t(first + corner));
+    }
+    return createMesh(vertices, indices);
+}
+
+inline void drawMesh(VkCommandBuffer cmd, const Mesh& mesh) {
+    VkDeviceSize start = 0;
+    vkCmdBindVertexBuffers(cmd, 0, 1, &mesh.vertices.buffer, &start);
+    vkCmdBindIndexBuffer(cmd, mesh.indices.buffer, 0, VK_INDEX_TYPE_UINT16);
+    vkCmdDrawIndexed(cmd, mesh.indexCount, 1, 0, 0, 0);
+}
+
+// Lessons 4 and 5: makes the color image ready, clears it, and starts rendering into it and into the depth attachment
+inline void beginRendering(VkCommandBuffer cmd, const Image& color, const VkRenderingAttachmentInfo& depthAttachment) {
+    barrier(cmd, color.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE,
+            VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+    VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    attachment.imageView = color.view;
+    attachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    attachment.clearValue.color = {{0.05f, 0.05f, 0.08f, 1.0f}};
+    attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    VkRenderingInfo rendering{VK_STRUCTURE_TYPE_RENDERING_INFO};
+    rendering.renderArea = {{0, 0}, {W, H}};
+    rendering.layerCount = 1;
+    rendering.colorAttachmentCount = 1;
+    rendering.pColorAttachments = &attachment;
+    rendering.pDepthAttachment = &depthAttachment;
+    vkCmdBeginRendering(cmd, &rendering);
+}
+
+// Lessons 3 and 5: copies the finished image into a buffer the CPU can read
+inline Buffer copyToBuffer(VkCommandBuffer cmd, const Image& color) {
+    Buffer result = createBuffer(W * H * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT, CPU_CAN_WRITE);
+    barrier(cmd, color.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+            VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
+    VkBufferImageCopy copy{};
+    copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+    copy.imageExtent = {W, H, 1};
+    vkCmdCopyImageToBuffer(cmd, color.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, result.buffer, 1, &copy);
+    VkMemoryBarrier2 toHost{VK_STRUCTURE_TYPE_MEMORY_BARRIER_2};
+    toHost.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+    toHost.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+    toHost.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT;
+    toHost.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
+    VkDependencyInfo dependency{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+    dependency.memoryBarrierCount = 1;
+    dependency.pMemoryBarriers = &toHost;
+    vkCmdPipelineBarrier2(cmd, &dependency);
+    return result;
+}
+
+// Saves the pixels as a picture
+inline void savePicture(const Buffer& from) {
+    void* mapped;
+    VK(vkMapMemory(device, from.memory, 0, VK_WHOLE_SIZE, 0, &mapped));
+    const unsigned char* pixels = static_cast<unsigned char*>(mapped);
+    std::FILE* out = std::fopen("frame.ppm", "wb");
+    std::fprintf(out, "P6\n%u %u\n255\n", W, H);
+    for (uint32_t i = 0; i < W * H; i++) std::fwrite(pixels + i * 4, 1, 3, out);
+    std::fclose(out);
+    vkUnmapMemory(device, from.memory);
+}
+
+inline void destroy(const Mesh& m) {
+    destroy(m.vertices);
+    destroy(m.indices);
+}
+
+inline void destroy(const Image& i) {
+    vkDestroyImageView(device, i.view, nullptr);
+    vkDestroyImage(device, i.image, nullptr);
+    vkFreeMemory(device, i.memory, nullptr);
+}
+
+inline void destroyDevice() {
+    vkDestroyCommandPool(device, pool, nullptr);
+    vkDestroyDevice(device, nullptr);
+    vkDestroyInstance(instance, nullptr);
+}

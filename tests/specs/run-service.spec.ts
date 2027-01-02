@@ -80,6 +80,8 @@ const MISTAKES: Mistake[] = [
   { lesson: "matrices", name: "upside down, as in OpenGL", region: "matrices", change: without("*= -1"), failed: ["image"] },
   { lesson: "matrices", name: "multiplied the wrong way round", region: "matrices", change: replace("projection * view * model", "model * view * projection"), failed: ["image"] },
   { lesson: "matrices", name: "pushed for a stage that does not read it", region: "push", change: replace("VERTEX", "FRAGMENT"), failed: ["image", "validation", "check:push"], validation: "VUID-vkCmdPushConstants-offset-01796" },
+  { lesson: "depth-buffer", name: "depth cleared to the closest value", region: "attachment", change: replace("depth = 1.0f", "depth = 0.0f"), failed: ["image"] },
+  { lesson: "depth-buffer", name: "depth tested but never written", region: "state", change: without("depthWriteEnable"), failed: ["image", "check:depth-test"] },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {

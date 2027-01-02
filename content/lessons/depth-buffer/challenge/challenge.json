@@ -1,0 +1,52 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "depth-test",
+      "title": {
+        "vi": "Pipeline kiểm tra depth và ghi depth",
+        "en": "The pipeline tests depth and writes depth"
+      },
+      "call": "vkCreateGraphicsPipelines",
+      "args": {
+        "pCreateInfos": [
+          {
+            "pDepthStencilState": {
+              "depthTestEnable": true,
+              "depthWriteEnable": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Nếu bạn nhìn thấy bên trong khối hộp, các mặt ở xa đang che mặt ở gần: depth chưa được kiểm tra hoặc chưa được ghi. Nếu ảnh không có khối hộp nào, hãy xem lại giá trị xóa depth và phép so sánh.",
+      "en": "If you can see the inside of the cube, far faces cover near ones: the depth is not tested, or not written. If there is no cube at all, look at the value depth is cleared to, and at the comparison."
+    },
+    {
+      "vi": "`depthState` cần ba trường: `depthTestEnable`, `depthWriteEnable` và `depthCompareOp`. Fragment gần hơn có depth nhỏ hơn, nên phép so sánh là `VK_COMPARE_OP_LESS`.",
+      "en": "`depthState` needs three fields: `depthTestEnable`, `depthWriteEnable` and `depthCompareOp`. A closer fragment has a smaller depth, so the comparison is `VK_COMPARE_OP_LESS`."
+    },
+    {
+      "vi": "`depthAttachment` giống attachment màu ở Lesson 4, với `imageView` là `depth.view` và layout là `VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL`. Giá trị xóa nằm ở `clearValue.depthStencil.depth`, và phải là giá trị xa nhất: 1. `storeOp` là `VK_ATTACHMENT_STORE_OP_DONT_CARE`.",
+      "en": "`depthAttachment` is like the color attachment of Lesson 4, with `depth.view` as `imageView` and the layout `VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL`. The clear value is in `clearValue.depthStencil.depth`, and has to be the farthest one: 1. `storeOp` is `VK_ATTACHMENT_STORE_OP_DONT_CARE`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Với mỗi pixel, depth buffer giữ khoảng cách của fragment gần nhất từ trước đến giờ. Fragment mới chỉ được ghi khi nó gần hơn. Vì vậy thứ tự vẽ không còn quan trọng với các vật không trong suốt. Xóa depth về 0 thì không fragment nào gần hơn được nữa, và ảnh trống mà không có lỗi validation. `DONT_CARE` cho GPU biết không cần giữ lại depth sau khi render xong.",
+    "en": "For each pixel, the depth buffer keeps the distance of the closest fragment so far. A new fragment is written only if it is closer. So the order of drawing no longer matters for opaque objects. If you clear depth to 0, no fragment can be closer, and the image stays empty without a validation error. `DONT_CARE` tells the GPU that it does not have to keep the depth after rendering."
+  }
+}
