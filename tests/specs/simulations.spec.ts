@@ -224,6 +224,18 @@ test("instances need their own matrices, one for each instance and not for each 
   await expect(stage.getByRole("row", { name: /^Nhà thứ 2/ })).toContainText("mỗi đỉnh một cái");
 });
 
+test("two keys at once move the camera further, unless the direction is normalized", async ({ page }) => {
+  await page.goto("/lessons/camera", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Di chuyển" }).click();
+  const distance = stage.getByRole("row", { name: /^Đi được/ }).locator("td");
+  await expect(distance).toHaveText("2.50 m");
+  await stage.getByLabel("Phím đang giữ").selectOption({ label: "W và D" });
+  await expect(distance).toHaveText("3.54 m");
+  await stage.getByLabel("Normalize hướng đi").check();
+  await expect(distance).toHaveText("2.50 m");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

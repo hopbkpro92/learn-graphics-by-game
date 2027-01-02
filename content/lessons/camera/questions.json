@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Người chơi giữ W và D cùng lúc, và bạn cộng hai hướng mà không normalize. Chuyện gì xảy ra?",
+      "en": "The player holds W and D together, and you add the two directions without normalizing. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Hai hướng triệt tiêu nhau",
+          "en": "The two directions cancel out"
+        },
+        "explanation": {
+          "vi": "Chỉ hai hướng ngược nhau mới triệt tiêu, ví dụ W và S.",
+          "en": "Only opposite directions cancel out, such as W and S."
+        }
+      },
+      {
+        "text": {
+          "vi": "Đi chéo nhanh hơn khoảng 41%",
+          "en": "Walking diagonally is about 41% faster"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Hai vector dài 1 và vuông góc cộng lại dài căn bậc hai của 2. Nhiều game cũ có đúng lỗi này.",
+          "en": "Two vectors of length 1 at a right angle add up to the square root of 2. Many old games had exactly this bug."
+        }
+      },
+      {
+        "text": {
+          "vi": "Đi chéo chậm hơn",
+          "en": "Walking diagonally is slower"
+        },
+        "explanation": {
+          "vi": "Tổng của hai hướng vuông góc luôn dài hơn từng hướng.",
+          "en": "The sum of two directions at a right angle is always longer than each of them."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao pitch dừng ở 89 độ mà không phải 90?",
+      "en": "Why does the pitch stop at 89 degrees and not at 90?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Ở 90 độ, hướng nhìn trùng với `up`, và `lookAt` không biết bên phải là bên nào",
+          "en": "At 90 degrees, the camera looks along `up`, and `lookAt` cannot tell which side is right"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "`lookAt` tính bên phải bằng cross product của hai hướng đó. Khi chúng song song, kết quả là 0.",
+          "en": "`lookAt` gets the right side from the cross product of these two directions. When they are parallel, the result is 0."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì cổ người không ngửa được hơn 89 độ",
+          "en": "Because a human neck cannot bend further than 89 degrees"
+        },
+        "explanation": {
+          "vi": "Đó là lý do hợp lý để giới hạn, nhưng con số 89 đến từ phép toán.",
+          "en": "That is a good reason for a limit, but the number 89 comes from the math."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì Vulkan chỉ nhận góc dưới 90 độ",
+          "en": "Because Vulkan only accepts angles below 90 degrees"
+        },
+        "explanation": {
+          "vi": "Vulkan không biết góc nào cả. Nó chỉ nhận ma trận cuối cùng.",
+          "en": "Vulkan knows nothing about angles. It only gets the finished matrix."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Máy A chạy 60 frame mỗi giây, máy B chạy 120. Bạn cộng thẳng `SPEED` vào vị trí ở mỗi frame, không nhân với thời gian. Chuyện gì xảy ra?",
+      "en": "Machine A draws 60 frames per second, and machine B 120. You add `SPEED` to the position in each frame, without multiplying by the time. What happens?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Hai máy đi nhanh như nhau, vì `SPEED` giống nhau",
+          "en": "Both walk equally fast, because `SPEED` is the same"
+        },
+        "explanation": {
+          "vi": "Chúng đi cùng quãng đường mỗi frame, nhưng máy B có gấp đôi số frame.",
+          "en": "They walk the same distance per frame, but machine B has twice as many frames."
+        }
+      },
+      {
+        "text": {
+          "vi": "Người chơi trên máy B đi nhanh gấp đôi",
+          "en": "The player on machine B walks twice as fast"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Nhân với thời gian của frame thì quãng đường mỗi giây như nhau.",
+          "en": "Multiplying by the time of a frame makes the distance per second the same."
+        }
+      },
+      {
+        "text": {
+          "vi": "Người chơi trên máy A đi nhanh hơn, vì mỗi frame dài hơn",
+          "en": "The player on machine A walks faster, because each frame takes longer"
+        },
+        "explanation": {
+          "vi": "Độ dài của frame không được dùng đến, nên nó không giúp máy A.",
+          "en": "The length of a frame is not used, so it does not help machine A."
+        }
+      }
+    ]
+  }
+]

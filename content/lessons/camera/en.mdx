@@ -1,0 +1,55 @@
+You have a warehouse, but you only see it from one spot. In this Lesson, the camera learns to walk and to look around.
+
+## A camera is a position and two angles
+
+The view matrix needs to know where the camera is and where it looks. A game does not store that as a matrix, but as a few numbers the player can change:
+
+- **Position**: a point in the world.
+- **Yaw**: how far you turned to the left or right.
+- **Pitch**: how far you look up or down.
+
+The mouse changes yaw and pitch. The keys W, A, S and D change the position.
+
+<CameraSimulation />
+
+## From angles to directions
+
+In this project, yaw 0 looks along -z, and a positive yaw turns to the right. Then these are the directions on the floor:
+
+| Direction | x | y | z |
+|---|---|---|---|
+| Forward | sin yaw | 0 | -cos yaw |
+| Right | cos yaw | 0 | sin yaw |
+
+To look up or down, tilt the forward direction: its y becomes sin pitch, and x and z shrink by cos pitch. `glm::lookAt` does the rest, as in the Lesson about matrices.
+
+Walking uses only the yaw. Otherwise you would sink into the floor when you look down.
+
+## Three classic mistakes
+
+- **Too fast on the diagonal.** W and D together give a direction that is longer than 1. Add up all directions first, then normalize once.
+- **Upside down.** If the pitch goes beyond 90 degrees, you look behind yourself with your head down. Keep it between -89 and 89.
+- **The speed depends on the machine.** Multiply the speed by the time that one frame takes. Then you walk equally far per second at 30 and at 144 frames per second.
+
+## Why the keys are a script here
+
+A Run happens on the server, where nobody presses a key. So `inputOf` in `scene.h` plays the same keys in every Run. In the project you can download at the end of this Milestone, the same numbers come from your keyboard and mouse.
+
+<OpenGLComparison>
+
+Nothing here depends on Vulkan. You can take this camera to OpenGL as it is. Only the projection matrix differs: Vulkan turns y around, and its depth goes from 0 to 1.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a walk through the warehouse
+
+Write two functions in `main.cpp`:
+
+1. `update`: turns the camera and moves it, from the input of one frame.
+2. `createView`: computes the view matrix from the position, yaw and pitch.
+
+The result is an animation of 30 frames. Somebody walks forward, steps to the side, looks down at the floor and up again, and then walks backwards while turning. If something is wrong, look for the first frame that differs.

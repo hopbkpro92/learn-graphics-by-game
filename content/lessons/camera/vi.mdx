@@ -1,0 +1,55 @@
+Bạn đã có nhà kho, nhưng chỉ nhìn được từ một chỗ. Trong Lesson này, camera biết đi và biết nhìn quanh.
+
+## Camera là một vị trí và hai góc
+
+Ma trận view cần biết camera ở đâu và nhìn về đâu. Game không lưu điều đó dưới dạng ma trận, mà bằng vài con số người chơi đổi được:
+
+- **Vị trí**: một điểm trong thế giới.
+- **Yaw**: bạn đã quay sang trái hoặc phải bao nhiêu.
+- **Pitch**: bạn đang nhìn lên hoặc xuống bao nhiêu.
+
+Chuột đổi yaw và pitch. Các phím W, A, S và D đổi vị trí.
+
+<CameraSimulation />
+
+## Từ góc đến hướng
+
+Trong dự án này, yaw 0 nhìn về -z, và yaw dương quay sang phải. Khi đó, các hướng trên mặt sàn là:
+
+| Hướng | x | y | z |
+|---|---|---|---|
+| Tới | sin yaw | 0 | -cos yaw |
+| Phải | cos yaw | 0 | sin yaw |
+
+Để nhìn lên hoặc xuống, hãy nghiêng hướng tới: y của nó thành sin pitch, còn x và z co lại theo cos pitch. `glm::lookAt` lo phần còn lại, như trong Lesson về ma trận.
+
+Khi đi, chỉ dùng yaw. Nếu không, bạn sẽ lún xuống sàn mỗi khi nhìn xuống.
+
+## Ba lỗi kinh điển
+
+- **Đi chéo nhanh quá.** W và D cùng lúc cho một hướng dài hơn 1. Hãy cộng mọi hướng trước, rồi normalize một lần.
+- **Lộn ngược.** Nếu pitch vượt quá 90 độ, bạn nhìn ra sau lưng với đầu chúc xuống. Hãy giữ nó từ -89 đến 89.
+- **Tốc độ phụ thuộc vào máy.** Hãy nhân tốc độ với thời gian của một frame. Khi đó, quãng đường mỗi giây như nhau ở 30 và 144 frame mỗi giây.
+
+## Vì sao ở đây các phím là kịch bản có sẵn
+
+Run diễn ra trên server, nơi không ai bấm phím. Vì vậy `inputOf` trong `scene.h` bấm cùng những phím đó ở mọi Run. Trong project bạn tải về ở cuối Milestone này, những con số ấy đến từ bàn phím và chuột của bạn.
+
+<OpenGLComparison>
+
+Không có gì ở đây phụ thuộc vào Vulkan. Bạn mang nguyên camera này sang OpenGL được. Chỉ ma trận projection là khác: Vulkan đảo trục y, và depth của nó đi từ 0 đến 1.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: dạo một vòng nhà kho
+
+Viết hai hàm trong `main.cpp`:
+
+1. `update`: quay và di chuyển camera, theo thao tác trong một frame.
+2. `createView`: tính ma trận view từ vị trí, yaw và pitch.
+
+Kết quả là hoạt hình 30 frame. Người chơi đi tới, bước sang bên, nhìn xuống sàn rồi nhìn lên lại, sau đó vừa đi lùi vừa quay. Nếu có gì sai, hãy tìm frame đầu tiên bị khác.
