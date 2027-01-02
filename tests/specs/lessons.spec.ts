@@ -158,3 +158,15 @@ test("a table in a Lesson is shown as a table", async ({ page }) => {
 test("an unknown Lesson is not found", async ({ page }) => {
   expect((await page.goto("/lessons/no-such-lesson"))!.status()).toBe(404);
 });
+
+test("the text and the Hints are in the middle of a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/lessons/triangle");
+  for (const part of [page.getByRole("article"), page.getByRole("region", { name: "Khi bạn bị kẹt" })]) {
+    const { left, right } = await part.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return { left: box.left, right: document.documentElement.clientWidth - box.right };
+    });
+    expect(Math.abs(left - right)).toBeLessThan(2);
+  }
+});
