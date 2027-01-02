@@ -1,0 +1,47 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "indexed",
+      "title": {
+        "vi": "Hình vuông được vẽ bằng một lệnh vkCmdDrawIndexed với 6 chỉ số",
+        "en": "The square is drawn by one vkCmdDrawIndexed with 6 indices"
+      },
+      "call": "vkCmdDrawIndexed",
+      "args": {
+        "indexCount": 6,
+        "instanceCount": 1
+      },
+      "max": 1
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Nếu lỗi validation nhắc đến `Location 1`, thì vertex shader đang chờ màu mà pipeline chưa biết lấy ở đâu. Hãy viết dòng cho màu trong `attributes`.",
+      "en": "If a validation error mentions `Location 1`, the vertex shader expects a color and the pipeline does not know where to find it. Write the line for the color in `attributes`."
+    },
+    {
+      "vi": "Dòng của màu giống dòng của vị trí, chỉ khác ba chỗ: location là 1, format có ba số float (`VK_FORMAT_R32G32B32_SFLOAT`), và offset là của `color`. Để chép `indices`, lặp lại ba dòng của vertex buffer với `indexBuffer` và `indices`.",
+      "en": "The line for the color is like the line for the position, with three differences: the location is 1, the format has three floats (`VK_FORMAT_R32G32B32_SFLOAT`), and the offset is that of `color`. To copy `indices`, repeat the three lines of the vertex buffer with `indexBuffer` and `indices`."
+    },
+    {
+      "vi": "Lệnh bind nhận `cmd`, `indexBuffer.buffer`, offset 0 và kiểu của chỉ số. `indices` là `uint16_t`, nên kiểu là `VK_INDEX_TYPE_UINT16`. Lệnh vẽ nhận số chỉ số, số instance là 1, rồi ba số 0.",
+      "en": "The bind command takes `cmd`, `indexBuffer.buffer`, the offset 0 and the index type. `indices` are `uint16_t`, so the type is `VK_INDEX_TYPE_UINT16`. The draw command takes the number of indices, 1 instance, and then three zeros."
+    }
+  ],
+  "solutionNote": {
+    "vi": "GPU chỉ thấy các byte. `stride` cho biết đỉnh tiếp theo cách bao xa, còn `offset` và `format` cho biết từng phần của một đỉnh nằm ở đâu và là kiểu gì. Nếu `offset` của màu là 0, chương trình vẫn chạy và không có lỗi validation, nhưng màu lại được đọc từ vị trí. Hình vuông có 4 đỉnh nhưng 6 chỉ số, vì hai tam giác dùng chung đỉnh 0 và 2.",
+    "en": "The GPU only sees bytes. `stride` says how far away the next vertex is, while `offset` and `format` say where each part of a vertex is and what type it has. If the `offset` of the color were 0, the program would still run without validation errors, but the color would be read from the position. The square has 4 vertices but 6 indices, because both triangles use vertices 0 and 2."
+  }
+}

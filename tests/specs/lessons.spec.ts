@@ -20,14 +20,14 @@ test("Milestones follow each other on one path, each with its own goal, and one 
   const milestones = await listMilestones("vi");
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(milestones.map(({ name, title }) => `${name}: ${title}`));
-  expect(milestones.map(({ id }) => id)).toEqual(["a", "test"]);
+  expect(milestones.map(({ id }) => id)).toEqual(["a", "b", "test"]);
   const last = page.getByRole("region", { name: "Milestone T: kiểm thử" });
   await expect(last.getByText("Đích: test đạt")).toBeVisible();
 
   // Nothing is locked, and the Lesson says where it is.
-  const { lessons } = milestones[1];
+  const { lessons } = milestones.at(-1)!;
   await last.getByRole("link", { name: lessons[1].title }).click();
-  const before = milestones[0].lessons.length;
+  const before = milestones.slice(0, -1).flatMap((milestone) => milestone.lessons).length;
   await expect(page.locator(".lesson-number")).toHaveText(`Lesson ${before + 2}, thứ 2 trên ${lessons.length} trong Milestone T`);
 });
 

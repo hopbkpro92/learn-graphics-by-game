@@ -1,0 +1,61 @@
+Until now, the three vertices were written inside the shader. A game cannot work like that: a model has thousands of vertices, and they come from a file. In this Lesson you hand your own vertices to the GPU and draw a square with them.
+
+## A buffer is only bytes
+
+A `VkBuffer` is a piece of memory with a purpose. Creating one is like creating an image in Lesson 3: create it, ask what memory it needs, allocate, bind. `createBuffer` in `helpers.h` does these four steps. The purpose is set by `usage`:
+
+- `VK_BUFFER_USAGE_VERTEX_BUFFER_BIT` for the data of the vertices.
+- `VK_BUFFER_USAGE_INDEX_BUFFER_BIT` for the indices, which we get to below.
+
+Here both buffers are in memory the CPU can write. Filling one takes three steps: `vkMapMemory` gives you a pointer, `std::memcpy` copies the data, and `vkUnmapMemory` gives the pointer back.
+
+## Telling the GPU what the bytes mean
+
+The buffer knows nothing about your `Vertex` struct. The pipeline has to be told, in two parts:
+
+| Struct | What it says |
+|---|---|
+| `VkVertexInputBindingDescription` | `stride`: how many bytes from one vertex to the next |
+| `VkVertexInputAttributeDescription` | For one input of the vertex shader: its `location`, its `format`, and its `offset` inside the vertex |
+
+The names of the formats look like colors, but here they only describe numbers. `VK_FORMAT_R32G32_SFLOAT` is two 32-bit floats, and `VK_FORMAT_R32G32B32_SFLOAT` is three. Use `sizeof` and `offsetof` rather than counting bytes yourself. They stay right when the struct changes.
+
+The `location` is the number in the shader: <Slang>`[[vk::location(1)]] float3 color`</Slang><Glsl>`layout(location = 1) in vec3 color`</Glsl> reads the attribute with location 1.
+
+## Using a vertex twice
+
+A square is two triangles, so six corners. Two pairs of them are in the same place. An **index buffer** avoids storing them twice: it lists which vertex to use next.
+
+```cpp
+vkCmdBindIndexBuffer(cmd, buffer, 0, VK_INDEX_TYPE_UINT16);
+vkCmdDrawIndexed(cmd, indexCount, instanceCount, 0, 0, 0);
+```
+
+`vkCmdDrawIndexed` counts indices, not vertices. The index type has to match your array: `uint16_t` is `VK_INDEX_TYPE_UINT16`, which is enough for 65,536 vertices.
+
+In the Simulation, give the GPU a wrong `stride` or `offset` and look at what it reads.
+
+<VertexBufferSimulation />
+
+<OpenGLComparison>
+
+OpenGL has the same idea: `glVertexAttribPointer` takes the format, the stride and the offset, and `glDrawElements` uses an index buffer.
+
+The difference is when you say it. In OpenGL this is state you can change before any draw call. In Vulkan the description is part of the pipeline, and only the buffer itself is bound while drawing. Two models with the same vertex format can share one pipeline.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a square from your own data
+
+The program has the four corners of a square. Vertex 0 is at the top left, and the others follow clockwise. Complete four places in `main.cpp`:
+
+1. **`indices`**: add the second triangle. It uses vertices 2, 3 and 0.
+2. **Filling the index buffer**: copy `indices` into `indexBuffer`.
+3. **`attributes`**: describe the color of a vertex, for location 1.
+4. **Drawing**: bind the index buffer, then draw with all the indices.
+
+Everything from the earlier Lessons is now in `helpers.h`. You can open it to read, but there is nothing to change.

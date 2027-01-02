@@ -1,0 +1,61 @@
+Từ đầu đến giờ, ba đỉnh được viết sẵn trong shader. Game không làm vậy được: một model có hàng nghìn đỉnh, và chúng được đọc từ file. Trong Lesson này, bạn tự đưa các đỉnh của mình cho GPU và vẽ một hình vuông.
+
+## Buffer chỉ là các byte
+
+`VkBuffer` là một vùng nhớ có mục đích sử dụng. Tạo buffer giống tạo image ở Lesson 3: tạo, hỏi nó cần bộ nhớ nào, cấp phát, rồi bind. Hàm `createBuffer` trong `helpers.h` làm đủ bốn bước đó. Mục đích sử dụng nằm ở `usage`:
+
+- `VK_BUFFER_USAGE_VERTEX_BUFFER_BIT` cho dữ liệu của các đỉnh.
+- `VK_BUFFER_USAGE_INDEX_BUFFER_BIT` cho các chỉ số, sẽ nói ở dưới.
+
+Ở đây, cả hai buffer nằm trong bộ nhớ mà CPU ghi được. Ghi dữ liệu vào gồm ba bước: `vkMapMemory` cho bạn một con trỏ, `std::memcpy` chép dữ liệu, và `vkUnmapMemory` trả con trỏ lại.
+
+## Cho GPU biết các byte có nghĩa gì
+
+Buffer không biết gì về struct `Vertex` của bạn. Bạn phải mô tả nó cho pipeline, bằng hai phần:
+
+| Struct | Cho biết |
+|---|---|
+| `VkVertexInputBindingDescription` | `stride`: từ đỉnh này đến đỉnh tiếp theo là bao nhiêu byte |
+| `VkVertexInputAttributeDescription` | Cho một đầu vào của vertex shader: `location`, `format`, và `offset` của nó trong một đỉnh |
+
+Tên các format nghe như màu, nhưng ở đây chúng chỉ mô tả các con số. `VK_FORMAT_R32G32_SFLOAT` là hai số float 32 bit, `VK_FORMAT_R32G32B32_SFLOAT` là ba. Hãy dùng `sizeof` và `offsetof` thay vì tự đếm byte, vì chúng vẫn đúng khi struct thay đổi.
+
+`location` là con số trong shader: <Slang>`[[vk::location(1)]] float3 color`</Slang><Glsl>`layout(location = 1) in vec3 color`</Glsl> đọc attribute có location 1.
+
+## Dùng một đỉnh hai lần
+
+Hình vuông là hai tam giác, tức là sáu góc. Trong đó có hai cặp góc trùng nhau. **Index buffer** giúp bạn không phải lưu chúng hai lần: nó liệt kê đỉnh nào được dùng tiếp theo.
+
+```cpp
+vkCmdBindIndexBuffer(cmd, buffer, 0, VK_INDEX_TYPE_UINT16);
+vkCmdDrawIndexed(cmd, indexCount, instanceCount, 0, 0, 0);
+```
+
+`vkCmdDrawIndexed` đếm chỉ số, không đếm đỉnh. Kiểu của chỉ số phải khớp với mảng của bạn: `uint16_t` là `VK_INDEX_TYPE_UINT16`, đủ cho 65.536 đỉnh.
+
+Trong Simulation, hãy thử đưa cho GPU một `stride` hoặc `offset` sai và xem nó đọc ra gì.
+
+<VertexBufferSimulation />
+
+<OpenGLComparison>
+
+OpenGL có cùng ý tưởng: `glVertexAttribPointer` nhận format, stride và offset, còn `glDrawElements` dùng index buffer.
+
+Khác nhau ở thời điểm bạn khai báo. Trong OpenGL, đây là trạng thái bạn đổi được trước mỗi lệnh vẽ. Trong Vulkan, phần mô tả nằm trong pipeline, còn khi vẽ bạn chỉ bind buffer. Hai model có cùng kiểu đỉnh dùng chung được một pipeline.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: hình vuông từ dữ liệu của bạn
+
+Chương trình đã có bốn góc của một hình vuông. Đỉnh 0 ở trên bên trái, các đỉnh sau đi theo chiều kim đồng hồ. Hãy hoàn thành bốn chỗ trong `main.cpp`:
+
+1. **`indices`**: thêm tam giác thứ hai. Nó dùng các đỉnh 2, 3 và 0.
+2. **Ghi vào index buffer**: chép `indices` vào `indexBuffer`.
+3. **`attributes`**: mô tả màu của một đỉnh, cho location 1.
+4. **Lệnh vẽ**: bind index buffer, rồi vẽ với tất cả chỉ số.
+
+Mọi thứ của các Lesson trước giờ nằm trong `helpers.h`. Bạn mở ra đọc được, nhưng không cần sửa gì.

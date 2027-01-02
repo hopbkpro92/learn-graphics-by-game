@@ -100,6 +100,21 @@ test("pipeline state changes what is drawn", async ({ page }) => {
   await expect(pixels).toHaveCount(0);
 });
 
+test("a wrong stride or offset changes what is read from the vertex buffer", async ({ page }) => {
+  await page.goto("/lessons/vertex-buffer", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const color = stage.getByRole("row", { name: /^Màu/ });
+  await expect(color).toContainText("1.0, 0.8, 0.2");
+  await stage.getByLabel("Offset").selectOption({ label: "0" });
+  await expect(color).toContainText("0.7, -0.7, 1.0");
+  const whole = await stage.locator(".fragment").count();
+  await stage.getByLabel("Chỉ số").selectOption({ label: "0, 1, 2" });
+  expect(await stage.locator(".fragment").count()).toBeLessThan(whole);
+  await stage.getByRole("combobox", { name: "Đỉnh" }).selectOption({ label: "3" });
+  await stage.getByLabel("Stride").selectOption("24");
+  await expect(stage).toContainText("ngoài buffer");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");
