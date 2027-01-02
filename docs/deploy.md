@@ -76,6 +76,20 @@ Lần đầu mất nhiều phút để tải và build. Lệnh kết thúc khôn
 
 Các service tự khởi động lại cùng Docker. Trên Linux, bật Docker cùng hệ thống bằng `systemctl enable docker`.
 
+## 5. Đo Run
+
+```
+lg exec run-service node run-service/src/measure.ts
+```
+
+Lệnh này Run Solution của mọi Lesson, rồi Run bài nặng nhất nhiều lần cùng lúc. Nó mất khoảng một đến vài phút, không cần đăng nhập và không ghi gì vào database. Người đang học lúc đó phải chờ lâu hơn.
+
+Mọi Lesson phải ĐẠT. Dòng cuối cho biết `MAX_CONCURRENT_RUNS` hiện tại có hợp với server không. Muốn cho nhiều người Run cùng lúc hơn, tăng số này trong `deploy.env` nhưng không vượt quá số mà lệnh kiểm tra ở bước 1 gợi ý, chạy lại `lg up -d --wait`, rồi đo lại.
+
+Để so sánh: máy development (Ryzen 7 8845HS, 2 Run cùng lúc) mất 46 giây cho cả lệnh, Run lâu nhất 6,7 giây, RAM của mọi Run cùng lúc tối đa 327 MB.
+
+Trước khi mời người học, đọc [trial/README.md](trial/README.md).
+
 ## Khi có lỗi
 
 ```
@@ -91,6 +105,7 @@ Thay `web` bằng `proxy`, `run-service` hoặc `postgres` khi cần. Log không
 | Trang web mở được nhưng đăng nhập báo lỗi hệ thống | Xem log của `web`: sai địa chỉ LDAP, sai `LDAP_BIND_*`, hoặc thiếu `ldap/ca.pem` |
 | Log của `web` có `Ignoring extra certs` | Không có `ldap/ca.pem`. Bình thường nếu LDAP dùng chứng chỉ công khai |
 | Mọi Run đều báo lỗi hệ thống | Xem log của `run-service` |
+| Run hay báo quá thời gian khi đông người | Giảm `MAX_CONCURRENT_RUNS`, rồi [đo lại](#5-đo-run) |
 | `web` báo sai mật khẩu PostgreSQL | `POSTGRES_PASSWORD` đã đổi sau lần cài đầu. Đặt lại giá trị cũ |
 
 ## Cập nhật
