@@ -1,0 +1,112 @@
+# The setup for a server; see docs/deploy.md. It stands on its own, so none of the fake values in compose.yaml can
+# slip in. Everything marked `:?` has to be set in deploy.env, or nothing starts.
+name: learn-graphics-deploy
+
+x-service: &service
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  # The only service with published ports. It adds HTTPS, and tells web so through X-Forwarded-Proto.
+  proxy:
+    <<: *service
+    image: caddy:2-alpine
+    environment:
+      SITE_HOST: ${SITE_HOST:?set it to the name people type in the browser, without https://}
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CONFIG_DIR:?set it to the folder with deploy.env}/tls:/tls:ro
+    networks: [public]
+    depends_on:
+      web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "443"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  web:
+    <<: *service
+    build: { context: ., dockerfile: web/Dockerfile }
+    image: lgbg-deploy-web
+    init: true
+    environment:
+      CONTENT_DIRS: /app/content/lessons
+      RUN_SERVICE_URL: http://run-service:4000
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?set it to a long random password}@postgres:5432/app
+      SOLUTION_AFTER_FAILED_RUNS: ${SOLUTION_AFTER_FAILED_RUNS:-3}
+      LDAP_URL: ${LDAP_URL:?set it to the LDAP server, for example ldaps://ldap.example.test:636}
+      LDAP_STARTTLS: ${LDAP_STARTTLS:-false}
+      LDAP_BASE_DN: ${LDAP_BASE_DN:?set it to where accounts are, for example ou=people,dc=example,dc=test}
+      LDAP_BIND_DN: ${LDAP_BIND_DN:?set it to the account that may search the directory}
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:?set it to the password of LDAP_BIND_DN}
+      LDAP_USERNAME_ATTRIBUTE: ${LDAP_USERNAME_ATTRIBUTE:-uid}
+      LDAP_NAME_ATTRIBUTE: ${LDAP_NAME_ATTRIBUTE:-displayName}
+      LDAP_FILTER: ${LDAP_FILTER:-}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      # Only for a directory whose certificate comes from the company itself. Without the file, Node.js says so and goes on.
+      NODE_EXTRA_CA_CERTS: /ldap/ca.pem
+    volumes: ["${CONFIG_DIR}/ldap:/ldap:ro"]
+    networks: [public, runs, database]
+    depends_on:
+      postgres: { condition: service_healthy }
+      run-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # The only service that controls Docker, which makes it as powerful as an administrator of the server.
+  run-service:
+    <<: *service
+    build: { context: ., dockerfile: run-service/Dockerfile }
+    image: lgbg-deploy-run-service
+    init: true
+    environment:
+      CONTENT_DIRS: /app/content/lessons
+      RUN_IMAGE: lgbg-deploy-run
+      INSTANCE: ${COMPOSE_PROJECT_NAME}
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-2}
+      MAX_WAITING_RUNS: ${MAX_WAITING_RUNS:-20}
+      MAX_RUNS_PER_MINUTE: ${MAX_RUNS_PER_MINUTE:-10}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [runs]
+    depends_on:
+      run-image: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/health"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # Exists only so Compose builds the image that Runs execute in. It exits at once.
+  run-image:
+    build: run-service/sandbox
+    image: lgbg-deploy-run
+    entrypoint: ["true"]
+    network_mode: none
+
+  postgres:
+    <<: *service
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "app"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+networks:
+  public:
+  runs: { internal: true }
+  database: { internal: true }
+
+volumes:
+  postgres-data:

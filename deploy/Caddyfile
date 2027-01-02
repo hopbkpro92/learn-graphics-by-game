@@ -1,0 +1,12 @@
+{
+	admin off
+}
+
+# Caddy also sends http:// visitors to https://.
+{$SITE_HOST} {
+	tls /tls/cert.pem /tls/key.pem
+	reverse_proxy web:3000 {
+		# A Run reports its place in the queue while it waits. Not -1: that would keep a Run going after its Learner left.
+		flush_interval 100ms
+	}
+}
