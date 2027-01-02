@@ -115,6 +115,18 @@ test("a wrong stride or offset changes what is read from the vertex buffer", asy
   await expect(stage).toContainText("ngoài buffer");
 });
 
+test("vertices that stay in CPU memory cost the GPU more in every frame", async ({ page }) => {
+  await page.goto("/lessons/staging-buffer", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByLabel("Dung lượng các đỉnh").selectOption("100 MB");
+  const time = stage.getByRole("row", { name: /^GPU đọc mỗi frame/ });
+  await expect(time).toContainText("0.37 ms");
+  await stage.getByLabel("Có barrier").uncheck();
+  await expect(stage.locator(".box.failed, .box.later").last()).toContainText("chưa copy xong");
+  await stage.getByLabel("Cách làm").selectOption({ index: 1 });
+  await expect(time).toContainText("6.25 ms");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

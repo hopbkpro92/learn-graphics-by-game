@@ -1,0 +1,56 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "copies",
+      "title": {
+        "vi": "Hai lệnh vkCmdCopyBuffer: một cho đỉnh, một cho chỉ số",
+        "en": "Two vkCmdCopyBuffer commands: one for the vertices, one for the indices"
+      },
+      "call": "vkCmdCopyBuffer",
+      "min": 2
+    },
+    {
+      "id": "destination",
+      "title": {
+        "vi": "Vertex buffer nhận được dữ liệu copy vào (TRANSFER_DST)",
+        "en": "The vertex buffer can be copied into (TRANSFER_DST)"
+      },
+      "call": "vkCreateBuffer",
+      "args": {
+        "pCreateInfo": {
+          "usage": "VK_BUFFER_USAGE_VERTEX_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT"
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Một buffer có thể có nhiều mục đích, nối với nhau bằng `|`. Buffer đích của lệnh copy cần thêm `VK_BUFFER_USAGE_TRANSFER_DST_BIT`.",
+      "en": "A buffer can have several purposes, joined with `|`. The destination of a copy also needs `VK_BUFFER_USAGE_TRANSFER_DST_BIT`."
+    },
+    {
+      "vi": "`VkBufferCopy` có ba số theo thứ tự: offset trong buffer nguồn, offset trong buffer đích, số byte. Các chỉ số nằm sau các đỉnh trong `staging`, nên offset nguồn của chúng là `vertexBytes`.",
+      "en": "`VkBufferCopy` has three numbers in this order: offset in the source, offset in the destination, number of bytes. In `staging`, the indices come after the vertices, so their source offset is `vertexBytes`."
+    },
+    {
+      "vi": "Barrier cần bốn trường: `srcStageMask` và `srcAccessMask` là lần ghi của lệnh copy, giống Lesson 5. `dstStageMask` là `VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT`. `dstAccessMask` gồm hai lần đọc nối bằng `|`: `VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT` và `VK_ACCESS_2_INDEX_READ_BIT`.",
+      "en": "The barrier needs four fields. `srcStageMask` and `srcAccessMask` are the write of the copy, as in Lesson 5. `dstStageMask` is `VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT`. `dstAccessMask` is two reads joined with `|`: `VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT` and `VK_ACCESS_2_INDEX_READ_BIT`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Lệnh copy chạy trên GPU như mọi lệnh khác, nên lệnh vẽ phải chờ nó bằng barrier. Buffer không có layout, vì vậy `VkMemoryBarrier2` là đủ. Nếu quên `DEVICE_LOCAL`, Run vẫn đạt, vì server này chạy Vulkan bằng CPU và chỉ có một loại bộ nhớ. Trên một card rời, chương trình đó sẽ đọc các đỉnh qua bus ở mọi frame.",
+    "en": "The copy runs on the GPU like any other command, so the draw has to wait for it with a barrier. A buffer has no layout, so a `VkMemoryBarrier2` is enough. If you forget `DEVICE_LOCAL`, the Run still passes, because this server runs Vulkan on the CPU and has only one kind of memory. On a discrete card, that program would read the vertices over the bus in every frame."
+  }
+}

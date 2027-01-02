@@ -8,11 +8,12 @@ import { ImageMemorySimulation } from "./image-memory";
 import { PipelineSimulation } from "./pipeline";
 import { PipelineStateSimulation } from "./pipeline-state";
 import { ShaderSimulation } from "./shader";
+import { StagingSimulation } from "./staging";
 import { SwapchainSimulation } from "./swapchain";
 import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
   CommandBufferSimulation, DeviceSimulation, ImageLayoutSimulation, ImageMemorySimulation,
-  PipelineSimulation, PipelineStateSimulation, ShaderSimulation, SwapchainSimulation,
+  PipelineSimulation, PipelineStateSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };
