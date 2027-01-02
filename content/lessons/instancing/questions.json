@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Bạn vẽ 20 thùng, mỗi thùng có 24 đỉnh, bằng một lệnh với `instanceCount = 20`. Buffer ma trận cần bao nhiêu phần tử?",
+      "en": "You draw 20 crates with 24 vertices each, using one command with `instanceCount = 20`. How many elements does the buffer of matrices need?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "1",
+          "en": "1"
+        },
+        "explanation": {
+          "vi": "Khi đó cả 20 thùng nằm chồng lên nhau ở cùng một chỗ.",
+          "en": "Then all 20 crates would stand in the same place."
+        }
+      },
+      {
+        "text": {
+          "vi": "20",
+          "en": "20"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Mỗi instance đọc một ma trận, và mọi đỉnh của thùng đó dùng chung nó.",
+          "en": "Each instance reads one matrix, and all vertices of that crate share it."
+        }
+      },
+      {
+        "text": {
+          "vi": "480",
+          "en": "480"
+        },
+        "explanation": {
+          "vi": "Đó là số lần vertex shader chạy, nếu không đỉnh nào được dùng lại. Với `RATE_INSTANCE`, GPU không đọc phần tử mới cho từng đỉnh.",
+          "en": "That is how often the vertex shader runs, if no vertex is reused. With `RATE_INSTANCE`, the GPU does not read a new element for each vertex."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao một ma trận `mat4` cần 4 location?",
+      "en": "Why does a `mat4` need 4 locations?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Mỗi location chứa nhiều nhất 4 số `float`, tức là một cột",
+          "en": "One location holds at most 4 `float` numbers, which is one column"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Vì vậy pipeline khai báo 4 attribute, cách nhau 16 byte.",
+          "en": "That is why the pipeline describes 4 attributes, 16 bytes apart."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì có 4 đỉnh ở mỗi mặt thùng",
+          "en": "Because each face of a crate has 4 vertices"
+        },
+        "explanation": {
+          "vi": "Location không liên quan đến số đỉnh. Nó đánh số các input của shader.",
+          "en": "Locations have nothing to do with the number of vertices. They number the inputs of the shader."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì buffer 1 có 4 vùng nhớ riêng",
+          "en": "Because buffer 1 has 4 separate blocks of memory"
+        },
+        "explanation": {
+          "vi": "Buffer 1 là một vùng nhớ liền nhau. 4 attribute chỉ là 4 offset trong cùng một phần tử.",
+          "en": "Buffer 1 is one block of memory. The 4 attributes are just 4 offsets inside the same element."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn vẽ 20 thùng bằng 20 lệnh, và ảnh vẫn đúng. Vì sao một lệnh vẫn tốt hơn?",
+      "en": "You draw the 20 crates with 20 commands, and the picture is right. Why is one command still better?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "GPU vẽ ít tam giác hơn",
+          "en": "The GPU draws fewer triangles"
+        },
+        "explanation": {
+          "vi": "Số tam giác không đổi. Instancing không bỏ bớt thứ gì khỏi cảnh.",
+          "en": "The number of triangles stays the same. Instancing leaves nothing out of the scene."
+        }
+      },
+      {
+        "text": {
+          "vi": "CPU ghi ít lệnh hơn, và GPU không phải bắt đầu lại cho từng thùng",
+          "en": "The CPU records fewer commands, and the GPU does not start again for each crate"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Với 20 thùng, khác biệt rất nhỏ. Với hàng nghìn bụi cỏ, nó quyết định game có chạy mượt không.",
+          "en": "With 20 crates the difference is tiny. With thousands of tufts of grass, it decides whether the game runs smoothly."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vulkan chỉ cho phép vài lệnh vẽ trong mỗi frame",
+          "en": "Vulkan allows only a few draw commands per frame"
+        },
+        "explanation": {
+          "vi": "Không có giới hạn như vậy. Nhiều game ghi hàng nghìn lệnh vẽ mỗi frame.",
+          "en": "There is no such limit. Many games record thousands of draw commands per frame."
+        }
+      }
+    ]
+  }
+]

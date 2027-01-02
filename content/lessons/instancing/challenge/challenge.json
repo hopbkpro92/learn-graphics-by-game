@@ -1,0 +1,73 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "one-draw",
+      "title": {
+        "vi": "20 thùng được vẽ bằng một lệnh vkCmdDrawIndexed",
+        "en": "One vkCmdDrawIndexed draws all 20 crates"
+      },
+      "call": "vkCmdDrawIndexed",
+      "args": {
+        "instanceCount": 20
+      }
+    },
+    {
+      "id": "per-instance",
+      "title": {
+        "vi": "Pipeline đọc ma trận theo từng instance",
+        "en": "The pipeline reads the matrices once per instance"
+      },
+      "call": "vkCreateGraphicsPipelines",
+      "args": {
+        "pCreateInfos": [
+          {
+            "pVertexInputState": {
+              "pVertexBindingDescriptions": [
+                {
+                  "binding": 1,
+                  "stride": 64,
+                  "inputRate": "VK_VERTEX_INPUT_RATE_INSTANCE"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Lỗi `VUID-VkGraphicsPipelineCreateInfo-Input-07904` nghĩa là shader đọc một location mà pipeline chưa khai báo. Nếu các thùng bị kéo méo thành mảnh nhọn, hãy xem lại input rate của buffer 1.",
+      "en": "The error `VUID-VkGraphicsPipelineCreateInfo-Input-07904` means that the shader reads a location the pipeline does not know. If the crates are torn into spikes, look at the input rate of buffer 1."
+    },
+    {
+      "vi": "Buffer 1 có stride `sizeof(glm::mat4)` và `VK_VERTEX_INPUT_RATE_INSTANCE`. Mỗi cột là 4 số `float`, tức là `VK_FORMAT_R32G32B32A32_SFLOAT`, và cột sau cách cột trước `sizeof(glm::vec4)` byte.",
+      "en": "Buffer 1 has the stride `sizeof(glm::mat4)` and `VK_VERTEX_INPUT_RATE_INSTANCE`. Each column is 4 `float` numbers, which is `VK_FORMAT_R32G32B32A32_SFLOAT`, and starts `sizeof(glm::vec4)` bytes after the one before."
+    },
+    {
+      "vi": "`vkCmdBindVertexBuffers` nhận số của buffer đầu tiên (0), số lượng (2), một mảng `VkBuffer` và một mảng offset. `vkCmdDrawIndexed` nhận `cmd`, số index, số instance, index đầu tiên, vertex offset, rồi instance đầu tiên. `first` là tham số cuối cùng.",
+      "en": "`vkCmdBindVertexBuffers` takes the number of the first buffer (0), how many (2), an array of `VkBuffer` and an array of offsets. `vkCmdDrawIndexed` takes `cmd`, the number of indices, the number of instances, the first index, the vertex offset, and then the first instance. `first` is the last argument."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Input rate quyết định khi nào GPU đi sang phần tử tiếp theo của buffer: sau mỗi đỉnh, hay sau mỗi instance. Nhờ vậy 24 đỉnh của một thùng dùng chung một ma trận, và thùng sau dùng ma trận sau.\n\n`firstInstance` cho phép cả cảnh dùng chung một buffer ma trận: căn phòng ở vị trí 0, các thùng từ vị trí 1. Các Lesson sau chỉ cần thêm ma trận vào cuối.",
+    "en": "The input rate decides when the GPU moves on to the next element of a buffer: after each vertex, or after each instance. So the 24 vertices of a crate share one matrix, and the next crate uses the next matrix.\n\nThanks to `firstInstance`, the whole scene shares one buffer of matrices: the room is at position 0, and the crates start at position 1. The next Lessons only add matrices at the end."
+  }
+}

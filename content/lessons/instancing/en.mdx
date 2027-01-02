@@ -1,0 +1,65 @@
+From now on, the Learner Renderer builds one scene: a corner of a warehouse. It starts with 20 wooden crates. You already have one crate, so how do you draw 20?
+
+## One command per crate
+
+You could do it as before: push a matrix, draw, push the next matrix, draw again. That works, and for a few objects it is fine.
+
+But each command costs the CPU time to record, and the GPU a little time to start. A forest with 10,000 trees would need 10,000 draw commands that are all the same, except for the matrix.
+
+## One command for all crates
+
+`vkCmdDrawIndexed` has an argument that has always been 1 so far: `instanceCount`. With 20, the GPU draws the same mesh 20 times. Each of these copies is an **instance**.
+
+They must not all stand in the same place, so each instance needs its own matrix. The matrices go into a second vertex buffer. What makes it special is its **input rate**:
+
+| Input rate | The GPU moves on to the next element |
+|---|---|
+| `VK_VERTEX_INPUT_RATE_VERTEX` | for each vertex |
+| `VK_VERTEX_INPUT_RATE_INSTANCE` | for each instance |
+
+<InstancingSimulation />
+
+## A matrix takes 4 locations
+
+One location holds at most 4 numbers. A `mat4` has 16, so it takes **4 locations**, one for each column. In the pipeline you describe 4 attributes, each 16 bytes after the one before.
+
+<Slang>
+
+The shader reads the 4 columns as `modelX`, `modelY`, `modelZ` and `modelPlace`. Multiplying a matrix by a position means: each column times x, y, z or 1, and then the sum. That is exactly what `vertexMain` does.
+
+</Slang>
+
+<Glsl>
+
+In GLSL, you can write `layout(location = 3) in mat4 model`. It takes the locations 3, 4, 5 and 6 by itself, but the pipeline still has to describe all 4.
+
+</Glsl>
+
+## One buffer for the whole scene
+
+The room needs a matrix too. So that there is one buffer for everything, it holds the matrix of the room first, and then those of the crates.
+
+The last argument of the draw command, `firstInstance`, says where to start reading: 0 for the room, 1 for the crates.
+
+The crates and the room have different textures, so there are two descriptor sets. The program binds another set between the two draw commands.
+
+<OpenGLComparison>
+
+OpenGL has the same idea: `glDrawElementsInstanced`, and `glVertexAttribDivisor(location, 1)` for each of the 4 columns.
+
+There, the divisor belongs to an attribute and can change at any time. In Vulkan, the input rate belongs to the buffer, and it is fixed in the pipeline.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: 20 crates, one command
+
+Complete two functions in `main.cpp`:
+
+1. `describeVertexInput`: add buffer 1 with one `glm::mat4` per instance, and its 4 columns at the locations 3 to 6.
+2. `drawInstances`: bind both vertex buffers and the index buffer, then draw `count` instances with one command, starting at `first`.
+
+`scene.h` shows where each crate stands. The vertex shader is finished, and already reads the 4 columns.

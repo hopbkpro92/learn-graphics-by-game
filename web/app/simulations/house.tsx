@@ -6,7 +6,7 @@ import { SIZE } from "./pipeline";
 export const CORNERS: [number, number, number][] = [
   [-1, -1, 1], [1, -1, 1], [1, -1, -1], [-1, -1, -1], [-1, 0.4, 1], [1, 0.4, 1], [1, 0.4, -1], [-1, 0.4, -1], [0, 1.3, 1], [0, 1.3, -1],
 ];
-const EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7], [4, 8], [5, 8], [6, 9], [7, 9], [8, 9]];
+export const EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7], [4, 8], [5, 8], [6, 9], [7, 9], [8, 9]];
 
 /** Where a position after the projection ends up on the image. */
 export function toPixel(clip: Vec4) {
