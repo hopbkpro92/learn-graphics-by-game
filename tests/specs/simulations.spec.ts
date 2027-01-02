@@ -195,6 +195,19 @@ test("a second frame in flight saves time, and a third one only adds latency", a
   expect(await measured("3")).toEqual([10, 30]);
 });
 
+test("each present mode treats a fast GPU in its own way", async ({ page }) => {
+  await page.goto("/lessons/swapchain", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const fact = async (name: RegExp) => parseInt((await stage.getByRole("row", { name }).locator("td").textContent())!);
+  const facts = async (mode: string) => {
+    await stage.getByRole("button", { name: mode }).click();
+    return { dropped: (await fact(/^Frame bị bỏ/)) > 0, torn: (await fact(/^Lần xé hình/)) > 0, waited: (await fact(/^GPU chờ/)) > 0 };
+  };
+  expect(await facts("FIFO")).toEqual({ dropped: false, torn: false, waited: true });
+  expect(await facts("MAILBOX")).toEqual({ dropped: true, torn: false, waited: false });
+  expect(await facts("IMMEDIATE")).toEqual({ dropped: false, torn: true, waited: false });
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

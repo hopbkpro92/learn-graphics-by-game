@@ -87,6 +87,8 @@ int main() {
     // 0, 1, 0, 1, ...: each picture takes the resources of the one before last
     for (uint32_t number = 0; number < FRAME_COUNT; number++) drawFrame(frames[number % FRAMES_IN_FLIGHT], number);
 
+    // At most 2 seconds each: if the GPU got stuck, the program ends with a message instead of hanging
+    for (Frame& frame : frames) VK(vkWaitForFences(device, 1, &frame.finished, VK_TRUE, 2'000'000'000));
     VK(vkDeviceWaitIdle(device)); // The last frames may still be running
     vkDestroyPipeline(device, pipeline, nullptr);
     vkDestroyPipelineLayout(device, layout, nullptr);

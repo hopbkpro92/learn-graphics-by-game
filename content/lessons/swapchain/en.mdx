@@ -1,0 +1,57 @@
+The cube turns, but its images are still copied into a buffer. In a game they have to reach the screen. This Lesson replaces your color images with those of a **swapchain**, and completes the loop of a real game.
+
+## The four steps of each frame
+
+You met them in Lesson 8. Now you write them yourself:
+
+1. **Acquire**: `vkAcquireNextImageKHR` gives you the index of an image. You may not be able to use it right away; the semaphore `imageAvailable` tells when you can.
+2. **Record**: render into exactly that image.
+3. **Submit**: wait for `imageAvailable`, then signal `renderFinished` and the fence.
+4. **Present**: `vkQueuePresentKHR` waits for `renderFinished`, then shows the image.
+
+You cannot choose the image. The swapchain may hand them out in any order, so always use the `index` you got.
+
+## Surface and swapchain
+
+A **surface** is where images go, usually a window. The server has no screen, so `helpers.h` creates a surface that belongs to no window (`VK_EXT_headless_surface`). In a game, a library such as GLFW creates the surface for you. Everything else is the same.
+
+Before you create a swapchain, you ask the surface for its smallest number of images, its formats and its size. A common format is `B8G8R8A8`, with the colors in reverse order. The shader does not have to know.
+
+## The layout for presenting
+
+The screen reads an image in the layout `PRESENT_SRC_KHR`. So the command buffer ends with a barrier from `COLOR_ATTACHMENT_OPTIMAL` to that layout. If you forget it, the image may still be right on some machines, and broken on others.
+
+There is one detail at the start of a frame. The semaphore `imageAvailable` only makes the stage `COLOR_ATTACHMENT_OUTPUT` wait. The first barrier changes the layout of the image, so it has to come after that stage too. `beginRendering` in `helpers.h` has been changed to do so.
+
+## Choosing how images reach the screen
+
+A screen reads a new image at a fixed rhythm, for example 60 times per second. The **present mode** decides what happens when the GPU is faster or slower than that.
+
+<PresentModeSimulation />
+
+`FIFO` exists on every GPU, which makes it the safe default. For the other modes, you have to ask the surface first.
+
+## When the window changes its size
+
+A swapchain has a fixed size. When the window is resized, acquiring or presenting returns `VK_ERROR_OUT_OF_DATE_KHR`, and you have to create a new swapchain. `VK_SUBOPTIMAL_KHR` means that it still works, but should be created again. The surface here never changes its size, so the Challenge leaves this out.
+
+<OpenGLComparison>
+
+In OpenGL, all four steps are in one call such as `glfwSwapBuffers`, and `glfwSwapInterval` chooses whether to wait for the screen.
+
+In Vulkan you see each image and each wait, and you decide how many images there are.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: the cube on a screen
+
+Complete two places in `main.cpp`:
+
+1. **The end of `recordFrame`**: use `barrier` to change `target.image` to `VK_IMAGE_LAYOUT_PRESENT_SRC_KHR`.
+2. **`drawFrame`**: acquire, `recordFrame`, submit and present. Waiting for the fence and writing the camera are already there.
+
+The submit waits for `frame.imageAvailable` and signals `swapchain.renderFinished[index]`. The graded picture is what the image holds at the moment you present it.

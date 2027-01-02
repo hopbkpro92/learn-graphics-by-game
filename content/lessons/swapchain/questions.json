@@ -1,0 +1,92 @@
+[
+  {
+    "text": {
+      "vi": "`vkAcquireNextImageKHR` vừa trả về `index`. Bạn có thể làm gì ngay?",
+      "en": "`vkAcquireNextImageKHR` has just returned an `index`. What can you do right away?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Ghi command buffer render vào image đó", "en": "Record a command buffer that renders into that image" },
+        "correct": true,
+        "explanation": {
+          "vi": "Ghi lệnh chưa động đến image. Chỉ khi chạy, GPU mới phải chờ `imageAvailable`.",
+          "en": "Recording does not touch the image yet. Only when the commands run does the GPU have to wait for `imageAvailable`."
+        }
+      },
+      {
+        "text": { "vi": "Cho GPU render vào image mà không cần chờ", "en": "Let the GPU render into it without waiting" },
+        "explanation": {
+          "vi": "Màn hình có thể vẫn đang đọc image đó. Semaphore `imageAvailable` cho biết lúc nào nó xong.",
+          "en": "The screen may still be reading that image. The semaphore `imageAvailable` tells when it has finished."
+        }
+      },
+      {
+        "text": { "vi": "Present image đó", "en": "Present it" },
+        "explanation": {
+          "vi": "Trong image chưa có gì để hiện. Present phải chờ lần submit render xong.",
+          "en": "There is nothing in it to show yet. Presenting has to wait until the submit has rendered."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Màn hình 60 Hz, `FIFO`, và GPU cần 20 ms cho mỗi frame. Với 3 image, khoảng bao nhiêu frame được hiện mỗi giây?",
+      "en": "A 60 Hz screen, `FIFO`, and the GPU needs 20 ms per frame. With 3 images, about how many frames are shown per second?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "60", "en": "60" },
+        "explanation": {
+          "vi": "Màn hình đọc 60 lần mỗi giây, nhưng GPU không làm kịp 60 ảnh mới. Có lúc ảnh cũ được hiện thêm một nhịp.",
+          "en": "The screen reads 60 times per second, but the GPU cannot make 60 new images. Sometimes the old one is shown for one more beat."
+        }
+      },
+      {
+        "text": { "vi": "50", "en": "50" },
+        "correct": true,
+        "explanation": {
+          "vi": "1000 / 20 = 50. Có image trống nên GPU làm việc liên tục, nhưng một số ảnh ở lại hai nhịp, nên chuyển động không đều.",
+          "en": "1000 / 20 = 50. There is a free image, so the GPU works without a break. But some images stay for two beats, so the motion is uneven."
+        }
+      },
+      {
+        "text": { "vi": "20", "en": "20" },
+        "explanation": {
+          "vi": "20 là số ms cho mỗi frame, không phải số frame mỗi giây.",
+          "en": "20 is the number of ms per frame, not of frames per second."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao mỗi image có một semaphore `renderFinished` riêng, thay vì mỗi frame một cái?",
+      "en": "Why does each image have its own `renderFinished` semaphore, rather than each frame?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Vì mỗi image có format khác nhau", "en": "Because each image has a different format" },
+        "explanation": {
+          "vi": "Mọi image của một swapchain có cùng format và kích thước.",
+          "en": "All images of a swapchain have the same format and size."
+        }
+      },
+      {
+        "text": { "vi": "Vì fence của frame không cho biết present đã dùng xong semaphore chưa", "en": "Because the fence of a frame does not tell whether presenting has finished with the semaphore" },
+        "correct": true,
+        "explanation": {
+          "vi": "Nhưng khi image được acquire lại, lần present trước của nó chắc chắn đã xong.",
+          "en": "But when an image is acquired again, its last present has certainly finished."
+        }
+      },
+      {
+        "text": { "vi": "Để chương trình chạy nhanh hơn", "en": "To make the program faster" },
+        "explanation": {
+          "vi": "Tốc độ không đổi. Đây là vấn đề đúng sai: không được signal một semaphore đang có bên khác chờ.",
+          "en": "The speed is the same. It is about being correct: you must not signal a semaphore that something is still waiting for."
+        }
+      }
+    ]
+  }
+]

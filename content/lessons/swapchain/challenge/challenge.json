@@ -1,0 +1,67 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "source": "present",
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [0, 1, 7, 15, 22, 29],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "acquire",
+      "title": {
+        "vi": "Mỗi frame xin một image của swapchain",
+        "en": "Each frame acquires an image of the swapchain"
+      },
+      "call": "vkAcquireNextImageKHR",
+      "min": 30
+    },
+    {
+      "id": "present",
+      "title": {
+        "vi": "Mỗi lần present chờ một semaphore",
+        "en": "Each present waits for a semaphore"
+      },
+      "call": "vkQueuePresentKHR",
+      "args": {
+        "pPresentInfo": {
+          "waitSemaphoreCount": 1
+        }
+      },
+      "min": 30
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Đọc lỗi validation đầu tiên trước, vì các lỗi sau thường do nó gây ra. `PRESENT_SRC` nghĩa là thiếu barrier cuối. `PRESENT_AFTER_WRITE` nghĩa là present không chờ lần submit. `WRITE_AFTER_READ` cùng `vkAcquireNextImageKHR` nghĩa là lần submit không chờ image, hoặc chờ sai stage.",
+      "en": "Read the first validation error first, because it often causes the others. `PRESENT_SRC` means that the last barrier is missing. `PRESENT_AFTER_WRITE` means that presenting does not wait for the submit. `WRITE_AFTER_READ` with `vkAcquireNextImageKHR` means that the submit does not wait for the image, or waits in the wrong stage."
+    },
+    {
+      "vi": "Barrier đi từ `COLOR_ATTACHMENT_OPTIMAL` sang `PRESENT_SRC_KHR`. Bên trước là stage và access ghi màu. Bên sau là `NONE` cho cả hai, vì semaphore lo việc present phải chờ. Lần submit chờ `imageAvailable` ở stage `COLOR_ATTACHMENT_OUTPUT`.",
+      "en": "The barrier goes from `COLOR_ATTACHMENT_OPTIMAL` to `PRESENT_SRC_KHR`. Before it come the stage and access that write colors. After it both are `NONE`, because the semaphore makes presenting wait. The submit waits for `imageAvailable` in the stage `COLOR_ATTACHMENT_OUTPUT`."
+    },
+    {
+      "vi": "Lần submit có hai `VkSemaphoreSubmitInfo`, như ở Lesson 8: một để chờ `frame.imageAvailable`, một để signal `swapchain.renderFinished[index]`. `VkPresentInfoKHR` cần `waitSemaphoreCount`, `pWaitSemaphores`, `swapchainCount`, `pSwapchains` (địa chỉ của `swapchain.handle`) và `pImageIndices` (địa chỉ của `index`).",
+      "en": "The submit has two `VkSemaphoreSubmitInfo`, as in Lesson 8: one waits for `frame.imageAvailable`, the other signals `swapchain.renderFinished[index]`. `VkPresentInfoKHR` needs `waitSemaphoreCount`, `pWaitSemaphores`, `swapchainCount`, `pSwapchains` (the address of `swapchain.handle`) and `pImageIndices` (the address of `index`)."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Ba việc nối đuôi nhau, và mỗi chỗ nối có một semaphore: màn hình trả image, GPU render, màn hình hiện image. CPU không chờ ở cả hai chỗ đó; nó chỉ chờ fence khi dùng lại tài nguyên của frame.\n\n`imageAvailable` thuộc về frame, vì lúc xin image bạn chưa biết sẽ nhận image nào. `renderFinished` thuộc về image, vì present giữ nó cho đến khi image đó được xin lại. Nếu dùng `renderFinished` theo frame, Run này vẫn đạt, nhưng chương trình có thể sai trên máy có số image khác số frame.",
+    "en": "Three things follow each other, with a semaphore at each link: the screen gives back an image, the GPU renders, the screen shows the image. The CPU waits at neither of them. It only waits for the fence when it reuses the resources of a frame.\n\n`imageAvailable` belongs to the frame, because you do not know which image you will get when you ask for one. `renderFinished` belongs to the image, because presenting holds on to it until that image is acquired again. With one `renderFinished` per frame, this Run still passes, but the program can go wrong on a machine where the number of images differs from the number of frames."
+  },
+  "passedNote": {
+    "vi": "Bạn vừa viết xong vòng lặp của một game thật. Renderer của bạn có mesh, camera, depth, texture, nhiều frame in flight, và đưa ảnh lên màn hình.",
+    "en": "You have just written the loop of a real game. Your renderer has meshes, a camera, depth, textures, several frames in flight, and it puts its images on a screen."
+  }
+}
