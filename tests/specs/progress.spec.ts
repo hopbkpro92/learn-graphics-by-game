@@ -40,8 +40,8 @@ test("the path shows what is not started, in progress and passed, also in anothe
 test("a Challenge stays passed when a later Run does not pass", async ({ page }) => {
   await logInAsNewLearner(page);
   const solution = await solutionRegions("first-run");
-  expect((await runByApi(page, solution)).progress).toEqual({ status: "passed", failedRuns: 0 });
-  expect((await runByApi(page, await starterRegions("first-run"))).progress).toEqual({ status: "passed", failedRuns: 1 });
+  expect((await runByApi(page, solution)).progress).toMatchObject({ status: "passed", failedRuns: 0 });
+  expect((await runByApi(page, await starterRegions("first-run"))).progress).toMatchObject({ status: "passed", failedRuns: 1 });
   await page.goto("/");
   await expect(lesson(page, FIRST)).toContainText("Đã đạt");
 });
@@ -52,8 +52,8 @@ test("Runs that do not pass are counted, failures of the system are not", async 
   expect(broken).toMatchObject({ result: { status: "system_error" }, progress: null });
   await page.goto("/");
   await expect(lesson(page, FIRST)).not.toContainText("Đang làm");
-  expect((await runByApi(page, { "clear-color": "oops" })).progress).toEqual({ status: "started", failedRuns: 1 });
-  expect((await runByApi(page, await starterRegions("first-run"))).progress).toEqual({ status: "started", failedRuns: 2 });
+  expect((await runByApi(page, { "clear-color": "oops" })).progress).toMatchObject({ status: "started", failedRuns: 1 });
+  expect((await runByApi(page, await starterRegions("first-run"))).progress).toMatchObject({ status: "started", failedRuns: 2 });
 });
 
 test("no Learner can see or change the progress of another", async ({ page, browser }) => {

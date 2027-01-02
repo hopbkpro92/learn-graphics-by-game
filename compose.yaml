@@ -8,6 +8,7 @@ services:
       CONTENT_DIRS: /app/content/lessons
       RUN_SERVICE_URL: http://run-service:4000
       DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-fake-dev-password}@postgres:5432/app
+      SOLUTION_AFTER_FAILED_RUNS: ${SOLUTION_AFTER_FAILED_RUNS:-3}
       # The fake directory below, unless .env names another one.
       LDAP_URL: ${LDAP_URL:-ldap://ldap:1389}
       # "true" only while LDAP_URL is not set: a real directory needs encryption unless .env says otherwise.
