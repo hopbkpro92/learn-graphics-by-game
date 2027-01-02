@@ -1,0 +1,9 @@
+[
+  {
+    "text": { "vi": "Tam giác có mấy đỉnh?", "en": "How many vertices does a triangle have?" },
+    "choices": [
+      { "text": { "vi": "Hai", "en": "Two" }, "explanation": { "vi": "Hai đỉnh chỉ tạo thành đoạn thẳng.", "en": "Two vertices only make a line." } },
+      { "text": { "vi": "Ba", "en": "Three" }, "correct": true, "explanation": { "vi": "Ba đỉnh, ba cạnh.", "en": "Three vertices, three edges." } }
+    ]
+  }
+]

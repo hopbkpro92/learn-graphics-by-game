@@ -1,6 +1,6 @@
 // Reads Lessons and Challenges from content files. Shared by web (to show) and the Run service (to assemble).
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export type Segment =
   | { kind: "fixed"; text: string }
@@ -12,7 +12,7 @@ export type Pattern = string | number | boolean | null | Pattern[] | ArgsPattern
 export type ArgsPattern = { [name: string]: Pattern };
 
 /** A Vulkan call the program must make. Passes when between `min` and `max` successful calls match `args`. */
-export type Check = { id: string; title: Record<Locale, string>; call: string; args: ArgsPattern; min: number; max: number };
+export type Check = { id: string; title: Localized; call: string; args: ArgsPattern; min: number; max: number };
 
 export type Challenge = {
   id: string;
@@ -23,9 +23,15 @@ export type Challenge = {
   expectedImagePath: string;
 };
 
-export type Lesson = { slug: string; number: number; title: string; body: string };
+export const LOCALES = ["vi", "en"] as const;
+export type Locale = (typeof LOCALES)[number];
+/** Vietnamese is written first, so the others may still be missing. */
+export type Localized = { vi: string } & Partial<Record<Locale, string>>;
 
-export type Locale = "vi";
+/** `locale` is the language the Lesson is actually in: Vietnamese while it has no translation. */
+export type LessonSummary = { slug: string; number: number; title: string; locale: Locale };
+export type Lesson = LessonSummary & { body: string; questions: Question[] };
+export type Question = { text: string; choices: { text: string; correct: boolean; explanation: string }[] };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
@@ -44,27 +50,61 @@ async function findLessonDir(slug: string): Promise<string | null> {
   return null;
 }
 
-export async function listLessonSlugs(): Promise<string[]> {
-  const lessons = [];
+/** In the order Learners take them. */
+export async function listLessons(locale: Locale): Promise<LessonSummary[]> {
+  const lessons: LessonSummary[] = [];
   for (const dir of contentDirs()) {
-    for (const slug of await readdir(dir)) {
-      const { number } = JSON.parse(await readText(join(dir, slug, "lesson.json")));
-      lessons.push({ slug, number });
-    }
+    for (const slug of await readdir(dir)) lessons.push(await readSummary(dir, slug, locale));
   }
-  return lessons.sort((a, b) => a.number - b.number).map((lesson) => lesson.slug);
+  lessons.sort((a, b) => a.number - b.number);
+  const repeated = lessons.find(({ number }, index) => number === lessons[index + 1]?.number);
+  if (repeated) throw new Error(`Two Lessons have number ${repeated.number}`);
+  return lessons;
 }
 
-export async function loadLesson(slug: string, locale: Locale): Promise<Lesson | null> {
+/** A Lesson counts as translated once its text is. From then on everything else in it must be translated too. */
+async function readSummary(parent: string, slug: string, wanted: Locale): Promise<LessonSummary> {
+  const dir = join(parent, slug);
+  const { number, title } = JSON.parse(await readText(join(dir, "lesson.json")));
+  const locale = (await readdir(dir)).includes(`${wanted}.mdx`) ? wanted : "vi";
+  return { slug, number, title: localize(title, locale, slug), locale };
+}
+
+export async function loadLesson(slug: string, wanted: Locale): Promise<Lesson | null> {
   const dir = await findLessonDir(slug);
   if (!dir) return null;
-  const meta = JSON.parse(await readText(join(dir, "lesson.json")));
-  return {
-    slug,
-    number: meta.number,
-    title: meta.title[locale],
-    body: await readText(join(dir, `${locale}.mdx`)),
-  };
+  const summary = await readSummary(dirname(dir), slug, wanted);
+  const body = await readText(join(dir, `${summary.locale}.mdx`));
+  const questions = await readQuestions(dir, summary);
+  if (body.includes("<Questions />") !== questions.length > 0) {
+    throw new Error(`${slug}: questions.json and <Questions /> in ${summary.locale}.mdx need each other`);
+  }
+  return { ...summary, body, questions };
+}
+
+async function readQuestions(dir: string, { slug, locale }: LessonSummary): Promise<Question[]> {
+  if (!(await readdir(dir)).includes("questions.json")) return [];
+  type Choice = { text: Localized; correct?: boolean; explanation: Localized };
+  const questions: { text: Localized; choices: Choice[] }[] = JSON.parse(await readText(join(dir, "questions.json")));
+  return questions.map(({ text, choices }) => {
+    if (choices.filter(({ correct }) => correct).length !== 1) {
+      throw new Error(`${slug}: "${text.vi}" must have exactly one correct choice`);
+    }
+    return {
+      text: localize(text, locale, slug),
+      choices: choices.map((choice) => ({
+        text: localize(choice.text, locale, slug),
+        correct: choice.correct ?? false,
+        explanation: localize(choice.explanation, locale, slug),
+      })),
+    };
+  });
+}
+
+export function localize(text: Localized, locale: Locale, where: string): string {
+  const result = text?.[locale];
+  if (!result) throw new Error(`${where}: no ${locale} text for ${JSON.stringify(text)}`);
+  return result;
 }
 
 /** A Lesson has exactly one Challenge, so the Challenge id is the Lesson's slug. */

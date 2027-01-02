@@ -4,7 +4,7 @@
   "checks": [
     {
       "id": "one-draw",
-      "title": { "vi": "Vẽ tam giác bằng đúng một lệnh vkCmdDraw" },
+      "title": { "vi": "Vẽ tam giác bằng đúng một lệnh vkCmdDraw", "en": "Draws the triangle with exactly one vkCmdDraw" },
       "call": "vkCmdDraw",
       "args": { "vertexCount": 3, "instanceCount": 1 },
       "max": 1

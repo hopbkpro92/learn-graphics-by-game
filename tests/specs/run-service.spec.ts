@@ -1,6 +1,6 @@
 // The Run service contract, with the real container, compiler, lavapipe and validation layers.
 import { expect, test } from "@playwright/test";
-import { assemble, listLessonSlugs, loadChallenge } from "../../packages/content/src/index.ts";
+import { assemble, listLessons, loadChallenge } from "../../packages/content/src/index.ts";
 import { solutionRegions, starterRegions } from "./challenges.ts";
 import { logOf, run, RUNS_URL, runTriangle } from "./runs.ts";
 
@@ -15,7 +15,7 @@ async function lineOf(challengeId: string, regions: Record<string, string>, file
   return files.find(({ name }) => name === file)!.source.split("\n").findIndex((line) => line.includes(text)) + 1;
 }
 
-for (const id of await listLessonSlugs()) {
+for (const { slug: id } of await listLessons("vi")) {
   test(`${id}: the Solution passes`, async ({ request }) => {
     const challenge = (await loadChallenge(id))!;
     const result = await run(request, id, await solutionRegions(id));
