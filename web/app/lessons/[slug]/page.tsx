@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
 import remarkGfm from "remark-gfm";
+import { DOWNLOAD_LESSON, mayDownload } from "../../../server/learner-renderer.ts";
 import { runsUntilSolution, type Progress } from "../../../server/progress.ts";
 import { CodeLines, highlight } from "../../highlight";
 import { currentProgress } from "../../current-progress";
@@ -112,6 +113,15 @@ export default async function LessonPage({ params }: Props) {
           checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
         />
       </div>
+      {slug === DOWNLOAD_LESSON && (
+        <section className="download" aria-labelledby="download">
+          <h2 id="download">{t.download.title}</h2>
+          <p>{t.download.what}</p>
+          {mayDownload(progress)
+            ? <><p>{t.download.needs}</p><a className="button" href="/api/learner-renderer" download>{t.download.link}</a></>
+            : <p>{t.download.closed}</p>}
+        </section>
+      )}
       <nav className="lesson-nav" aria-label="Lesson">
         {previous && <Link href={`/lessons/${previous.slug}`}>{t.previousLesson}<span lang={previous.locale}>{previous.title}</span></Link>}
         <Link href="/">{t.lessonList}</Link>

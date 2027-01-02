@@ -121,7 +121,7 @@ li { margin-block: 0.375rem; }
 code, pre, textarea { font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
 pre { margin: 0; }
 
-button {
+button, a.button {
   font: inherit;
   font-weight: 600;
   min-width: 9rem;
@@ -133,6 +133,7 @@ button {
   cursor: pointer;
 }
 a { color: var(--action); }
+a.button { display: inline-block; color: var(--on-action); text-align: center; text-decoration: none; }
 .site { background: var(--header); }
 .site > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; max-width: 90rem; margin: 0 auto; padding: 0.875rem 1.5rem; }
 .site a { color: #fff; font-weight: 800; text-decoration: none; }
@@ -296,6 +297,10 @@ button[aria-disabled="true"] { background: var(--off); color: var(--muted); curs
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .lesson-nav span { display: block; color: var(--ink); }
 
+.download { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.download h2 { margin-top: 0; }
+.download p { max-width: 44rem; }
+
 /* The task stays next to the code, and the result is right below it. */
 .workbench { display: grid; grid-template-columns: clamp(20rem, 30vw, 27rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .brief { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 2px; }
@@ -446,9 +451,9 @@ button:disabled { background: var(--muted); cursor: progress; }
 [data-theme="retro"] .strip line { stroke: var(--ink); stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: 8 10; }
 [data-theme="retro"] .passed-mark { right: -0.75rem; bottom: -0.75rem; }
 
-[data-theme="retro"] :is(.actions, .step-buttons, .player) button, [data-theme="retro"] :is(.simulation li, .shader-language) button { font: 400 1.375rem/1.2 var(--pixel); font-variant-ligatures: none; }
+[data-theme="retro"] a.button, [data-theme="retro"] :is(.actions, .step-buttons, .player) button, [data-theme="retro"] :is(.simulation li, .shader-language) button { font: 400 1.375rem/1.2 var(--pixel); font-variant-ligatures: none; }
 [data-theme="retro"] .simulation .box rect { rx: 0; }
-[data-theme="retro"] :is(.actions, .step-buttons, .player) button { box-shadow: inset -4px -4px var(--bevel); }
+[data-theme="retro"] :is(.actions button, .step-buttons button, .player button, a.button) { box-shadow: inset -4px -4px var(--bevel); }
 [data-theme="retro"] :is(.actions, .step-buttons, .player) button:active { box-shadow: inset 4px 4px var(--bevel); }
 [data-theme="retro"] :is(.actions, .player) button.quiet { box-shadow: inset 0 0 0 2px var(--line); }
 
