@@ -23,11 +23,11 @@ The screen reads one image while the game draws the next. A **swapchain** holds 
 
 When you write a real game, remember one detail: every swapchain **image** needs its own `renderFinished` semaphore, not every frame. The fence of the submit does not tell you whether presenting has finished with the semaphore.
 
-## Why a Run has no swapchain
+## This Challenge, without a swapchain
 
-Your code runs on a server without a screen or a window, so there is nothing to present to. That is why the program renders into an ordinary image and copies it out. You will use a real swapchain in Milestone B, when you download the project and run it on your own machine.
+A swapchain brings a lot of code of its own: a surface, formats, acquiring and presenting images. You will write it in Milestone B. Here the program still renders into an ordinary image and copies it out, so that you can look at the synchronization alone.
 
-The synchronization is the same. In this Challenge, the second submit copies the image and plays the part of presenting.
+That part is the same. In this Challenge, the second submit copies the image and plays the part of presenting.
 
 ## Semaphores have stages too
 

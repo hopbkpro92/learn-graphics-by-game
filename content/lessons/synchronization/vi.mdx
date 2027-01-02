@@ -23,9 +23,9 @@ Màn hình đọc một image trong lúc game vẽ image tiếp theo. Một **sw
 
 Khi viết game thật, hãy nhớ một chi tiết: mỗi **image** của swapchain cần một semaphore `renderFinished` riêng, không phải mỗi frame. Fence của lần submit không cho biết present đã dùng xong semaphore hay chưa.
 
-## Vì sao Run không có swapchain
+## Challenge này chưa dùng swapchain
 
-Code của bạn chạy trên server, nơi không có màn hình hay cửa sổ, nên không có gì để present. Vì vậy chương trình render vào image thường rồi copy ra. Bạn sẽ dùng swapchain thật ở Milestone B, khi tải project về chạy trên máy mình.
+Swapchain cần thêm khá nhiều code: surface, format, lấy image và present. Bạn sẽ viết phần đó ở Milestone B. Ở đây chương trình vẫn render vào image thường rồi copy ra, để bạn chỉ tập trung vào việc đồng bộ.
 
 Cách đồng bộ thì giống hệt. Trong Challenge này, lần submit thứ hai copy ảnh, đóng vai của present.
 
