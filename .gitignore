@@ -7,3 +7,5 @@ playwright-report/
 .env
 .env.*
 !.env.example
+.claude/worktrees/
+.claude/settings.local.json
