@@ -6,3 +6,4 @@
 .git
 .claude
 docs
+**/deploy.env

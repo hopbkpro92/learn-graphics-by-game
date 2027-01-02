@@ -18,6 +18,8 @@ Không cần cấu hình gì thêm. Nếu muốn đổi cổng, mật khẩu dat
 
 Cách chạy này dành cho development: các tài khoản bên dưới ai cũng đọc được, nên trang web chỉ mở trên `127.0.0.1`. Đừng đổi địa chỉ này để mở ra mạng.
 
+Để cài lên server cho nhiều người dùng, làm theo [docs/deploy.md](docs/deploy.md).
+
 ## Đăng nhập
 
 Đọc bài không cần đăng nhập, chỉ Run mới cần. Development có sẵn một LDAP server giả lập (`dev-ldap/`) với hai tài khoản:
@@ -61,6 +63,7 @@ Kiểm tra kiểu TypeScript: `npm ci`, rồi `npm run typecheck`.
 | `packages/content/` | Đọc file nội dung, dùng chung cho hai service trên. |
 | `dev-ldap/` | LDAP giả lập cho development và test. |
 | `content/lessons/` | Nội dung Lesson. |
+| `deploy/`, `compose.deploy.yaml` | Cấu hình cho server, tách hẳn khỏi development. |
 | `tests/` | Test và các Challenge chỉ dành cho test. |
 
 PostgreSQL lưu Learner, các phiên đăng nhập và tiến độ. Không có trang hay API nào cho người khác xem tiến độ của một Learner. Bảng được tạo và nâng cấp tự động khi web khởi động.

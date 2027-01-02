@@ -9,3 +9,6 @@ playwright-report/
 !.env.example
 .claude/worktrees/
 .claude/settings.local.json
+deploy.env
+*.dump
+images.tar
