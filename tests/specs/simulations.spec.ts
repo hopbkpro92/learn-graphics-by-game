@@ -208,6 +208,22 @@ test("each present mode treats a fast GPU in its own way", async ({ page }) => {
   expect(await facts("IMMEDIATE")).toEqual({ dropped: false, torn: true, waited: false });
 });
 
+test("instances need their own matrices, one for each instance and not for each vertex", async ({ page }) => {
+  await page.goto("/lessons/instancing", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const draws = stage.getByRole("row", { name: /^Lệnh vẽ/ }).locator("td");
+  const shapes = async () => new Set(await stage.locator(".wire").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")))).size;
+  await expect(draws).toHaveText("8");
+  await stage.getByRole("button", { name: "Một lệnh, chung chỗ" }).click();
+  await expect(draws).toHaveText("1");
+  expect(await shapes()).toBe(1);
+  await stage.getByRole("button", { name: "Thêm buffer ma trận" }).click();
+  await expect(draws).toHaveText("1");
+  expect(await shapes()).toBe(8);
+  await stage.getByLabel("Input rate của buffer 1").selectOption({ label: "RATE_VERTEX" });
+  await expect(stage.getByRole("row", { name: /^Nhà thứ 2/ })).toContainText("mỗi đỉnh một cái");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

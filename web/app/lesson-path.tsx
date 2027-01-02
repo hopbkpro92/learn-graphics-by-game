@@ -53,7 +53,7 @@ export function LessonPath({ locale, milestone, first, progress, next }: PathPro
         </li>
       ))}
       <li className={`goal ${sideOf(last)}`}>
-        {milestone.picture === "triangle" ? <FirstTriangle /> : <Cube />}
+        {GOALS[milestone.picture]}
         <span className="label">{milestone.goal}</span>
       </li>
     </ol>
@@ -108,23 +108,46 @@ function FirstTriangle() {
   );
 }
 
-/** A wooden crate: the same face three times, each turned into place by its own matrix. */
-function Cube() {
+/** The same face three times, each turned into place by its own matrix. 100 wide and high. */
+function Crate() {
   const faces: [string, string, string][] = [
     ["top", "matrix(0.46 0.23 -0.46 0.23 50 4)", "#e0a867"],
     ["left", "matrix(0.46 0.23 0 0.46 4 27)", "#b97f45"],
     ["right", "matrix(0.46 -0.23 0 0.46 50 50)", "#8f5d30"],
   ];
+  return faces.map(([name, transform, wood]) => (
+    <g key={name} transform={transform} fill={wood} stroke="#4f3017" strokeWidth="3">
+      <rect width="100" height="100" />
+      <path d="M16 16 84 84M84 16 16 84" strokeWidth="11" />
+      <path d="M16 16 84 84M84 16 16 84" stroke={wood} strokeWidth="6" />
+      <path d="M0 0H100V100H0ZM16 16V84H84V16Z" fillRule="evenodd" />
+    </g>
+  ));
+}
+
+/** Two crates and a steel drum under a lamp, with their shadows. */
+function Warehouse() {
   return (
     <svg className="goal-picture" viewBox="0 0 100 100" aria-hidden="true">
-      {faces.map(([name, transform, wood]) => (
-        <g key={name} transform={transform} fill={wood} stroke="#4f3017" strokeWidth="3">
-          <rect width="100" height="100" />
-          <path d="M16 16 84 84M84 16 16 84" strokeWidth="11" />
-          <path d="M16 16 84 84M84 16 16 84" stroke={wood} strokeWidth="6" />
-          <path d="M0 0H100V100H0ZM16 16V84H84V16Z" fillRule="evenodd" />
-        </g>
-      ))}
+      <path d="M50 46 98 70 50 94 2 70Z" fill="#8d8a84" />
+      <path d="M50 0V46L2 70V24Z" fill="#4d5058" />
+      <path d="M50 0V46L98 70V24Z" fill="#62656d" />
+      <path d="M50 12 92 67 50 88 8 67Z" fill="#ffe9b0" opacity="0.3" />
+      <path d="M22 70 40 79 23 84 8 75ZM66 74 80 81 72 86 57 80Z" opacity="0.45" />
+      <g transform="translate(20 42) scale(0.36)"><Crate /></g>
+      <g transform="translate(36 26) scale(0.3)"><Crate /></g>
+      <path d="M59 53v22a9 4.5 0 0 0 18 0V53Z" fill="#265c8c" />
+      <path d="M59 61v5a9 4.5 0 0 0 18 0V61a9 4.5 0 0 1-18 0Z" fill="#d6a834" />
+      <ellipse cx="68" cy="53" rx="9" ry="4.5" fill="#4b86b8" />
+      <path d="M50 0V7" stroke="#22242a" strokeWidth="1.5" />
+      <path d="M43 13 47 7H53L57 13Z" fill="#22242a" />
+      <ellipse cx="50" cy="13" rx="6" ry="2" fill="#fff3cf" />
     </svg>
   );
 }
+
+const GOALS = {
+  triangle: <FirstTriangle />,
+  cube: <svg className="goal-picture" viewBox="0 0 100 100" aria-hidden="true"><Crate /></svg>,
+  warehouse: <Warehouse />,
+};

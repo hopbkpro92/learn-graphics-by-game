@@ -1,0 +1,65 @@
+Từ giờ, Learner Renderer dựng dần một cảnh duy nhất: góc nhà kho. Nó bắt đầu với 20 thùng gỗ. Bạn đã có một thùng, vậy làm sao vẽ 20 thùng?
+
+## Mỗi thùng một lệnh
+
+Bạn có thể làm như trước: push một ma trận, vẽ, push ma trận tiếp theo, rồi vẽ tiếp. Cách này chạy được, và với vài vật thể thì không sao.
+
+Nhưng mỗi lệnh tốn thời gian ghi trên CPU, và tốn GPU một chút để bắt đầu. Một khu rừng 10.000 cây sẽ cần 10.000 lệnh vẽ giống hệt nhau, chỉ khác ma trận.
+
+## Một lệnh cho mọi thùng
+
+`vkCmdDrawIndexed` có một tham số mà đến giờ luôn là 1: `instanceCount`. Nếu là 20, GPU vẽ cùng một mesh 20 lần. Mỗi bản như vậy là một **instance**.
+
+Chúng không thể đứng chồng lên nhau, nên mỗi instance cần ma trận riêng. Các ma trận nằm trong một vertex buffer thứ hai. Điểm đặc biệt của nó là **input rate**:
+
+| Input rate | GPU đi sang phần tử tiếp theo |
+|---|---|
+| `VK_VERTEX_INPUT_RATE_VERTEX` | sau mỗi đỉnh |
+| `VK_VERTEX_INPUT_RATE_INSTANCE` | sau mỗi instance |
+
+<InstancingSimulation />
+
+## Một ma trận chiếm 4 location
+
+Một location chứa nhiều nhất 4 số. `mat4` có 16 số, nên nó chiếm **4 location**, mỗi cột một location. Trong pipeline, bạn khai báo 4 attribute, cái sau cách cái trước 16 byte.
+
+<Slang>
+
+Shader đọc 4 cột đó thành `modelX`, `modelY`, `modelZ` và `modelPlace`. Nhân ma trận với một vị trí nghĩa là: lấy từng cột nhân với x, y, z hoặc 1, rồi cộng lại. Đó đúng là việc `vertexMain` làm.
+
+</Slang>
+
+<Glsl>
+
+Trong GLSL, bạn viết được `layout(location = 3) in mat4 model`. Nó tự chiếm các location 3, 4, 5 và 6, nhưng pipeline vẫn phải khai báo đủ 4 cái.
+
+</Glsl>
+
+## Một buffer cho cả cảnh
+
+Căn phòng cũng cần một ma trận. Để mọi thứ dùng chung một buffer, buffer đó chứa ma trận của căn phòng trước, rồi đến ma trận của các thùng.
+
+Tham số cuối của lệnh vẽ, `firstInstance`, cho biết bắt đầu đọc từ đâu: 0 cho căn phòng, 1 cho các thùng.
+
+Thùng và căn phòng có texture khác nhau, nên có hai descriptor set. Chương trình bind set khác giữa hai lệnh vẽ.
+
+<OpenGLComparison>
+
+OpenGL cũng có ý tưởng này: `glDrawElementsInstanced`, và `glVertexAttribDivisor(location, 1)` cho từng cột trong 4 cột.
+
+Ở đó, divisor thuộc về attribute và đổi được bất cứ lúc nào. Trong Vulkan, input rate thuộc về buffer, và cố định trong pipeline.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: 20 thùng, một lệnh
+
+Hoàn thành hai hàm trong `main.cpp`:
+
+1. `describeVertexInput`: thêm buffer 1 với một `glm::mat4` cho mỗi instance, và 4 cột của nó ở location 3 đến 6.
+2. `drawInstances`: bind cả hai vertex buffer và index buffer, rồi vẽ `count` instance bằng một lệnh, bắt đầu từ `first`.
+
+`scene.h` cho biết từng thùng đứng ở đâu. Vertex shader đã xong, và đã đọc 4 cột đó.

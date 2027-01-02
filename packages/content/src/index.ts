@@ -52,7 +52,7 @@ export type Localized = { vi: string } & Partial<Record<Locale, string>>;
 /** `locale` is the language the Lesson is actually in: Vietnamese while it has no translation. */
 export type LessonSummary = { slug: string; number: number; milestone: string; title: string; locale: Locale };
 /** `name` is the same in every language. `picture` is what the Learner will have drawn by the end. */
-export type Milestone = { id: string; name: string; title: string; intro: string; goal: string; picture: "triangle" | "cube"; lessons: LessonSummary[] };
+export type Milestone = { id: string; name: string; title: string; intro: string; goal: string; picture: "triangle" | "cube" | "warehouse"; lessons: LessonSummary[] };
 /** `task` is what the Learner has to do, from the heading "## Challenge: …" on. It is shown next to the code. */
 export type Lesson = LessonSummary & { body: string; task: string; questions: Question[] };
 export type Question = { text: string; choices: { text: string; correct: boolean; explanation: string }[] };
