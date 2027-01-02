@@ -1,0 +1,56 @@
+Màu ở từng đỉnh không đủ để vẽ ra vân gỗ. **Texture** là một image mà fragment shader đọc. Lesson này dán ảnh thùng gỗ lên khối hộp, và trải nó 30 lần theo mỗi chiều trên mặt sàn.
+
+## Từ file đến GPU
+
+Bạn đã có đủ các bước: đọc file, ghi vào staging buffer, rồi copy sang bộ nhớ của GPU. Lần này đích là một image, nên lệnh là `vkCmdCopyBufferToImage`. Image phải ở layout `TRANSFER_DST_OPTIMAL` khi copy, và `SHADER_READ_ONLY_OPTIMAL` khi shader đọc.
+
+Mỗi đỉnh có thêm một **UV**: vị trí của nó trên texture. (0, 0) là góc trên bên trái, (1, 1) là góc dưới bên phải. GPU nội suy UV cho từng fragment, giống như nội suy màu.
+
+## Khi texture quá lớn so với pixel
+
+Mặt sàn ở gần thì một pixel phủ chừng một texel (pixel của texture). Ở xa, một pixel phủ hàng chục texel. Nếu chỉ đọc vài texel trong số đó, màu gần như ngẫu nhiên. Ảnh bị nhiễu, và khi camera di chuyển thì nhấp nháy.
+
+**Mipmap** là các bản thu nhỏ làm sẵn: 256, 128, 64, … cho đến 1 pixel. Mỗi pixel của level sau là trung bình 2x2 pixel của level trước. GPU tự chọn level sao cho một pixel phủ khoảng một texel. Tất cả chỉ tốn thêm khoảng 1/3 bộ nhớ.
+
+<MipmapSimulation />
+
+## Tạo từng level bằng blit
+
+`vkCmdBlitImage` copy một vùng ảnh và đổi kích thước của nó. Ta lặp từ level 1, và mỗi lần thu nhỏ level ngay trước đó.
+
+Mỗi mip level có **layout riêng**. Khi blit từ level 0 sang level 1, level 0 là `TRANSFER_SRC` còn level 1 là `TRANSFER_DST`. `helpers.h` có hàm `changeLayout` cho đúng một level. Nó là barrier của Lesson 5, tự chọn stage và access theo layout.
+
+## Sampler
+
+Image chỉ chứa dữ liệu. **Sampler** cho biết cách đọc:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `magFilter`, `minFilter` | Lấy texel gần nhất, hay trộn các texel xung quanh |
+| `mipmapMode` | Lấy một level, hay trộn hai level |
+| `addressModeU`, `addressModeV` | Làm gì khi UV vượt quá 1, ví dụ lặp lại |
+| `maxLod` | Level nhỏ nhất được dùng. Bằng 0 là chỉ dùng level 0 |
+
+Shader nhận cả hai qua một descriptor loại `COMBINED_IMAGE_SAMPLER`, ở binding 1. `createDescriptors` trong `helpers.h` đã làm việc đó, giống Lesson 13.
+
+<OpenGLComparison>
+
+Trong OpenGL, `glGenerateMipmap` tạo mọi level trong một lệnh, và driver lo phần layout.
+
+Vulkan không có lệnh đó. Game thường tạo sẵn mipmap khi build và lưu trong file texture, nên lúc chạy chỉ cần copy.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: thùng gỗ
+
+Level 0 đã có ảnh trong đó. Hãy hoàn thành ba chỗ:
+
+1. **Shader**: <Slang>trong `shader.slang`, đọc màu của `crate` tại `input.uv`.</Slang><Glsl>trong `shader.frag`, đọc màu của `crate` tại `vertexUv`.</Glsl>
+2. **`createMipmaps`** trong `main.cpp`: tạo mọi level còn lại bằng `vkCmdBlitImage`. Khi xong, mọi level phải sẵn sàng cho shader đọc.
+3. **`createSampler`** trong `main.cpp`: trộn các pixel, trộn các level, và cho phép dùng mọi level.
+
+Bạn có thể Run sau từng chỗ để xem ảnh thay đổi.

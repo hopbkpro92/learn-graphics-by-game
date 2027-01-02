@@ -85,6 +85,8 @@ const MISTAKES: Mistake[] = [
   { lesson: "descriptors", name: "a set that is never bound", region: "bind", change: () => "", failed: ["image", "validation", "check:bind"], validation: "VUID-vkCmdDrawIndexed-None-08600" },
   { lesson: "descriptors", name: "a set that points nowhere", region: "scene-set", change: without("vkUpdateDescriptorSets"), failed: ["image", "validation", "check:update"], validation: "VUID-vkCmdDrawIndexed-None-08114" },
   { lesson: "descriptors", name: "the wrong kind of descriptor, with the right image", region: "scene-set", change: replace("TYPE_UNIFORM_BUFFER", "TYPE_STORAGE_BUFFER"), failed: ["validation", "check:update"], validation: "VUID-VkWriteDescriptorSet-descriptorType-00319" },
+  { lesson: "textures", name: "mipmaps the sampler may not use", region: "sampler", change: without("maxLod"), failed: ["image"] },
+  { lesson: "textures", name: "the last mip level left as a destination", region: "mipmaps", change: without("texture.levels - 1"), failed: ["validation"], validation: "VUID-vkCmdDraw-None-09600" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {

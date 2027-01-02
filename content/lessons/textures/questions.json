@@ -1,0 +1,92 @@
+[
+  {
+    "text": {
+      "vi": "Mặt sàn ở gần rất đẹp, nhưng ở xa bị nhiễu và nhấp nháy khi camera di chuyển. Nguyên nhân hay gặp nhất là gì?",
+      "en": "The near floor looks great, but in the distance it is noisy, and flickers when the camera moves. What is the most common cause?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Texture quá nhỏ", "en": "The texture is too small" },
+        "explanation": {
+          "vi": "Texture quá nhỏ làm phần ở gần bị mờ. Ở xa thì nó lại quá lớn so với pixel.",
+          "en": "A texture that is too small makes the near part blurry. In the distance it is too large for the pixels."
+        }
+      },
+      {
+        "text": { "vi": "Không có mipmap, hoặc sampler không được phép dùng chúng", "en": "There are no mipmaps, or the sampler may not use them" },
+        "correct": true,
+        "explanation": {
+          "vi": "Mỗi pixel phủ nhiều texel nhưng chỉ đọc vài cái. Khi camera nhích đi, nó đọc các texel khác và màu đổi hẳn.",
+          "en": "Each pixel covers many texels but reads only a few. When the camera moves a little, it reads others, and the color changes completely."
+        }
+      },
+      {
+        "text": { "vi": "Depth buffer chưa được xóa", "en": "The depth buffer is not cleared" },
+        "explanation": {
+          "vi": "Khi đó các mặt bị thiếu hoặc che nhau sai, chứ không chỉ nhiễu ở phía xa.",
+          "en": "Then faces would be missing or cover each other wrongly, and not only be noisy in the distance."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Texture 1024x1024 tốn 4 MB. Thêm đủ các mip level thì tổng cộng khoảng bao nhiêu?",
+      "en": "A 1024x1024 texture takes 4 MB. About how much is it with all its mip levels?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "8 MB", "en": "8 MB" },
+        "explanation": {
+          "vi": "Mỗi level chỉ bằng 1/4 level trước, vì cả chiều rộng lẫn chiều cao giảm một nửa.",
+          "en": "Each level is only 1/4 of the one before, because both its width and its height are halved."
+        }
+      },
+      {
+        "text": { "vi": "44 MB, vì có 11 level", "en": "44 MB, because there are 11 levels" },
+        "explanation": {
+          "vi": "Đúng là có 11 level, nhưng chúng nhỏ đi rất nhanh.",
+          "en": "There are 11 levels indeed, but they shrink very quickly."
+        }
+      },
+      {
+        "text": { "vi": "Khoảng 5,3 MB", "en": "About 5.3 MB" },
+        "correct": true,
+        "explanation": {
+          "vi": "4 + 1 + 1/4 + 1/16 + … tiến đến 4 x 4/3.",
+          "en": "4 + 1 + 1/4 + 1/16 + … approaches 4 x 4/3."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn đang blit từ level 2 sang level 3. Hai level này phải ở layout nào?",
+      "en": "You are blitting from level 2 to level 3. Which layouts do these two levels need?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Level 2 là `TRANSFER_SRC`, level 3 là `TRANSFER_DST`", "en": "Level 2 `TRANSFER_SRC`, level 3 `TRANSFER_DST`" },
+        "correct": true,
+        "explanation": {
+          "vi": "Layout thuộc về từng level, nên một image có thể có nhiều layout cùng lúc.",
+          "en": "A layout belongs to each level, so one image can have several layouts at the same time."
+        }
+      },
+      {
+        "text": { "vi": "Cả hai phải giống nhau, vì là cùng một image", "en": "Both the same, because it is one image" },
+        "explanation": {
+          "vi": "Barrier chọn được đúng level cần đổi bằng `subresourceRange`.",
+          "en": "A barrier can pick exactly the level to change, with `subresourceRange`."
+        }
+      },
+      {
+        "text": { "vi": "Cả hai là `SHADER_READ_ONLY`", "en": "Both `SHADER_READ_ONLY`" },
+        "explanation": {
+          "vi": "Layout đó dành cho lúc shader đọc texture. Blit là một lệnh transfer.",
+          "en": "That layout is for when the shader reads the texture. A blit is a transfer command."
+        }
+      }
+    ]
+  }
+]
