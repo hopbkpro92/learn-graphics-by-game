@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
 import { CodeLines, highlight } from "../../highlight";
+import { currentProgress } from "../../current-progress";
 import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
 import { SIMULATIONS } from "../../simulations";
@@ -32,7 +33,10 @@ export default async function LessonPage({ params }: Props) {
   const { slug } = await params;
   const locale = await currentLocale();
   const t = MESSAGES[locale];
-  const [lesson, challenge, lessons] = await Promise.all([loadLesson(slug, locale), loadChallenge(slug), listLessons(locale)]);
+  const [lesson, challenge, lessons, progress] = await Promise.all([
+    loadLesson(slug, locale), loadChallenge(slug), listLessons(locale), currentProgress(),
+  ]);
+  const own = progress?.get(slug);
   if (!lesson || !challenge) notFound();
   const { default: Body } = await evaluate(lesson.body, jsxRuntime);
   const components = {
@@ -49,7 +53,7 @@ export default async function LessonPage({ params }: Props) {
       {lesson.locale !== locale && <p className="note">{t.notTranslated}</p>}
       <article lang={lesson.locale}>
         <h1>{lesson.title}</h1>
-        <p className="lesson-number" lang={locale}>{t.position(position + 1, lessons.length)}</p>
+        <p className="lesson-number" lang={locale}>{t.position(position + 1, lessons.length)}{own && `. ${t.progress[own.status]}.`}</p>
         <Body components={components} />
       </article>
       <ChallengePanel

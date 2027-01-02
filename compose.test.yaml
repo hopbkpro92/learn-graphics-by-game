@@ -21,9 +21,9 @@ services:
     volumes: ["./tests/fixtures:/fixtures:ro", "ldap-tls:/ldap-tls:ro"]
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/api/health"] }
     depends_on: { web: { condition: service_healthy } }
-  web-unreachable-ldap: # Port 3002
+  web-unreachable-ldap: # Port 3002. Its Run service cannot start any Run either.
     extends: { service: web-unencrypted-ldap }
-    environment: { PORT: 3002, LDAP_URL: "ldaps://ldap:1" }
+    environment: { PORT: 3002, LDAP_URL: "ldaps://ldap:1", RUN_SERVICE_URL: "http://run-service-broken:4000" }
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/api/health"] }
   web-short-session: # Port 3003. A login lasts about two seconds.
     extends: { service: web-unencrypted-ldap }
@@ -34,6 +34,10 @@ services:
     extends: { service: web-unencrypted-ldap }
     environment: { PORT: 3004, LDAP_URL: "ldaps://ldap:1636", RUN_SERVICE_URL: "http://run-service-limits:4000" }
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3004/api/health"] }
+
+  run-service-broken:
+    extends: { service: run-service-limits }
+    environment: { RUN_IMAGE: no-such-image, INSTANCE: learn-graphics-test-broken }
 
   # A Run service that is quickly full.
   run-service-limits:
@@ -83,6 +87,7 @@ services:
       web-short-session: { condition: service_healthy }
       web-limits: { condition: service_healthy }
       run-service-limits: { condition: service_healthy }
+      run-service-broken: { condition: service_healthy }
 
 volumes:
   ldap-tls:
