@@ -1,0 +1,46 @@
+Sparks fly once, and then they are gone. A fire keeps burning. The trick is simple: when a particle has gone out, it starts again. Add a few rules for its color and size, and a flame appears that nobody has drawn.
+
+## Rebirth
+
+Each particle has an **age** and a **lifetime**. Once it is older than its lifetime, the shader replaces it with a new one, in the same place of the buffer. The number of particles never changes.
+
+Each one has a different lifetime, so there are always some that start and some that go out.
+
+<FireSimulation />
+
+## Random numbers that are not random
+
+New particles must differ, but a shader has no random numbers. So you calculate them: a few multiplications mix up the number of the particle and the number of the frame, until no pattern is left. This is called a **hash**.
+
+The same input always gives the same result. This is useful: every Run draws exactly the same fire, so it can be compared with the sample image.
+
+## Old particles look different
+
+`life` goes from 0 at birth to 1 at the end. Two things depend on it:
+
+- **Color**: yellow-orange in the beginning, dark red later. It also fades to 0, so that no particle disappears suddenly.
+- **Size**: large in the beginning, small at the end. This makes the flame pointed.
+
+The movement is already there: hot air rises, rushes towards the middle, and whirls around a little.
+
+## A fire gives light
+
+Without light on the crates, the fire looks as if it were glued onto the picture. So one of the three lights of the warehouse is now the fire. A real fire is never steady, and neither is its light. Two sine waves are enough, if their speeds do not fit together: then you hardly notice that they repeat.
+
+<OpenGLComparison>
+
+Nothing here is special to Vulkan. In OpenGL, you would write the same compute shader, with a shader storage buffer. Before compute shaders, many games used **transform feedback** for this: a vertex shader that writes its results into a buffer.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: set the drum on fire
+
+1. **`computeMain`** <Slang>in `particles.slang`</Slang><Glsl>in `particles.comp`</Glsl>: when a particle is too old, replace it with `birth(id)`.
+2. **`vertexMain`** <Slang>in `particles.slang`</Slang><Glsl>in `particles.vert`</Glsl>: let its color and its size depend on `life`.
+3. **`fireLight`** in `main.cpp`: let the light flicker, with two sine waves.
+
+Press Run after each step. After the first one, you get a blinding column: that is what fire looks like when nothing fades.

@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Ngọn lửa cháy mãi, nhưng buffer chỉ có 10.000 hạt. Vì sao không bao giờ hết hạt?",
+      "en": "The fire burns forever, but the buffer has only 10,000 particles. Why does it never run out?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Hạt đã tắt được dùng lại thành hạt mới",
+          "en": "A particle that has gone out is used again as a new one"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Chỗ của nó trong buffer giữ nguyên, chỉ có dữ liệu bên trong được thay.",
+          "en": "Its place in the buffer stays the same. Only the data in it is replaced."
+        }
+      },
+      {
+        "text": {
+          "vi": "CPU thêm hạt mới vào buffer trong mỗi frame",
+          "en": "The CPU adds new ones to the buffer in each frame"
+        },
+        "explanation": {
+          "vi": "CPU không đụng vào buffer này sau khi tạo ra nó.",
+          "en": "The CPU does not touch this buffer after creating it."
+        }
+      },
+      {
+        "text": {
+          "vi": "Các hạt sống đủ lâu cho 30 frame",
+          "en": "The particles live long enough for 30 frames"
+        },
+        "explanation": {
+          "vi": "Hạt sống lâu nhất cũng chỉ khoảng 1,6 giây, và lửa đã cháy 3 giây trước frame đầu tiên.",
+          "en": "Even the oldest ones live for about 1.6 seconds only, and the fire has been burning for 3 seconds before the first frame."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Shader không có hàm ngẫu nhiên. Số \"ngẫu nhiên\" ở đây đến từ đâu?",
+      "en": "Shaders have no function for random numbers. Where do the \"random\" numbers come from?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Từ đồng hồ của GPU",
+          "en": "From the clock of the GPU"
+        },
+        "explanation": {
+          "vi": "Khi đó mỗi lần Run sẽ cho ảnh khác nhau.",
+          "en": "Then the picture would be different in every Run."
+        }
+      },
+      {
+        "text": {
+          "vi": "Từ một phép tính trộn số của hạt với số của frame",
+          "en": "From a calculation that mixes up the number of the particle and the number of the frame"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Cùng đầu vào thì cùng kết quả, nhưng các hạt cạnh nhau nhận những số chẳng liên quan gì đến nhau.",
+          "en": "The same input gives the same result, but particles next to each other get numbers that seem unrelated."
+        }
+      },
+      {
+        "text": {
+          "vi": "Từ một danh sách mà CPU gửi sang",
+          "en": "From a list that the CPU sends"
+        },
+        "explanation": {
+          "vi": "Cách đó cũng dùng được, nhưng tốn bộ nhớ. Ở đây GPU tự tính.",
+          "en": "That would work too, but takes memory. Here, the GPU calculates them."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao mọi hạt không được bắt đầu cùng tuổi và cùng thời gian sống?",
+      "en": "Why must the particles not all have the same age and lifetime?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì chúng sẽ cùng tắt và cùng sinh ra một lúc",
+          "en": "Because they would all go out and start again at the same time"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Bạn sẽ thấy từng đợt lửa phụt lên, thay vì một ngọn lửa cháy đều.",
+          "en": "You would see one puff after another, and not a steady fire."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì GPU chạy nhanh hơn khi các hạt khác nhau",
+          "en": "Because the GPU is faster when the particles differ"
+        },
+        "explanation": {
+          "vi": "Tốc độ gần như không đổi. Khác biệt nằm ở hình ảnh.",
+          "en": "The speed is about the same. The difference is in the picture."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì hai hạt không được có dữ liệu giống nhau",
+          "en": "Because two particles must not hold the same data"
+        },
+        "explanation": {
+          "vi": "Chúng được phép. Chỉ là trông không giống lửa.",
+          "en": "They may. It just does not look like fire."
+        }
+      }
+    ]
+  }
+]

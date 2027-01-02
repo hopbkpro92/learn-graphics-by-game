@@ -370,6 +370,18 @@ test("a billboard stays wide, and colors only add up without depth writes", asyn
   await expect(value(/^Số tia góp màu/)).toHaveText("3");
 });
 
+test("a fire goes out without rebirth", async ({ page }) => {
+  await page.goto("/lessons/fire", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const value = (name: RegExp) => stage.getByRole("row", { name }).locator("td");
+  await stage.getByLabel("Thời gian").fill("2");
+  await expect(value(/^Hạt đang cháy/)).toHaveText("60 / 60");
+  await stage.getByLabel("Tái sinh").uncheck();
+  await expect(value(/^Hạt đang cháy/)).toHaveText("0 / 60");
+  await stage.getByRole("button", { name: "Nhấp nháy" }).click();
+  await expect(value(/^Độ sáng/)).toHaveText("1,11"); // 1 + 0.2 * sin(34)
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

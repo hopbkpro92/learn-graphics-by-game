@@ -1,0 +1,63 @@
+{
+  "files": [
+    "main.cpp",
+    "particles.slang",
+    "helpers.h",
+    "warehouse.h",
+    "scene.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "barrel.glb",
+    "open-barrel.glb",
+    "barrel.png",
+    "concrete.png",
+    "crate.png"
+  ],
+  "glsl": {
+    "hints": [
+      null,
+      {
+        "vi": "`birth(id)` trả về cả một hạt, nên bạn gán nó cho `p`. `mix(a, b, life)` đi từ `a` đến `b` khi `life` đi từ 0 đến 1. Muốn màu tắt dần, hãy nhân với một số đi từ 1 về 0.",
+        "en": "`birth(id)` returns a whole particle, so assign it to `p`. `mix(a, b, life)` goes from `a` to `b` while `life` goes from 0 to 1. To fade the color out, multiply it by a number that goes from 1 to 0."
+      },
+      {
+        "vi": "Tái sinh: `if (p.age > p.lifetime) p = birth(id);`. Hình dáng: `color = mix(YOUNG, OLD, life) * (1 - life);` và `size = mix(YOUNG_SIZE, OLD_SIZE, life);`. Ánh sáng: `return color * (1 + 0.2f * std::sin(time * 17) + 0.15f * std::sin(time * 31));`",
+        "en": "Rebirth: `if (p.age > p.lifetime) p = birth(id);`. Look: `color = mix(YOUNG, OLD, life) * (1 - life);` and `size = mix(YOUNG_SIZE, OLD_SIZE, life);`. Light: `return color * (1 + 0.2f * std::sin(time * 17) + 0.15f * std::sin(time * 31));`"
+      }
+    ]
+  },
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [
+      0,
+      8,
+      15,
+      22,
+      29
+    ],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.002
+  },
+  "checks": [],
+  "hints": [
+    {
+      "vi": "Không có lửa: các hạt chưa tái sinh. Một cột trắng chói: hạt chưa mờ dần khi già đi. Lửa đúng mà vẫn sai từ frame 15 trở đi: ánh sáng chưa nhấp nháy, hoặc hai sóng dùng sai số.",
+      "en": "No fire: the particles are not reborn yet. A bright white column: they do not fade as they get older. The fire is right, but the frames from 15 on are wrong: the light does not flicker, or the two waves have the wrong numbers."
+    },
+    {
+      "vi": "`birth(id)` trả về cả một hạt, nên bạn gán nó cho `p`. `lerp(a, b, life)` đi từ `a` đến `b` khi `life` đi từ 0 đến 1. Muốn màu tắt dần, hãy nhân với một số đi từ 1 về 0.",
+      "en": "`birth(id)` returns a whole particle, so assign it to `p`. `lerp(a, b, life)` goes from `a` to `b` while `life` goes from 0 to 1. To fade the color out, multiply it by a number that goes from 1 to 0."
+    },
+    {
+      "vi": "Tái sinh: `if (p.age > p.lifetime) p = birth(id);`. Hình dáng: `color = lerp(YOUNG, OLD, life) * (1 - life);` và `size = lerp(YOUNG_SIZE, OLD_SIZE, life);`. Ánh sáng: `return color * (1 + 0.2f * std::sin(time * 17) + 0.15f * std::sin(time * 31));`",
+      "en": "Rebirth: `if (p.age > p.lifetime) p = birth(id);`. Look: `color = lerp(YOUNG, OLD, life) * (1 - life);` and `size = lerp(YOUNG_SIZE, OLD_SIZE, life);`. Light: `return color * (1 + 0.2f * std::sin(time * 17) + 0.15f * std::sin(time * 31));`"
+    }
+  ],
+  "solutionNote": {
+    "vi": "Lúc nào cũng có 10.000 hạt, và không hạt nào được tạo thêm hay xóa đi. Buffer không bao giờ đổi kích thước, và CPU không cần biết hạt nào vừa tắt.\n\nỞ thùng phuy, rất nhiều hạt trẻ chồng lên nhau, nên lửa sáng trắng. Lên cao, hạt thưa dần, nhỏ dần và đỏ dần. Không ai vẽ ra hình ngọn lửa cả: nó tự hiện ra từ những quy tắc đơn giản.\n\nÁnh lửa vẫn là một point light bình thường. Nó không tạo bóng, và nó sẽ chiếu xuyên qua thùng gỗ. Muốn có bóng, bạn cần thêm shadow map cho nó, theo cả sáu hướng.",
+    "en": "There are always 10,000 particles. None is added, and none is removed. The buffer never changes its size, and the CPU does not need to know which one has just gone out.\n\nAt the drum, many young particles overlap, so the fire is white-hot. Further up, they get fewer, smaller and redder. Nobody has drawn the shape of a flame: it appears by itself, from simple rules.\n\nThe light of the fire is still an ordinary point light. It casts no shadows, and shines through crates. For shadows, it would need shadow maps of its own, in all six directions."
+  }
+}
