@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as jsxRuntime from "react/jsx-runtime";
+import { CodeLines, highlight } from "../../highlight";
 import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
 import { SIMULATIONS } from "../../simulations";
@@ -12,6 +13,12 @@ import { OpenGLComparison } from "./opengl-comparison";
 import { Questions } from "./questions";
 
 export const dynamic = "force-dynamic";
+
+/** A block of C++ or Slang is colored like the editor. Code inside a sentence has no language. */
+function LessonCode({ className, children }: { className?: string; children?: unknown }) {
+  const text = String(children);
+  return <code>{className ? <CodeLines lines={highlight(text.trimEnd())} /> : text}</code>;
+}
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,6 +37,7 @@ export default async function LessonPage({ params }: Props) {
   const { default: Body } = await evaluate(lesson.body, jsxRuntime);
   const components = {
     OpenGLComparison,
+    code: LessonCode,
     Questions: () => <Questions locale={locale} questions={lesson.questions} />,
     ...Object.fromEntries(Object.entries(SIMULATIONS).map(([name, Simulation]) => [name, () => <Simulation locale={locale} />])),
   };

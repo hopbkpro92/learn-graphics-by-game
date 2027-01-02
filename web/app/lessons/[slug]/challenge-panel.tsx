@@ -1,8 +1,11 @@
 "use client";
 
 import type { Locale, StarterFile } from "@lgbg/content";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { MESSAGES, type Messages } from "../../messages";
+import { CodeEditor, showLine, type Place } from "./code-editor";
+import { useSavedCode } from "./use-saved-code";
 
 // What the Run service returns; see run-service/src/grade.ts.
 type RunResult = {
@@ -14,13 +17,13 @@ type RunResult = {
   criteria: { id: string; passed: boolean }[];
 };
 
+/** As in the content package, which cannot be used here because it reads files. */
+const regionsOf = (files: StarterFile[]) =>
+  Object.fromEntries(files.flatMap((file) => file.segments.flatMap((s) => (s.kind === "region" ? [[s.id, s.text]] : []))));
+
 const SYSTEM_ERROR: RunResult = {
   status: "system_error", image: null, steps: [], validationErrors: [], diagnostics: [], criteria: [],
 };
-
-const lineId = (file: string, line: number) => `line-${file}-${line}`;
-
-const lineCount = (text: string) => text.split("\n").length;
 
 type ChallengePanelProps = {
   locale: Locale;
@@ -34,11 +37,8 @@ type SampleImage = { src: string; width: number; height: number };
 
 export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles }: ChallengePanelProps) {
   const t = MESSAGES[locale];
-  const [regions, setRegions] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      files.flatMap((file) => file.segments.flatMap((s) => (s.kind === "region" ? [[s.id, s.text]] : []))),
-    ),
-  );
+  const code = useSavedCode(challengeId, regionsOf(files));
+  const [file, setFile] = useState(files[0].name);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   // After an edit the reported lines may hold other code.
@@ -52,7 +52,7 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ challengeId, regions }),
+        body: JSON.stringify({ challengeId, regions: code.regions }),
       });
       setResult(response.ok ? await response.json() : SYSTEM_ERROR);
     } catch {
@@ -62,89 +62,54 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
     }
   }
 
+  /** Opens the file first: a line that is not on the page cannot be scrolled to. */
+  function show(place: Place) {
+    flushSync(() => setFile(place.file));
+    showLine(place);
+  }
+
   return (
     <section className="challenge" aria-label="Challenge">
-      <div className="code">
-        {files.map((file) => (
-          <SourceFile
-            t={t}
-            key={file.name}
-            file={file}
-            regions={regions}
-            errorLines={
-              edited || !result ? [] : result.diagnostics.filter((d) => d.file === file.name).map((d) => d.line)
-            }
-            onChange={(id, code) => {
-              setEdited(true);
-              setRegions((current) => ({ ...current, [id]: code }));
-            }}
-          />
-        ))}
-      </div>
+      <CodeEditor
+        t={t}
+        files={files}
+        regions={code.regions}
+        errors={edited || !result ? [] : result.diagnostics}
+        current={file}
+        onShow={setFile}
+        onChange={(id, text) => {
+          setEdited(true);
+          code.edit(id, text);
+        }}
+      />
       <div className="output">
-        <button type="button" onClick={run} disabled={running}>
-          {running ? t.running : "Run"}
-        </button>
+        <div className="actions">
+          <button type="button" onClick={run} disabled={running}>
+            {running ? t.running : "Run"}
+          </button>
+          <ResetButton t={t} disabled={!code.isChanged} onReset={() => { setEdited(true); code.reset(); }} />
+        </div>
         <div aria-live="polite">{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}</div>
         {sampleImage && <Images t={t} actual={result?.image ?? null} sample={sampleImage} />}
-        {result && <Details t={t} result={result} />}
+        {result && <Details t={t} result={result} onShow={show} />}
       </div>
     </section>
   );
 }
 
-type SourceFileProps = {
-  t: Messages;
-  file: StarterFile;
-  regions: Record<string, string>;
-  errorLines: number[];
-  onChange: (id: string, code: string) => void;
-};
-
-function SourceFile({ t, file, regions, errorLines, onChange }: SourceFileProps) {
-  const body = useRef<HTMLDivElement>(null);
-  // The region can be far down the file, so start with it in view.
-  useEffect(() => {
-    const region = body.current?.querySelector<HTMLElement>(".region");
-    if (body.current && region) body.current.scrollTop = region.offsetTop - body.current.clientHeight / 3;
-  }, []);
-
-  let nextLine = 1;
+function ResetButton({ t, disabled, onReset }: { t: Messages; disabled: boolean; onReset: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   return (
-    <div className="file">
-      <h3>{file.name}</h3>
-      <div className="file-body" ref={body}>
-        {file.segments.map((segment, index) => {
-          const text = segment.kind === "fixed" ? segment.text : regions[segment.id];
-          const lines = lineCount(text);
-          const firstLine = nextLine;
-          nextLine += lines;
-          return (
-            <div key={index} className={`segment ${segment.kind}`}>
-              <pre className="line-numbers" aria-hidden="true">
-                {Array.from({ length: lines }, (_, i) => firstLine + i).map((line) => (
-                  <span key={line} id={lineId(file.name, line)} className={`line-number${errorLines.includes(line) ? " error" : ""}`}>
-                    {line}
-                  </span>
-                ))}
-              </pre>
-              {segment.kind === "fixed" ? (
-                <pre>{text}</pre>
-              ) : (
-                <textarea
-                  aria-label={t.editableRegion(segment.id)}
-                  value={text}
-                  rows={lines}
-                  wrap="off"
-                  spellCheck={false}
-                  onChange={(event) => onChange(segment.id, event.target.value)}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <>
+      <button type="button" className="quiet" aria-disabled={disabled} onClick={() => !disabled && dialog.current!.showModal()}>{t.reset}</button>
+      <dialog ref={dialog} aria-label={t.reset}>
+        <p>{t.resetQuestion}</p>
+        <form method="dialog" className="actions">
+          <button onClick={onReset}>{t.resetConfirm}</button>
+          <button className="quiet" autoFocus>{t.cancel}</button>
+        </form>
+      </dialog>
+    </>
   );
 }
 
@@ -190,7 +155,7 @@ function Images({ t, actual, sample }: { t: Messages; actual: string | null; sam
   );
 }
 
-function Details({ t, result }: { t: Messages; result: RunResult }) {
+function Details({ t, result, onShow }: { t: Messages; result: RunResult; onShow: (place: Place) => void }) {
   const logs = result.steps.filter((step) => step.log.trim());
   return (
     <div className="details">
@@ -200,12 +165,7 @@ function Details({ t, result }: { t: Messages; result: RunResult }) {
           <ul className="diagnostics">
             {result.diagnostics.map(({ file, line, message }, index) => (
               <li key={index}>
-                <button
-                  type="button"
-                  onClick={() => document.getElementById(lineId(file, line))?.scrollIntoView({ block: "center" })}
-                >
-                  {t.place(file, line)}
-                </button>
+                <button type="button" onClick={() => onShow({ file, line })}>{t.place(file, line)}</button>
                 <code>{message}</code>
               </li>
             ))}

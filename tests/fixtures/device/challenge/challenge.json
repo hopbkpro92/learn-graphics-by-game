@@ -1,5 +1,5 @@
 {
-  "files": ["main.cpp"],
+  "files": ["main.cpp", "whole.slang"],
   "image": null,
   "checks": [
     {

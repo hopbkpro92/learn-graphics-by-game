@@ -80,7 +80,7 @@ test.describe("grading", () => {
   }
 
   test("a Challenge without an image is graded by its checks", async ({ request }) => {
-    const half = await run(request, "device", { features: "f13.synchronization2 = VK_TRUE;" });
+    const half = await run(request, "device", { ...(await starterRegions("device")), features: "f13.synchronization2 = VK_TRUE;" });
     expect(half.status).toBe("failed");
     expect(half.criteria).toEqual([
       VALIDATION_PASSED, { id: "check:features", passed: false }, { id: "check:image", passed: true },
@@ -88,7 +88,7 @@ test.describe("grading", () => {
   });
 
   test("a program that stops early passes no check", async ({ request }) => {
-    const result = await run(request, "device", { features: "return 0;" });
+    const result = await run(request, "device", { ...(await starterRegions("device")), features: "return 0;" });
     expect(result.status).toBe("failed");
     expect(result.criteria.filter(({ id, passed }: { id: string; passed: boolean }) => id.startsWith("check:") && passed)).toEqual([]);
   });
