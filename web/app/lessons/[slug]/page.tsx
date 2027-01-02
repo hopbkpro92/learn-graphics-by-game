@@ -13,6 +13,7 @@ import { currentLocale } from "../../locale";
 import { MESSAGES } from "../../messages";
 import { SIMULATIONS } from "../../simulations";
 import { currentShaderLanguage } from "../../shader-language";
+import { BeforeAfter } from "./before-after";
 import { ChallengePanel } from "./challenge-panel";
 import { Help, type HelpContent } from "./help";
 import { OpenGLComparison } from "./opengl-comparison";
@@ -60,9 +61,13 @@ export default async function LessonPage({ params }: Props) {
   ]);
   const own = progress?.get(slug);
   if (!lesson || !challenge) notFound();
-  const { default: Body } = await evaluate(lesson.body, { ...jsxRuntime, remarkPlugins: [remarkGfm] });
+  const [Body, Task] = await Promise.all(
+    [lesson.body, lesson.task].map(async (text) => (await evaluate(text, { ...jsxRuntime, remarkPlugins: [remarkGfm] })).default),
+  );
+  const sample = challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height, frames: challenge.image.frames };
   const components = {
     OpenGLComparison,
+    BeforeAfter: () => <BeforeAfter t={t} sample={sample!.src} />,
     code: LessonCode,
     // What a Lesson says only about one of the languages.
     Slang: ({ children }: { children: ReactNode }) => (shaderLanguage === "slang" ? children : null),
@@ -80,23 +85,33 @@ export default async function LessonPage({ params }: Props) {
   return (
     <main>
       {lesson.locale !== locale && <p className="note">{t.notTranslated}</p>}
-      <article lang={lesson.locale}>
+      <article id="lesson" lang={lesson.locale}>
         <h1>{lesson.title}</h1>
         <p className="lesson-number" lang={locale}>{t.position(position + 1, inMilestone + 1, milestone.lessons.length, milestone.name)}{own && `. ${t.progress[own.status]}.`}</p>
         <Body components={components} />
       </article>
-      <ChallengePanel
-        key={slug}
-        locale={locale}
-        challengeId={challenge.id}
-        files={challenge.files}
-        shaderLanguage={shaderLanguage}
-        canChooseShaderLanguage={challenge.shaderLanguages.length > 1}
-        sampleImage={challenge.image && { src: `/api/challenges/${challenge.id}/sample`, width: challenge.image.width, height: challenge.image.height, frames: challenge.image.frames }}
-        passedNote={challenge.passedNote && localize(challenge.passedNote, lesson.locale, slug)}
-        checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
-      />
-      <Help key={`help-${slug}`} locale={locale} challengeId={challenge.id} help={await openedHelp(challenge, lesson.locale, own)} />
+      <div className="workbench" id="challenge">
+        <div className="brief">
+          {lesson.task && (
+            <div className="task">
+              <div lang={lesson.locale}><Task components={components} /></div>
+              <p><a href="#lesson">{t.backToText}</a></p>
+            </div>
+          )}
+          <Help key={`help-${slug}`} locale={locale} challengeId={challenge.id} help={await openedHelp(challenge, lesson.locale, own)} />
+        </div>
+        <ChallengePanel
+          key={slug}
+          locale={locale}
+          challengeId={challenge.id}
+          files={challenge.files}
+          shaderLanguage={shaderLanguage}
+          canChooseShaderLanguage={challenge.shaderLanguages.length > 1}
+          sampleImage={sample}
+          passedNote={challenge.passedNote && localize(challenge.passedNote, lesson.locale, slug)}
+          checkTitles={Object.fromEntries(challenge.checks.map((check) => [check.id, localize(check.title, lesson.locale, slug)]))}
+        />
+      </div>
       <nav className="lesson-nav" aria-label="Lesson">
         {previous && <Link href={`/lessons/${previous.slug}`}>{t.previousLesson}<span lang={previous.locale}>{previous.title}</span></Link>}
         <Link href="/">{t.lessonList}</Link>

@@ -1,4 +1,10 @@
-Cho đến giờ GPU mới chỉ tô cả ảnh một màu. Để vẽ hình, bạn viết **shader**: những hàm nhỏ chạy trên GPU, mỗi hàm chạy hàng nghìn lần song song. Ở đây bạn viết được bằng hai ngôn ngữ:
+Chương trình của bài này chạy đến hết và không báo lỗi nào. Nó còn vẽ cả một tam giác. Nhưng ảnh lại toàn màu đen:
+
+<BeforeAfter />
+
+Tam giác biến đi đâu? Cuối bài bạn sẽ trả lời được, và biến ảnh đen thành cảnh hoàng hôn. Nếu đã biết về shader, bạn có thể [tới thẳng Challenge](#challenge).
+
+Câu trả lời nằm trong các **shader**: những hàm nhỏ chạy trên GPU, mỗi hàm chạy hàng nghìn lần song song. Ở đây bạn viết được bằng hai ngôn ngữ:
 
 - **Slang**: mới hơn, gần với C++ và HLSL. Chọn ngôn ngữ này nếu bạn chưa có lý do riêng.
 - **GLSL**: ngôn ngữ của OpenGL, vẫn được dùng trong nhiều project Vulkan. Chọn ngôn ngữ này nếu project của bạn dùng nó.
@@ -66,6 +72,8 @@ Mỗi shader có một file riêng và bắt đầu từ `main`. `vec2`, `vec3` 
 ## Vị trí đi từ -1 đến 1
 
 Vị trí không tính bằng pixel. Trong Vulkan, `(-1, -1)` là góc **trên** bên trái và `(1, 1)` là góc **dưới** bên phải. Cùng một shader vì thế dùng được cho mọi kích thước ảnh. Thành phần thứ tư của vị trí tạm thời luôn là `1`.
+
+Điều này giải thích ảnh đen: Starter Code đặt cả ba đỉnh ở `(0, 0)`, tức là giữa ảnh. Tam giác đó không có diện tích. Nó không phủ pixel nào, nên fragment shader không chạy lần nào.
 
 ## Truyền dữ liệu giữa hai shader
 

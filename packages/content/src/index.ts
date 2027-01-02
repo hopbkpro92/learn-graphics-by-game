@@ -53,7 +53,8 @@ export type Localized = { vi: string } & Partial<Record<Locale, string>>;
 export type LessonSummary = { slug: string; number: number; milestone: string; title: string; locale: Locale };
 /** `name` is the same in every language. `picture` is what the Learner will have drawn by the end. */
 export type Milestone = { id: string; name: string; title: string; intro: string; goal: string; picture: "triangle" | "cube"; lessons: LessonSummary[] };
-export type Lesson = LessonSummary & { body: string; questions: Question[] };
+/** `task` is what the Learner has to do, from the heading "## Challenge: …" on. It is shown next to the code. */
+export type Lesson = LessonSummary & { body: string; task: string; questions: Question[] };
 export type Question = { text: string; choices: { text: string; correct: boolean; explanation: string }[] };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -128,7 +129,9 @@ export async function loadLesson(slug: string, wanted: Locale): Promise<Lesson |
   if (body.includes("<Questions />") !== questions.length > 0) {
     throw new Error(`${slug}: questions.json and <Questions /> in ${summary.locale}.mdx need each other`);
   }
-  return { ...summary, body, questions };
+  const [text, task = "", ...more] = body.split(/^(?=## Challenge:)/m);
+  if (more.length > 0) throw new Error(`${slug}: ${summary.locale}.mdx has more than one "## Challenge:"`);
+  return { ...summary, body: text, task, questions };
 }
 
 async function readQuestions(dir: string, { slug, locale }: LessonSummary): Promise<Question[]> {

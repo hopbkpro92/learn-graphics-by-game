@@ -155,7 +155,7 @@ export function ChallengePanel({ locale, challengeId, files, shaderLanguage, can
           <ResetButton t={t} disabled={!code.isChanged} onReset={() => { setEdited(true); code.reset(); }} />
         </div>
         <div aria-live="polite">{notice && <p className="notice">{notice}</p>}{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}{passedNote && result?.status === "passed" && <p className="passed-note">{passedNote}</p>}</div>
-        {sampleImage && <Images t={t} actual={result?.image ?? null} wrong={result?.frames?.wrong ?? []} sample={sampleImage} />}
+        {sampleImage && <div className="pictures"><Images t={t} actual={result?.image ?? null} wrong={result?.frames?.wrong ?? []} sample={sampleImage} /></div>}
         {result && <Details t={t} result={result} onShow={show} />}
       </div>
     </section>

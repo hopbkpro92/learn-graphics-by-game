@@ -1,4 +1,10 @@
-So far the GPU has only filled the whole image with one color. To draw shapes, you write **shaders**: small functions that run on the GPU, thousands of times in parallel. You can write them in two languages here:
+The program of this Lesson runs to the end and reports no error. It even draws a triangle. But its image is black:
+
+<BeforeAfter />
+
+Where did the triangle go? By the end you can answer that, and turn the black image into a sunset. If you already know shaders, [go straight to the Challenge](#challenge).
+
+The answer is in the **shaders**: small functions that run on the GPU, thousands of times in parallel. You can write them in two languages here:
 
 - **Slang**: newer, close to C++ and HLSL. Choose it if you have no preference.
 - **GLSL**: the language of OpenGL, still used in many Vulkan projects. Choose it if your project uses it.
@@ -66,6 +72,8 @@ Each shader has its own file and starts in `main`. `vec2`, `vec3` and `vec4` are
 ## Positions go from -1 to 1
 
 Positions are not measured in pixels. In Vulkan, `(-1, -1)` is the **top** left corner and `(1, 1)` is the **bottom** right corner. This way one shader works for images of any size. For now, the fourth component of the position is always `1`.
+
+This explains the black image: the Starter Code puts all three vertices at `(0, 0)`, the middle of the image. Such a triangle has no area. It covers no pixel, so the fragment shader never runs.
 
 ## Passing data between the two shaders
 
