@@ -1,0 +1,119 @@
+[
+  {
+    "text": {
+      "vi": "Với additive blending, thứ tự vẽ không quan trọng. Vì sao với alpha thì có?",
+      "en": "With additive blending, the order does not matter. Why does it matter with alpha?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì mỗi lớp mới làm mờ đi những gì đã vẽ trước nó",
+          "en": "Because each new layer dims what was drawn before it"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Lớp vẽ cuối cùng giữ nguyên độ đậm, còn các lớp trước mờ dần. Đổi thứ tự thì kết quả cũng đổi.",
+          "en": "The last layer keeps its full strength, and the ones before it get weaker. Another order gives another result."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì alpha được ghi vào depth buffer",
+          "en": "Because alpha is written to the depth buffer"
+        },
+        "explanation": {
+          "vi": "Depth buffer chỉ giữ độ sâu. Alpha chỉ dùng để tính màu.",
+          "en": "The depth buffer only holds depths. Alpha is only used to calculate the color."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì GPU vẽ các instance theo thứ tự ngẫu nhiên",
+          "en": "Because the GPU draws instances in a random order"
+        },
+        "explanation": {
+          "vi": "Blending luôn theo đúng thứ tự của các instance, dù GPU làm nhiều việc cùng lúc.",
+          "en": "Blending always follows the order of the instances, although the GPU does many things at once."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Khói vẫn cần kiểm tra depth, và shader cũng đọc depth. Vì sao layout là `DEPTH_READ_ONLY_OPTIMAL`?",
+      "en": "The smoke still needs the depth test, and its shader reads the depth too. Why is the layout `DEPTH_READ_ONLY_OPTIMAL`?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì nó cho phép cả hai việc cùng lúc, miễn là không ai ghi",
+          "en": "Because it allows both at the same time, as long as nobody writes"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Một ảnh chỉ ở trong một layout. Layout này hợp cho cả depth test lẫn texture.",
+          "en": "An image is only in one layout at a time. This one suits both the depth test and a texture."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì nó xóa depth của frame trước",
+          "en": "Because it clears the depth of the last frame"
+        },
+        "explanation": {
+          "vi": "Layout không xóa gì cả. Việc xóa là của `loadOp`.",
+          "en": "A layout does not clear anything. That is the job of `loadOp`."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì nó tự động chờ cho nhà kho vẽ xong",
+          "en": "Because it waits until the warehouse is finished"
+        },
+        "explanation": {
+          "vi": "Việc chờ nằm ở các stage trong barrier, không nằm ở layout.",
+          "en": "The stages in the barrier do the waiting, not the layout."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao phải đổi depth sang mét trước khi trừ?",
+      "en": "Why do you have to turn the depths into meters before you subtract them?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vì shader không trừ được hai giá trị depth",
+          "en": "Because a shader cannot subtract two depths"
+        },
+        "explanation": {
+          "vi": "Trừ thì được, nhưng kết quả gần như vô nghĩa.",
+          "en": "It can, but the result means almost nothing."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì depth trong texture bị lật ngược",
+          "en": "Because the depth in a texture is upside down"
+        },
+        "explanation": {
+          "vi": "Nó vẫn đi từ 0 ở gần đến 1 ở xa.",
+          "en": "It still goes from 0 near the camera to 1 far away."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì cùng 30 cm lại cho những hiệu khác nhau, tùy vật ở gần hay xa",
+          "en": "Because the same 30 cm give a different result near the camera and far away"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Sau phép chia cho w, phần lớn khoảng từ 0 đến 1 dành cho vài mét đầu tiên.",
+          "en": "After the division by w, most of the range from 0 to 1 is used up by the first few meters."
+        }
+      }
+    ]
+  }
+]

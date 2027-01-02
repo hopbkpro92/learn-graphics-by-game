@@ -382,6 +382,19 @@ test("a fire goes out without rebirth", async ({ page }) => {
   await expect(value(/^Độ sáng/)).toHaveText("1,11"); // 1 + 0.2 * sin(34)
 });
 
+test("smoke dims what was drawn before it, and fades out before it is cut off", async ({ page }) => {
+  await page.goto("/lessons/smoke", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  const value = (name: RegExp) => stage.getByRole("row", { name }).locator("td");
+  await expect(value(/^Ánh lửa còn lại/)).toHaveText("100%");
+  await stage.getByLabel("Thứ tự vẽ").selectOption({ label: "Lửa, rồi khói" });
+  await expect(value(/^Ánh lửa còn lại/)).toHaveText("30%");
+  await stage.getByRole("button", { name: "Mép mềm" }).click();
+  await expect(value(/^Khói tại đường cắt/)).toHaveText("100%");
+  await stage.getByLabel("Khoảng mờ dần").fill("0.6");
+  await expect(value(/^Khói tại đường cắt/)).toHaveText("0%");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

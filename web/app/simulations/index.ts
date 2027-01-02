@@ -23,6 +23,7 @@ import { PipelineStateSimulation } from "./pipeline-state";
 import { PresentModeSimulation } from "./present-mode";
 import { ShaderSimulation } from "./shader";
 import { ShadowMapSimulation } from "./shadow-map";
+import { SmokeSimulation } from "./smoke";
 import { SoftShadowSimulation } from "./soft-shadow";
 import { SpecularSimulation } from "./specular";
 import { SrgbSimulation } from "./srgb";
@@ -32,6 +33,6 @@ import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
   BlendingSimulation, CameraSimulation, CommandBufferSimulation, ComputeSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FireSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
-  ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, ParticleSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
+  ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, ParticleSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SmokeSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

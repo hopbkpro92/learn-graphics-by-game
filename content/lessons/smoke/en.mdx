@@ -1,0 +1,47 @@
+Fire adds light. Smoke does the opposite: it hides what is behind it. This needs another kind of blending, and raises a question you could ignore until now: what is drawn first?
+
+## Alpha: how much is hidden
+
+The fourth number of a color is **alpha**. For smoke, it says how much of the scene is hidden: 0 is nothing, 1 is everything. The GPU then mixes both colors:
+
+```
+result = new color * alpha + old color * (1 - alpha)
+```
+
+This is **alpha blending**. Unlike adding, the order matters here: each layer dims everything that was drawn before it.
+
+<SmokeSimulation />
+
+So draw the solid objects first, then the smoke, and then the fire. If the smoke came last, it would dim the fire.
+
+## Smoke must not end at a line
+
+A particle is a flat square, and a crate is not. Where the square goes into the crate, the depth test cuts it off in a straight line. Suddenly you notice that the smoke is made of squares.
+
+The trick is called **soft particles**: compare the smoke with the solid object behind it. The closer they are, the thinner the smoke. At the point where they touch, there is none left, so there is nothing to cut off.
+
+## Reading the depth buffer
+
+The distance to the solid object is already there, in the depth buffer. The shader of the smoke reads it like a texture, at its own pixel. You did this before, with the shadow map.
+
+But there is a problem: the depth test also needs this image, at the same time. Vulkan has a layout for this, `VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL`. Everybody may read, and nobody may write. To change the layout, you need a barrier, and barriers for images belong between two renderings. So you end the first one, and start a second one that clears nothing.
+
+One more thing: the depth buffer does not hold meters. `distanceOf` calculates them from its values.
+
+<OpenGLComparison>
+
+In OpenGL, alpha blending is `glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)`. There are no layouts. You may read a depth texture while it is also used for the depth test, if `glDepthMask` is off.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: smoke over the crates
+
+1. **`createSmokePipeline`** in `main.cpp`: set the two factors for alpha blending.
+2. **`softness`** <Slang>in `smoke.slang`</Slang><Glsl>in `smoke.frag`</Glsl>: the distance in meters between the smoke and the solid object, divided by `SOFT`, and kept between 0 and 1.
+3. **`letShadersReadDepth`** in `main.cpp`: your shader now reads the depth, so Vulkan reports errors. Add the barrier.
+
+Press Run after each step. This completes Milestone D.
