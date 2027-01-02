@@ -160,6 +160,19 @@ test("with a depth buffer, the order of drawing does not matter", async ({ page 
   expect(await seen()).toContain("0 / 0");
 });
 
+test("the shader reads whatever buffer the bound descriptor set points to", async ({ page }) => {
+  await page.goto("/lessons/descriptors", { waitUntil: "networkidle" });
+  const stage = page.locator(".simulation");
+  await stage.getByRole("button", { name: "Bind và vẽ" }).click();
+  const house = () => stage.locator(".wire").evaluateAll((all) => all.map((line) => line.getAttribute("d")).join());
+  const near = await house();
+  await stage.getByLabel("Binding 0 trỏ tới").selectOption("Buffer của camera xa");
+  expect(await house()).not.toBe(near);
+  await stage.getByLabel("Set được bind trước khi vẽ").uncheck();
+  await expect(stage.locator(".wire")).toHaveCount(0);
+  await expect(stage.locator(".data strong")).toContainText("không có set nào được bind");
+});
+
 test("a Simulation does not move when the Learner asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lessons/first-run");

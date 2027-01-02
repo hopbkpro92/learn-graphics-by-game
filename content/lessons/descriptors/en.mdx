@@ -1,0 +1,50 @@
+A push constant is quick but small. Data that the whole scene shares, such as the camera, usually lives in a **uniform buffer**. The shader finds that buffer through a **descriptor**. The texture in the next Lesson takes the same path.
+
+## Split data by how often it changes
+
+Lesson 11 combined all three matrices into one. Now we separate them:
+
+| Data | When it changes | How it is sent |
+|---|---|---|
+| `viewProjection`: the camera | Once per frame, the same for every object | Uniform buffer |
+| `model`: where an object is | For each object | Push constant |
+
+In a scene with 1,000 objects, the camera is written once, instead of being multiplied into 1,000 matrices.
+
+You create a uniform buffer with `createBuffer` like any other, with `VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT`. The CPU writes to it often, so `HOST_VISIBLE` memory is a reasonable place for it.
+
+## A shader takes no pointers
+
+In C++ you pass a pointer to a function. A shader declares a numbered place instead: <Slang>`[[vk::binding(0, 0)]]`, in the order binding, set</Slang><Glsl>`layout(set = 0, binding = 0)`</Glsl>. You have to connect that place to a real buffer. This has four parts:
+
+1. **Descriptor set layout**: what the shader expects. "Binding 0 is a uniform buffer, and the vertex shader reads it."
+2. **Descriptor pool**: where sets are allocated from.
+3. **Descriptor set**: the actual answer. "Binding 0 is this buffer, from byte 0, this long."
+4. **Binding it**: before drawing, pick the set to use.
+
+The layout is like the declaration of a function with its parameters. A descriptor set is like a set of values already filled in for those parameters.
+
+<DescriptorSimulation />
+
+## Watch how data is laid out
+
+Shaders have their own rules about where each field of a uniform buffer is. `mat4` and `vec4` match GLM, so the struct in this Lesson is fine. The most common trap is `vec3`: the field after it may be in another place than in C++. The simple way around it is to use `vec4`.
+
+<OpenGLComparison>
+
+OpenGL has uniform buffers too: you call `glBindBufferBase` with the number of the binding, and the shader sees that buffer.
+
+Vulkan groups bindings into sets. Binding one set changes several resources at once, and the driver has checked them in advance.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: write a whole function
+
+From this Lesson on, you write a whole function yourself. The set layout, the pool and the uniform buffer are already in `main`. Complete two places in `main.cpp`:
+
+1. **`createSceneSet`**: allocate one set from `descriptorPool` with `vkAllocateDescriptorSets`. Then use `vkUpdateDescriptorSets` to point its binding 0 at the whole buffer `scene`.
+2. **Binding**: call `vkCmdBindDescriptorSets`, so that `sceneSet` becomes set 0.

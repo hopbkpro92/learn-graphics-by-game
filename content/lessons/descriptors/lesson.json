@@ -1,0 +1,8 @@
+{
+  "number": 13,
+  "milestone": "b",
+  "title": {
+    "vi": "Descriptor và uniform buffer",
+    "en": "Descriptors and uniform buffers"
+  }
+}
