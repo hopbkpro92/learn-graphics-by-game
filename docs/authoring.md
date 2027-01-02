@@ -116,6 +116,14 @@ Khi Challenge cần nhìn thấy chuyển động, khai báo số frame trong `i
 - Tính chuyển động từ số thứ tự của frame, không từ đồng hồ. Nếu không, mỗi lần Run cho một kết quả khác nhau.
 - Tổng dung lượng chưa nén (rộng x cao x 3 x số frame) tối đa 11 MB. 30 frame thì cỡ 320x320 là vừa.
 
+### Swapchain
+
+Để chấm code swapchain, thêm `"source": "present"` vào `image`. Khi đó mỗi lần `vkQueuePresentKHR` là một frame, và ảnh để chấm là nội dung của image đúng lúc được present. Các lệnh copy trong chương trình không được tính.
+
+Server không có màn hình, nên Starter Code tạo surface bằng `VK_EXT_headless_surface` (`vkCreateHeadlessSurfaceEXT`). Phần còn lại giống một chương trình có cửa sổ. Image của swapchain phải là `R8G8B8A8` hoặc `B8G8R8A8`, `UNORM` hoặc `SRGB`.
+
+Quên đổi sang `VK_IMAGE_LAYOUT_PRESENT_SRC_KHR` hoặc quên chờ semaphore là lỗi validation, nên Challenge chưa đạt dù ảnh vẫn đúng.
+
 ## Tiêu chí chấm
 
 `challenge.json` khai báo ảnh mẫu và các kiểm tra riêng. Không có lỗi validation luôn là một tiêu chí, không cần khai báo.

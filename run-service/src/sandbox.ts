@@ -26,7 +26,7 @@ export type StepName = "shader" | "compile" | "run";
 export type Step = { name: StepName; durationMs: number; exitCode: number; log: string };
 
 /** What the Challenge expects the program to draw. */
-export type FrameSize = { width: number; height: number; count: number };
+export type FrameSize = { width: number; height: number; count: number; source: "copy" | "present" };
 /** PPM files by frame, and how many frames there were, which can be more or fewer than the Challenge expects. */
 export type Frames = { files: (Buffer | null)[]; drawn: number };
 
@@ -49,7 +49,7 @@ const containerArgs = (name: string, mode: ContainerMode, expected: FrameSize | 
   "--tmpfs", "/work:rw,exec,nosuid,size=256m,mode=1777",
   // Separate, so filling /work cannot lose the report.
   "--tmpfs", "/work/out:rw,nosuid,noexec,size=32m,mode=1777",
-  ...(expected ? ["--env", `LGBG_FRAMES=${expected.width} ${expected.height} ${expected.count}`] : []),
+  ...(expected ? ["--env", `LGBG_FRAMES=${expected.width} ${expected.height} ${expected.count} ${expected.source}`] : []),
   IMAGE, mode,
 ];
 

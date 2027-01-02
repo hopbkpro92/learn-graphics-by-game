@@ -251,6 +251,46 @@ test.describe("a Challenge with several frames", () => {
   });
 });
 
+test.describe("a Challenge that presents to a swapchain", () => {
+  const runSwapchain = async (request: APIRequestContext, changes: Record<string, string>) =>
+    run(request, "swapchain", { ...(await solutionRegions("swapchain")), ...changes });
+  const WAIT_FOR_IMAGE = "submit.waitSemaphoreInfoCount = 1; submit.pWaitSemaphoreInfos = &wait;";
+  const WAIT_FOR_DRAWING = "present.waitSemaphoreCount = 1; present.pWaitSemaphores = &drawn[index];";
+
+  test("with red or blue first, the colors are right", async ({ request }) => {
+    const result = await runSwapchain(request, { format: "VK_FORMAT_R8G8B8A8_UNORM;" });
+    expect(result).toMatchObject({ status: "passed", frames: { drawn: 6, expected: 6, wrong: [] }, validationErrors: [] });
+  });
+
+  test("the image must be in the layout for presenting", async ({ request }) => {
+    const result = await runSwapchain(request, { "to-present": "" });
+    expect(result.status).toBe("failed");
+    expect(result.validationErrors[0]?.id).toBe("VUID-VkPresentInfoKHR-pImageIndices-01430");
+  });
+
+  test("presenting must wait for the drawing", async ({ request }) => {
+    const result = await runSwapchain(request, { waits: WAIT_FOR_IMAGE });
+    expect(result.status).toBe("failed");
+    expect(result.validationErrors[0]?.id).toBe("SYNC-HAZARD-PRESENT-AFTER-WRITE");
+  });
+
+  test("drawing must wait for the image", async ({ request }) => {
+    const result = await runSwapchain(request, { waits: WAIT_FOR_DRAWING });
+    expect(result.status).toBe("failed");
+    expect(result.validationErrors[0]?.id).toBe("UNASSIGNED-VkPresentInfoKHR-pImageIndices-MissingAcquireWait");
+  });
+
+  test("a wrong frame is named", async ({ request }) => {
+    const clearAgain = `if (frame == 3) {
+      color.float32[0] = 0;
+      vkCmdClearColorImage(cmd, images[index], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &color, 1, &b.subresourceRange);
+    }`;
+    const result = await runSwapchain(request, { "to-present": `${clearAgain} vkCmdPipelineBarrier2(cmd, &d);` });
+    expect(result.status).toBe("failed");
+    expect(result.frames.wrong).toEqual([3]);
+  });
+});
+
 test.describe("statuses", () => {
   test("a C++ error is a compile error with its log", async ({ request }) => {
     const result = await run(request, "first-run", { "clear-color": "VkClearColorValue clearColor = oops;" });

@@ -1,0 +1,4 @@
+{
+  "files": ["main.cpp"],
+  "image": { "source": "present", "width": 64, "height": 64, "frames": 6, "channelTolerance": 1, "maxDifferentRatio": 0 }
+}

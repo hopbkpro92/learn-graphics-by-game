@@ -33,9 +33,10 @@ export type Challenge = {
   expectedImagePath: string;
 };
 
-/** `gradedFrames` counts from 0. The sample shows the others too, but nothing compares them. */
+/** `source`: a frame is what the program copies into a buffer, or what it presents to a swapchain.
+ * `gradedFrames` counts from 0. The sample shows the others too, but nothing compares them. */
 export type ImageRules = {
-  width: number; height: number; frames: number; gradedFrames: number[]; channelTolerance: number; maxDifferentRatio: number;
+  source: "copy" | "present"; width: number; height: number; frames: number; gradedFrames: number[]; channelTolerance: number; maxDifferentRatio: number;
 };
 
 export const LOCALES = ["vi", "en"] as const;
@@ -189,17 +190,18 @@ export async function loadSolution({ files, expectedImagePath }: Challenge): Pro
 }
 
 function readImageRules(challengeId: string, config: Partial<ImageRules>): ImageRules {
-  const { width, height, frames = 1, channelTolerance, maxDifferentRatio } = config;
+  const { source = "copy", width, height, frames = 1, channelTolerance, maxDifferentRatio } = config;
   const gradedFrames = config.gradedFrames ?? Array.from({ length: frames }, (_, index) => index);
   if (!width || !height || channelTolerance === undefined || maxDifferentRatio === undefined) {
     throw new Error(`${challengeId}: "image" needs width, height, channelTolerance and maxDifferentRatio`);
   }
+  if (source !== "copy" && source !== "present") throw new Error(`${challengeId}: unknown image source ${source}`);
   if (gradedFrames.length === 0 || gradedFrames.some((index) => !Number.isInteger(index) || index < 0 || index >= frames)) {
     throw new Error(`${challengeId}: gradedFrames must name frames from 0 to ${frames - 1}`);
   }
   // The replay returns uncompressed frames, through limits that protect the Run service.
   if (frames > 1 && width * height * 3 * frames > MAX_FRAME_BYTES) throw new Error(`${challengeId}: ${frames} frames of ${width}x${height} are too much`);
-  return { width, height, frames, gradedFrames, channelTolerance, maxDifferentRatio };
+  return { source, width, height, frames, gradedFrames, channelTolerance, maxDifferentRatio };
 }
 
 function readAssetNames(challengeId: string, names: string[]): string[] {
