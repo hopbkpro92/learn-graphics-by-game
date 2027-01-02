@@ -1,5 +1,6 @@
 {
   "number": 5,
+  "milestone": "a",
   "title": {
     "vi": "Barrier và image layout",
     "en": "Barriers and image layouts"

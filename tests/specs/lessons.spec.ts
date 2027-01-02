@@ -1,7 +1,7 @@
 // Reading Lessons: the list, moving between them, Questions, and the two languages. Nobody is logged in.
 import { expect, test, type Page } from "@playwright/test";
 import { logInAsNewLearner } from "./login.ts";
-import { listLessons, loadChallenge } from "../../packages/content/src/index.ts";
+import { listLessons, listMilestones, loadChallenge } from "../../packages/content/src/index.ts";
 
 const VIETNAMESE = /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđ]/i;
 const pathLinks = (page: Page) => page.getByRole("main").getByRole("list").getByRole("link");
@@ -14,6 +14,21 @@ test("the path shows every Lesson in order, and leads to them", async ({ page })
   await expect(pathLinks(page)).toHaveText(lessons.map(({ title }, index) => `${index + 1}${title}`));
   await page.getByRole("link", { name: lessons[0].title }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(lessons[0].title);
+});
+
+test("Milestones follow each other on one path, each with its own goal, and one without Lessons is not shown", async ({ page }) => {
+  const milestones = await listMilestones("vi");
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(milestones.map(({ name, title }) => `${name}: ${title}`));
+  expect(milestones.map(({ id }) => id)).toEqual(["a", "test"]);
+  const last = page.getByRole("region", { name: "Milestone T: kiểm thử" });
+  await expect(last.getByText("Đích: test đạt")).toBeVisible();
+
+  // Nothing is locked, and the Lesson says where it is.
+  const { lessons } = milestones[1];
+  await last.getByRole("link", { name: lessons[1].title }).click();
+  const before = milestones[0].lessons.length;
+  await expect(page.locator(".lesson-number")).toHaveText(`Lesson ${before + 2}, thứ 2 trên ${lessons.length} trong Milestone T`);
 });
 
 test("the Learner moves through all Lessons and back without answering anything", async ({ page }) => {
@@ -52,7 +67,7 @@ test("someone who has not chosen a language reads English", async ({ page, conte
   await context.clearCookies();
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Milestone A: the first triangle");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn Vulkan by drawing with it");
   await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
 });
 

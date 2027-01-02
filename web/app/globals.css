@@ -57,7 +57,10 @@ a { color: var(--action); }
 .site :focus-visible { outline-color: #fff; }
 
 .home { text-align: center; }
-.home > p { max-width: 36rem; margin: 0 auto; color: var(--muted); }
+.home section { margin-top: 2.5rem; }
+.home section + section { margin-top: 5rem; }
+.home h2 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+.home section > p { max-width: 36rem; margin: 0 auto; color: var(--muted); }
 
 /* Two columns of vertices, --gap apart, with a label on the outer side of each. */
 .path { --step: 7.5rem; --gap: 9rem; --size: 4.75rem; position: relative; max-width: 52rem; margin: 4rem auto 2rem; padding: 0; list-style: none; isolation: isolate; }
@@ -103,9 +106,9 @@ a { color: var(--action); }
 .goal .label { position: absolute; top: -1rem; width: calc(50% - var(--gap) / 2 - 4.5rem); }
 .goal.right .label { left: calc(50% + var(--gap) / 2 + 4.5rem); text-align: left; }
 .goal.left .label { right: calc(50% + var(--gap) / 2 + 4.5rem); text-align: right; }
-.first-triangle { position: absolute; top: -3.5rem; width: 7.5rem; height: 7.5rem; isolation: isolate; }
-.goal.right .first-triangle { left: calc(50% + var(--gap) / 2 - 3.75rem); }
-.goal.left .first-triangle { right: calc(50% + var(--gap) / 2 - 3.75rem); }
+.goal-picture { position: absolute; top: -3.5rem; width: 7.5rem; height: 7.5rem; isolation: isolate; }
+.goal.right .goal-picture { left: calc(50% + var(--gap) / 2 - 3.75rem); }
+.goal.left .goal-picture { right: calc(50% + var(--gap) / 2 - 3.75rem); }
 .first-triangle polygon { mix-blend-mode: screen; }
 
 .note { max-width: 42rem; margin: 0 0 2rem; padding: 0.75rem 1rem; border-radius: 12px; background: var(--editable); }
@@ -271,9 +274,9 @@ button:disabled { background: var(--muted); cursor: progress; }
   .path li > a, .path .left > a { right: auto; left: calc(var(--left) - var(--size) / 2); max-width: none; width: calc(100% - var(--left) + var(--size) / 2); flex-direction: row; text-align: left; }
   .path li.right > a { left: calc(var(--left) + var(--gap) - var(--size) / 2); width: calc(100% - var(--left) - var(--gap) + var(--size) / 2); }
   .path .left > a .label { margin-left: var(--gap); }
-  .goal.left .first-triangle { right: auto; left: calc(var(--left) - 2.5rem); }
-  .goal.right .first-triangle { left: calc(var(--left) + var(--gap) - 2.5rem); }
-  .first-triangle { top: -2.5rem; width: 5rem; height: 5rem; }
+  .goal.left .goal-picture { right: auto; left: calc(var(--left) - 2.5rem); }
+  .goal.right .goal-picture { left: calc(var(--left) + var(--gap) - 2.5rem); }
+  .goal-picture { top: -2.5rem; width: 5rem; height: 5rem; }
   .goal.left .label, .goal.right .label { right: 0; left: calc(var(--left) + var(--gap) + 3.5rem); width: auto; text-align: left; }
 }
 @media (max-width: 34rem) {

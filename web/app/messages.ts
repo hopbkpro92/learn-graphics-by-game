@@ -2,11 +2,9 @@
 import type { Locale } from "@lgbg/content";
 
 const vi = {
-  milestone: "Milestone A: tam giác đầu tiên",
-  milestoneIntro: "Đi qua từng Lesson theo thứ tự. Đến cuối chặng, chương trình Vulkan của bạn vẽ được tam giác đầu tiên.",
-  goal: "Đích: tam giác đầu tiên do chính bạn vẽ",
+  home: "Học Vulkan bằng cách tự vẽ",
   lessonList: "Con đường học",
-  position: (index: number, count: number) => `Lesson ${index} trên ${count}`,
+  position: (number: number, index: number, count: number, milestone: string) => `Lesson ${number}, thứ ${index} trên ${count} trong ${milestone}`,
   progress: { started: "Đang làm", passed: "Đã đạt", passed_with_solution: "Đạt sau khi xem Solution" },
   next: "Học tiếp ở đây",
   notSaved: "Kết quả này chưa lưu được vào tiến độ của bạn. Hãy Run lại sau ít phút.",
@@ -90,11 +88,9 @@ const vi = {
 export type Messages = typeof vi;
 
 const en: Messages = {
-  milestone: "Milestone A: the first triangle",
-  milestoneIntro: "Take the Lessons in order. By the end, your Vulkan program draws its first triangle.",
-  goal: "Goal: the first triangle, drawn by you",
+  home: "Learn Vulkan by drawing with it",
   lessonList: "Learning path",
-  position: (index, count) => `Lesson ${index} of ${count}`,
+  position: (number, index, count, milestone) => `Lesson ${number}, ${index} of ${count} in ${milestone}`,
   progress: { started: "In progress", passed: "Passed", passed_with_solution: "Passed after opening the Solution" },
   next: "Continue here",
   notSaved: "This result could not be saved to your progress. Run again in a few minutes.",

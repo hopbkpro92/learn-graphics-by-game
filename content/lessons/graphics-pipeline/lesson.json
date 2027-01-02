@@ -1,5 +1,6 @@
 {
   "number": 7,
+  "milestone": "a",
   "title": {
     "vi": "Graphics pipeline và dynamic rendering",
     "en": "The graphics pipeline and dynamic rendering"

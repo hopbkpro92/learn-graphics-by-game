@@ -1,0 +1,18 @@
+[
+  {
+    "id": "test",
+    "name": "Milestone T",
+    "title": { "vi": "kiểm thử", "en": "testing" },
+    "intro": { "vi": "Chỉ dùng để kiểm thử.", "en": "Only used by tests." },
+    "goal": { "vi": "Đích: test đạt", "en": "Goal: passing tests" },
+    "picture": "cube"
+  },
+  {
+    "id": "empty",
+    "name": "Milestone E",
+    "title": { "vi": "chưa có Lesson", "en": "no Lessons yet" },
+    "intro": { "vi": "Không được hiện.", "en": "Must not be shown." },
+    "goal": { "vi": "Không được hiện.", "en": "Must not be shown." },
+    "picture": "triangle"
+  }
+]

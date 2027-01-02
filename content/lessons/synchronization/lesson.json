@@ -1,5 +1,6 @@
 {
   "number": 8,
+  "milestone": "a",
   "title": {
     "vi": "Đồng bộ hóa và swapchain",
     "en": "Synchronization and the swapchain"

@@ -1,4 +1,4 @@
-import { listLessons, loadChallenge, loadLesson, loadSolution, localize, type Challenge, type Locale } from "@lgbg/content";
+import { listMilestones, loadChallenge, loadLesson, loadSolution, localize, type Challenge, type Locale } from "@lgbg/content";
 import { evaluate } from "@mdx-js/mdx";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -51,8 +51,8 @@ export default async function LessonPage({ params }: Props) {
   const { slug } = await params;
   const locale = await currentLocale();
   const t = MESSAGES[locale];
-  const [lesson, challenge, lessons, progress] = await Promise.all([
-    loadLesson(slug, locale), loadChallenge(slug), listLessons(locale), currentProgress(),
+  const [lesson, challenge, milestones, progress] = await Promise.all([
+    loadLesson(slug, locale), loadChallenge(slug), listMilestones(locale), currentProgress(),
   ]);
   const own = progress?.get(slug);
   if (!lesson || !challenge) notFound();
@@ -63,6 +63,9 @@ export default async function LessonPage({ params }: Props) {
     Questions: () => <Questions locale={locale} questions={lesson.questions} />,
     ...Object.fromEntries(Object.entries(SIMULATIONS).map(([name, Simulation]) => [name, () => <Simulation locale={locale} />])),
   };
+  const lessons = milestones.flatMap((milestone) => milestone.lessons);
+  const milestone = milestones.find(({ id }) => id === lesson.milestone)!;
+  const inMilestone = milestone.lessons.findIndex((other) => other.slug === slug);
   const position = lessons.findIndex((other) => other.slug === slug);
   const previous = lessons[position - 1];
   const next = lessons[position + 1];
@@ -71,7 +74,7 @@ export default async function LessonPage({ params }: Props) {
       {lesson.locale !== locale && <p className="note">{t.notTranslated}</p>}
       <article lang={lesson.locale}>
         <h1>{lesson.title}</h1>
-        <p className="lesson-number" lang={locale}>{t.position(position + 1, lessons.length)}{own && `. ${t.progress[own.status]}.`}</p>
+        <p className="lesson-number" lang={locale}>{t.position(position + 1, inMilestone + 1, milestone.lessons.length, milestone.name)}{own && `. ${t.progress[own.status]}.`}</p>
         <Body components={components} />
       </article>
       <ChallengePanel

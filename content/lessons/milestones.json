@@ -1,0 +1,24 @@
+[
+  {
+    "id": "a",
+    "name": "Milestone A",
+    "title": { "vi": "tam giác đầu tiên", "en": "the first triangle" },
+    "intro": {
+      "vi": "Đi qua từng Lesson theo thứ tự. Đến cuối chặng, chương trình Vulkan của bạn vẽ được tam giác đầu tiên.",
+      "en": "Take the Lessons in order. By the end, your Vulkan program draws its first triangle."
+    },
+    "goal": { "vi": "Đích: tam giác đầu tiên do chính bạn vẽ", "en": "Goal: the first triangle, drawn by you" },
+    "picture": "triangle"
+  },
+  {
+    "id": "b",
+    "name": "Milestone B",
+    "title": { "vi": "khối lập phương xoay", "en": "a turning cube" },
+    "intro": {
+      "vi": "Đưa dữ liệu của chính bạn lên GPU và bước vào không gian 3D. Đến cuối chặng, một thùng gỗ xoay trong cửa sổ trên máy bạn.",
+      "en": "Send your own data to the GPU and step into 3D. By the end, a wooden crate turns in a window on your own machine."
+    },
+    "goal": { "vi": "Đích: thùng gỗ xoay trên màn hình của bạn", "en": "Goal: a wooden crate turning on your screen" },
+    "picture": "cube"
+  }
+]

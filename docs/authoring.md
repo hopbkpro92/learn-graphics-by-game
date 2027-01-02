@@ -3,8 +3,9 @@
 Mỗi Lesson là một thư mục trong `content/lessons/`. Tên thư mục là địa chỉ của Lesson trên trang web, chỉ gồm chữ thường, số và dấu gạch nối. Thuật ngữ dùng theo [CONTEXT.md](../CONTEXT.md).
 
 ```
+content/lessons/milestones.json   các Milestone, theo thứ tự học
 content/lessons/<slug>/
-  lesson.json              số thứ tự và tiêu đề
+  lesson.json              số thứ tự, Milestone và tiêu đề
   vi.mdx                   bài viết tiếng Việt, luôn phải có
   en.mdx                   bài viết tiếng Anh, ngôn ngữ mặc định của trang
   questions.json           các Question
@@ -18,7 +19,7 @@ content/lessons/<slug>/
 ## Các bước
 
 1. Chép thư mục của một Lesson có sẵn, rồi đổi tên.
-2. Sửa `lesson.json`. `number` quyết định vị trí trên con đường học và không được trùng với Lesson khác.
+2. Sửa `lesson.json`. `number` quyết định vị trí trên con đường học và không được trùng với Lesson khác. `milestone` là `id` của một Milestone trong `milestones.json`; các Lesson của một Milestone phải có số liền nhau. Milestone chưa có Lesson nào thì trang web không hiện.
 3. Viết `vi.mdx` và `questions.json`.
 4. Viết Challenge: Starter Code, lời giải, ảnh mẫu, tiêu chí chấm.
 5. Chạy `npm test`. Test tự tìm mọi Lesson, mở nó ở cả hai ngôn ngữ, và kiểm tra lời giải đạt Challenge.
