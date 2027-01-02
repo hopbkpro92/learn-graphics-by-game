@@ -1,0 +1,202 @@
+// Learner Renderer, step 5: tells the GPU in which order the image is used, and for what.
+#include <vulkan/vulkan.h>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#define VK(call) do { VkResult r = (call); if (r != VK_SUCCESS) { \
+    std::fprintf(stderr, "%s:%d: %s -> VkResult %d\n", __FILE__, __LINE__, #call, r); std::exit(1); } } while (0)
+
+static const uint32_t W = 512, H = 512;
+static const VkFormat FORMAT = VK_FORMAT_R8G8B8A8_UNORM;
+static VkPhysicalDevice gpu;
+static VkDevice device;
+
+// Finds a kind of memory that fits, and allocates it
+static VkDeviceMemory allocate(VkMemoryRequirements needs, VkMemoryPropertyFlags wanted) {
+    VkPhysicalDeviceMemoryProperties memory;
+    vkGetPhysicalDeviceMemoryProperties(gpu, &memory);
+    for (uint32_t i = 0; i < memory.memoryTypeCount; i++) {
+        bool allowed = needs.memoryTypeBits & (1u << i);
+        if (!allowed || (memory.memoryTypes[i].propertyFlags & wanted) != wanted) continue;
+        VkMemoryAllocateInfo info{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
+        info.allocationSize = needs.size;
+        info.memoryTypeIndex = i;
+        VkDeviceMemory result;
+        VK(vkAllocateMemory(device, &info, nullptr, &result));
+        return result;
+    }
+    std::fprintf(stderr, "no suitable memory type\n");
+    std::exit(1);
+}
+
+int main() {
+    // Instance: the connection between this program and Vulkan
+    VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
+    app.apiVersion = VK_API_VERSION_1_4;
+    VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
+    instanceInfo.pApplicationInfo = &app;
+    VkInstance instance;
+    VK(vkCreateInstance(&instanceInfo, nullptr, &instance));
+
+    // Physical device: take the first GPU
+    uint32_t count = 1;
+    VkResult found = vkEnumeratePhysicalDevices(instance, &count, &gpu);
+    if (count == 0 || found < 0) { std::fprintf(stderr, "no Vulkan device\n"); return 1; }
+
+    // Queue family: the first one that can draw
+    uint32_t familyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &familyCount, nullptr);
+    std::vector<VkQueueFamilyProperties> families(familyCount);
+    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &familyCount, families.data());
+    uint32_t family = 0;
+    while (!(families[family].queueFlags & VK_QUEUE_GRAPHICS_BIT)) family++;
+
+    // Device and queue
+    float priority = 1.0f;
+    VkDeviceQueueCreateInfo queueInfo{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
+    queueInfo.queueFamilyIndex = family;
+    queueInfo.queueCount = 1;
+    queueInfo.pQueuePriorities = &priority;
+    VkPhysicalDeviceVulkan13Features features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+    features.dynamicRendering = VK_TRUE;
+    features.synchronization2 = VK_TRUE;
+    VkDeviceCreateInfo deviceInfo{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
+    deviceInfo.pNext = &features;
+    deviceInfo.queueCreateInfoCount = 1;
+    deviceInfo.pQueueCreateInfos = &queueInfo;
+    VK(vkCreateDevice(gpu, &deviceInfo, nullptr, &device));
+    VkQueue queue;
+    vkGetDeviceQueue(device, family, 0, &queue);
+
+    // Image, its memory, and a view of it
+    VkImageCreateInfo imageInfo{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
+    imageInfo.imageType = VK_IMAGE_TYPE_2D;
+    imageInfo.format = FORMAT;
+    imageInfo.extent = {W, H, 1};
+    imageInfo.mipLevels = 1;
+    imageInfo.arrayLayers = 1;
+    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    imageInfo.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    VkImage image;
+    VK(vkCreateImage(device, &imageInfo, nullptr, &image));
+    VkMemoryRequirements needs;
+    vkGetImageMemoryRequirements(device, image, &needs);
+    VkDeviceMemory imageMemory = allocate(needs, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    VK(vkBindImageMemory(device, image, imageMemory, 0));
+    VkImageViewCreateInfo viewInfo{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+    viewInfo.image = image;
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = FORMAT;
+    viewInfo.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VkImageView view;
+    VK(vkCreateImageView(device, &viewInfo, nullptr, &view));
+
+    // Buffer the CPU can read, for the finished pixels
+    VkBufferCreateInfo bufferInfo{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+    bufferInfo.size = W * H * 4;
+    bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    VkBuffer buffer;
+    VK(vkCreateBuffer(device, &bufferInfo, nullptr, &buffer));
+    vkGetBufferMemoryRequirements(device, buffer, &needs);
+    VkDeviceMemory bufferMemory = allocate(needs, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    VK(vkBindBufferMemory(device, buffer, bufferMemory, 0));
+
+    // Command buffer
+    VkCommandPoolCreateInfo poolInfo{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    poolInfo.queueFamilyIndex = family;
+    VkCommandPool pool;
+    VK(vkCreateCommandPool(device, &poolInfo, nullptr, &pool));
+    VkCommandBufferAllocateInfo cmdInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+    cmdInfo.commandPool = pool;
+    cmdInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    cmdInfo.commandBufferCount = 1;
+    VkCommandBuffer cmd;
+    VK(vkAllocateCommandBuffers(device, &cmdInfo, &cmd));
+    VkCommandBufferBeginInfo begin{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+    begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    VK(vkBeginCommandBuffer(cmd, &begin));
+
+    // First barrier: the old contents do not matter, and rendering may start writing afterwards
+    VkImageMemoryBarrier2 toRender{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
+    toRender.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
+    toRender.srcAccessMask = VK_ACCESS_2_NONE;
+    toRender.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    toRender.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+    toRender.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    toRender.newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    toRender.srcQueueFamilyIndex = toRender.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    toRender.image = image;
+    toRender.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VkDependencyInfo beforeRendering{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+    beforeRendering.imageMemoryBarrierCount = 1;
+    beforeRendering.pImageMemoryBarriers = &toRender;
+    vkCmdPipelineBarrier2(cmd, &beforeRendering);
+
+    // Render into the image
+    VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    attachment.imageView = view;
+    attachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    attachment.clearValue.color = {{0.55f, 0.25f, 0.75f, 1.0f}};
+    attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    VkRenderingInfo rendering{VK_STRUCTURE_TYPE_RENDERING_INFO};
+    rendering.renderArea = {{0, 0}, {W, H}};
+    rendering.layerCount = 1;
+    rendering.colorAttachmentCount = 1;
+    rendering.pColorAttachments = &attachment;
+    vkCmdBeginRendering(cmd, &rendering);
+    vkCmdEndRendering(cmd);
+
+    // Second barrier: rendering must be finished before the copy reads the image
+    // >>> edit: barrier
+    // <<< edit
+
+    // Copy the image into the buffer, and make the result visible to the CPU
+    VkBufferImageCopy copy{};
+    copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+    copy.imageExtent = {W, H, 1};
+    vkCmdCopyImageToBuffer(cmd, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buffer, 1, &copy);
+    VkMemoryBarrier2 toHost{VK_STRUCTURE_TYPE_MEMORY_BARRIER_2};
+    toHost.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+    toHost.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+    toHost.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT;
+    toHost.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
+    VkDependencyInfo hostDependency{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+    hostDependency.memoryBarrierCount = 1;
+    hostDependency.pMemoryBarriers = &toHost;
+    vkCmdPipelineBarrier2(cmd, &hostDependency);
+    VK(vkEndCommandBuffer(cmd));
+
+    VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+    VkFence fence;
+    VK(vkCreateFence(device, &fenceInfo, nullptr, &fence));
+    VkCommandBufferSubmitInfo cmdSubmit{VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
+    cmdSubmit.commandBuffer = cmd;
+    VkSubmitInfo2 submit{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+    submit.commandBufferInfoCount = 1;
+    submit.pCommandBufferInfos = &cmdSubmit;
+    VK(vkQueueSubmit2(queue, 1, &submit, fence));
+    VK(vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX));
+
+    // Save the pixels as a picture
+    void* mapped;
+    VK(vkMapMemory(device, bufferMemory, 0, VK_WHOLE_SIZE, 0, &mapped));
+    const unsigned char* pixels = static_cast<unsigned char*>(mapped);
+    std::FILE* out = std::fopen("frame.ppm", "wb");
+    std::fprintf(out, "P6\n%u %u\n255\n", W, H);
+    for (uint32_t i = 0; i < W * H; i++) std::fwrite(pixels + i * 4, 1, 3, out);
+    std::fclose(out);
+    vkUnmapMemory(device, bufferMemory);
+
+    // Destroy everything, in the opposite order
+    vkDestroyFence(device, fence, nullptr);
+    vkDestroyCommandPool(device, pool, nullptr);
+    vkDestroyBuffer(device, buffer, nullptr);
+    vkFreeMemory(device, bufferMemory, nullptr);
+    vkDestroyImageView(device, view, nullptr);
+    vkDestroyImage(device, image, nullptr);
+    vkFreeMemory(device, imageMemory, nullptr);
+    vkDestroyDevice(device, nullptr);
+    vkDestroyInstance(instance, nullptr);
+}

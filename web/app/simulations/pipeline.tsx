@@ -5,9 +5,9 @@ import type { Locale } from "@lgbg/content";
 import { useId, useState } from "react";
 import { SteppedSimulation } from "./stepped-simulation";
 
-const SIZE = 16;
+export const SIZE = 16;
 const PIXELS = SIZE * SIZE;
-const CLEAR_COLOR = "rgb(26 31 51)";
+export const CLEAR_COLOR = "rgb(26 31 51)";
 
 const TEXT = {
   vi: {
@@ -50,7 +50,7 @@ const TEXT = {
   },
 };
 
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 
 /** Vulkan's positions go from -1 to 1, with y pointing down. */
 const toPixels = ({ x, y }: Point): Point => ({ x: ((x + 1) / 2) * SIZE, y: ((y + 1) / 2) * SIZE });
@@ -59,7 +59,7 @@ const toPixels = ({ x, y }: Point): Point => ({ x: ((x + 1) / 2) * SIZE, y: ((y 
 const edge = (a: Point, b: Point, p: Point) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 
 /** The pixels whose center is inside the triangle, with how much each vertex counts there. */
-function rasterize([a, b, c]: Point[]) {
+export function rasterize([a, b, c]: Point[]) {
   const area = edge(a, b, c);
   return Array.from({ length: PIXELS }, (_, index) => ({ x: index % SIZE, y: Math.floor(index / SIZE) })).flatMap(({ x, y }) => {
     const center = { x: x + 0.5, y: y + 0.5 };

@@ -1,0 +1,44 @@
+{
+  "files": [
+    "main.cpp"
+  ],
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "layouts",
+      "title": {
+        "vi": "Barrier đổi layout từ kiểu để render sang kiểu để copy, và giữ lại nội dung"
+      },
+      "call": "vkCmdPipelineBarrier2",
+      "args": {
+        "pDependencyInfo": {
+          "pImageMemoryBarriers": [
+            {
+              "oldLayout": "VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL",
+              "newLayout": "VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Chép barrier thứ nhất xuống vùng của bạn và đổi tên hai biến. `src` là việc vừa làm xong, `dst` là việc sắp làm."
+    },
+    {
+      "vi": "`dst` của barrier thứ nhất chính là `src` của barrier thứ hai. Layout cũng vậy: `newLayout` ở trên trở thành `oldLayout` ở dưới."
+    },
+    {
+      "vi": "Còn lại ba giá trị mới: `VK_PIPELINE_STAGE_2_COPY_BIT`, `VK_ACCESS_2_TRANSFER_READ_BIT` và `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL`. Đừng quên gọi `vkCmdPipelineBarrier2` ở cuối."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Barrier này bắt copy chờ render ghi xong, đưa dữ liệu đã ghi đến chỗ copy đọc được, và đổi layout ở giữa hai việc. Các trường `src` mô tả đúng việc đã ghi, nên không còn hazard. `oldLayout` là layout thật của image, nên nội dung được giữ lại."
+  }
+}

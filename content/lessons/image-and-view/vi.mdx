@@ -1,0 +1,58 @@
+GPU cần một nơi để ghi kết quả. Nơi đó là một `VkImage`. Trong Vulkan, có một image dùng được cần ba bước riêng, rồi thêm một bước để nhìn vào nó.
+
+## Bước 1: mô tả image
+
+`vkCreateImage` chỉ ghi lại bản mô tả. Hai trường quan trọng nhất là:
+
+- **`format`**: mỗi pixel gồm những gì. `VK_FORMAT_R8G8B8A8_UNORM` là bốn kênh red, green, blue, alpha, mỗi kênh 8 bit, đọc ra thành số từ 0 đến 1.
+- **`usage`**: image sẽ được dùng vào việc gì. Bạn phải khai báo **mọi** cách dùng ngay từ đầu, nối với nhau bằng `|`.
+
+| Muốn làm gì | Usage |
+|---|---|
+| Render vào image | `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` |
+| Sao chép từ image ra chỗ khác | `VK_IMAGE_USAGE_TRANSFER_SRC_BIT` |
+| Đọc image trong shader như texture | `VK_IMAGE_USAGE_SAMPLED_BIT` |
+
+Nhờ biết trước, driver chọn được cách sắp xếp pixel phù hợp.
+
+## Bước 2: cấp phát bộ nhớ
+
+Image mới tạo **chưa có bộ nhớ**. `vkGetImageMemoryRequirements` cho biết nó cần bao nhiêu byte và dùng được những loại bộ nhớ nào. Sau đó `vkAllocateMemory` cấp phát một khối.
+
+## Bước 3: gắn hai thứ với nhau
+
+`vkBindImageMemory` nối image với khối bộ nhớ, bắt đầu từ một vị trí (`memoryOffset`) trong khối.
+
+Vì sao phải tách ra? Cấp phát bộ nhớ GPU chậm, và số lần cấp phát có giới hạn. Game thường cấp phát vài khối thật lớn rồi đặt nhiều image vào cùng một khối. Chỉ làm được vậy khi image và bộ nhớ là hai thứ riêng.
+
+## Bước 4: image view
+
+Render không dùng thẳng `VkImage` mà đi qua một `VkImageView`. View nói rõ nhìn vào phần nào của image, và hiểu nó theo format nào. Format của view thường phải giống format của image.
+
+<ImageMemorySimulation />
+
+<OpenGLComparison>
+
+Trong OpenGL, một lệnh làm cả ba bước:
+
+```c
+glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, W, H);
+```
+
+Driver tự chọn loại bộ nhớ, tự cấp phát và tự đoán xem bạn sẽ dùng texture vào việc gì. Nếu sau này bạn dùng khác đi, driver có thể phải sắp xếp lại giữa chừng và làm game khựng một nhịp.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: một image để render vào
+
+Hãy sửa ba chỗ để có một image 512 x 512 dùng được cho những Lesson sau:
+
+1. Image có format `VK_FORMAT_R8G8B8A8_UNORM`. Nó được dùng cho hai việc: render vào, và sao chép ra ngoài.
+2. Gắn `imageMemory` vào `image`, bắt đầu từ byte 0. Hàm `vkBindImageMemory` nhận lần lượt device, image, bộ nhớ và vị trí bắt đầu. Bọc nó trong `VK(...)` như các lệnh khác để chương trình dừng lại nếu có lỗi.
+3. View có cùng format với image.
+
+Challenge này chưa tạo ra ảnh, vì chưa có gì được vẽ. Sau khi Run, hãy xem log để biết image cần bao nhiêu byte.

@@ -1,0 +1,26 @@
+{
+  "files": [
+    "shader.slang",
+    "main.cpp"
+  ],
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "hints": [
+    {
+      "vi": "Muốn đổi khoảng 0 đến 1 thành -1 đến 1, hãy nhân rồi trừ. Thử với 0 và 1 để kiểm tra công thức của bạn."
+    },
+    {
+      "vi": "`output.position` cần bốn số: `float4(vector hai số, 0, 1)`. Nếu chỉ một phần tư ảnh có màu, bạn đang dùng uv làm vị trí mà chưa đổi."
+    },
+    {
+      "vi": "Vị trí là uv nhân 2 rồi trừ 1. Nếu trời bị lộn ngược, hãy đổi chỗ hai màu trong `lerp`: `uv.y` bằng 0 ở trên cùng."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Ba góc `(0,0)`, `(2,0)`, `(0,2)` đổi sang vị trí thành `(-1,-1)`, `(3,-1)`, `(-1,3)`, nên tam giác phủ kín ảnh. Trong phần nhìn thấy được, `uv.y` đi từ 0 ở trên đến 1 ở dưới, và `lerp` dùng chính nó để pha màu. Game dùng cách vẽ một tam giác này cho hầu hết hiệu ứng hậu kỳ."
+  }
+}

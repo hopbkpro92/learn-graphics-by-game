@@ -1,0 +1,98 @@
+[
+  {
+    "text": {
+      "vi": "Physical device và device khác nhau thế nào?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Physical device là GPU trong máy, device là kết nối mà chương trình tạo ra để dùng GPU đó"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Bạn chọn một physical device có sẵn, rồi tạo device từ nó với những queue và feature mình cần."
+        }
+      },
+      {
+        "text": {
+          "vi": "Physical device là card rời, device là GPU tích hợp"
+        },
+        "explanation": {
+          "vi": "Cả hai loại GPU đều là physical device. Device là thứ chương trình tạo ra từ một trong số đó."
+        }
+      },
+      {
+        "text": {
+          "vi": "Hai tên gọi của cùng một thứ"
+        },
+        "explanation": {
+          "vi": "Chúng là hai đối tượng riêng. Từ một physical device có thể tạo nhiều device, ví dụ khi nhiều chương trình cùng dùng một GPU."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "GPU hỗ trợ `synchronization2`, nhưng bạn quên bật khi tạo device. Gọi `vkQueueSubmit2` thì sao?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Vẫn đúng, vì GPU có hỗ trợ"
+        },
+        "explanation": {
+          "vi": "GPU hỗ trợ mới là điều kiện cần. Feature chỉ dùng được sau khi bạn bật nó trong `vkCreateDevice`."
+        }
+      },
+      {
+        "text": {
+          "vi": "Sai quy định, dù chương trình có thể vẫn chạy trên máy này"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Validation layers sẽ báo lỗi. Trên driver khác, kết quả có thể khác."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vulkan tự bật feature đó"
+        },
+        "explanation": {
+          "vi": "Vulkan không tự bật gì cả. Mọi feature đều tắt cho đến khi bạn yêu cầu."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Một card có family 0 chỉ hỗ trợ transfer, family 1 hỗ trợ graphics và compute. Bạn gửi lệnh vẽ vào đâu?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Family 0, vì nó đứng đầu"
+        },
+        "explanation": {
+          "vi": "Thứ tự không nói lên khả năng. Family này chỉ sao chép được dữ liệu."
+        }
+      },
+      {
+        "text": {
+          "vi": "Family 1"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Lệnh vẽ cần `VK_QUEUE_GRAPHICS_BIT`, và chỉ family 1 có."
+        }
+      },
+      {
+        "text": {
+          "vi": "Family nào cũng được"
+        },
+        "explanation": {
+          "vi": "Mỗi loại lệnh chỉ chạy được trên family hỗ trợ nó."
+        }
+      }
+    ]
+  }
+]

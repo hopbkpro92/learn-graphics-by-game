@@ -1,0 +1,56 @@
+Trước khi vẽ được gì, chương trình phải trả lời ba câu hỏi: nói chuyện với Vulkan bằng cách nào, dùng GPU nào, và gửi việc vào đâu. Lesson này đi qua từng câu.
+
+## Instance: nói chuyện với Vulkan
+
+`VkInstance` là kết nối giữa chương trình và Vulkan. Khi tạo nó, bạn cho biết mình viết cho phiên bản Vulkan nào, ở đây là 1.4. Instance chưa gắn với GPU nào.
+
+## Physical device: GPU có thật trong máy
+
+Một máy có thể có nhiều GPU, ví dụ một GPU tích hợp và một card rời. `vkEnumeratePhysicalDevices` liệt kê chúng dưới dạng `VkPhysicalDevice`. Bạn không tạo ra physical device, bạn chỉ **chọn** một cái và hỏi nó làm được gì.
+
+## Queue family: GPU nhận những loại việc nào
+
+GPU nhận việc qua các **queue**. Queue có cùng khả năng được xếp vào một **queue family**, và `queueFlags` của family cho biết nó làm được gì:
+
+- `VK_QUEUE_GRAPHICS_BIT`: các lệnh vẽ.
+- `VK_QUEUE_COMPUTE_BIT`: compute shader.
+- `VK_QUEUE_TRANSFER_BIT`: sao chép dữ liệu. Family đã có graphics hoặc compute thì luôn sao chép được, kể cả khi không ghi flag này.
+
+Card rời thường có thêm family chỉ để sao chép, chạy song song với việc vẽ. Vì vậy đừng mặc định family số 0 vẽ được. Hãy tìm family có `VK_QUEUE_GRAPHICS_BIT`.
+
+## Device: phần GPU mà chương trình của bạn dùng
+
+`VkDevice` được tạo **từ** một physical device. Lúc này bạn phải khai báo trước hai thứ:
+
+- Cần bao nhiêu queue, của family nào.
+- Cần bật những **feature** nào.
+
+Feature mặc định đều tắt, dù GPU có hỗ trợ. Dùng một feature chưa bật là sai quy định, kể cả khi chương trình trông vẫn chạy. Khóa học này cần hai feature của Vulkan 1.3:
+
+- `dynamicRendering`: render mà không cần tạo `VkRenderPass`.
+- `synchronization2`: cách viết barrier và submit mới, rõ ràng hơn.
+
+Cả hai nằm trong `VkPhysicalDeviceVulkan13Features`. Struct này không phải là một trường của `VkDeviceCreateInfo`, nên bạn nối nó vào qua con trỏ `pNext`. Đây là cách Vulkan thêm tính năng mới mà không phải đổi struct cũ.
+
+<DeviceSimulation />
+
+<OpenGLComparison>
+
+Trong OpenGL, bạn tạo một context rồi gọi lệnh vẽ ngay. Driver tự chọn GPU, tự tạo queue, và mọi tính năng của phiên bản đó đều bật sẵn.
+
+Với Vulkan bạn tự chọn. Nhờ vậy game có thể ưu tiên card rời, hoặc dùng một queue riêng để nạp texture trong khi vẫn vẽ.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: chọn queue family và bật feature
+
+Chương trình bên dưới tạo device rồi gửi thử một việc rỗng vào queue. Nó còn thiếu hai chỗ:
+
+1. Hàm `canDraw` phải trả về `true` khi queue family chạy được lệnh vẽ. GPU trên server chỉ có một family, nên chương trình thử hàm của bạn với vài family của card rời nữa.
+2. Device phải bật `dynamicRendering` và `synchronization2`. Muốn bật một feature, gán `VK_TRUE` cho trường cùng tên.
+
+Challenge này không tạo ra ảnh. Nó đạt khi device được tạo đúng và không có lỗi validation.

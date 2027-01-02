@@ -1,0 +1,90 @@
+[
+  {
+    "text": {
+      "vi": "Ngay sau `vkCreateImage`, image có gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Bộ nhớ chứa toàn pixel màu đen"
+        },
+        "explanation": {
+          "vi": "Chưa có pixel nào cả. Bộ nhớ phải được cấp phát và gắn vào riêng."
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ có bản mô tả, chưa có bộ nhớ"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Image biết mình có kích thước, format và usage nào, nhưng chưa có chỗ chứa pixel."
+        }
+      },
+      {
+        "text": {
+          "vi": "Bộ nhớ đã cấp phát nhưng chưa gắn"
+        },
+        "explanation": {
+          "vi": "`vkCreateImage` không cấp phát bộ nhớ cho pixel. Việc đó do `vkAllocateMemory` làm."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Vì sao Vulkan tách việc tạo image và cấp phát bộ nhớ?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Để nhiều image dùng chung một khối bộ nhớ lớn"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Số lần cấp phát có giới hạn và cấp phát thì chậm, nên game cấp phát ít khối lớn rồi chia ra."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì image nằm trên GPU còn bộ nhớ nằm trên CPU"
+        },
+        "explanation": {
+          "vi": "Bộ nhớ của image thường nằm ngay trên GPU. Cờ `DEVICE_LOCAL` yêu cầu đúng điều đó."
+        }
+      },
+      {
+        "text": {
+          "vi": "Vì image có thể đổi bộ nhớ nhiều lần"
+        },
+        "explanation": {
+          "vi": "Một image chỉ được gắn bộ nhớ một lần."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Image chỉ có usage `TRANSFER_SRC`. Bạn render vào nó thì sao?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Được, usage chỉ là gợi ý cho driver"
+        },
+        "explanation": {
+          "vi": "Usage là cam kết, không phải gợi ý. Dùng image ngoài những gì đã khai báo là sai quy định."
+        }
+      },
+      {
+        "text": {
+          "vi": "Sai quy định, vì thiếu `COLOR_ATTACHMENT`"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Mọi cách dùng phải được khai báo khi tạo image."
+        }
+      }
+    ]
+  }
+]

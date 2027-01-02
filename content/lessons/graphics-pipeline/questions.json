@@ -1,0 +1,98 @@
+[
+  {
+    "text": {
+      "vi": "Pipeline có `colorWriteMask` bằng 0, mọi thứ khác đều đúng. Kết quả là gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Lỗi validation"
+        },
+        "explanation": {
+          "vi": "Giá trị 0 hoàn toàn hợp lệ, nên validation layers không báo gì. Đây là lý do lỗi này khó tìm."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ảnh chỉ có màu nền, và không có lỗi nào"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Fragment shader vẫn chạy, nhưng màu của nó không được ghi."
+        }
+      },
+      {
+        "text": {
+          "vi": "Tam giác màu đen"
+        },
+        "explanation": {
+          "vi": "Màu đen cũng là một màu được ghi. Với mask bằng 0 thì không có gì được ghi."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Game muốn vẽ cùng một vật, lúc tô kín, lúc chỉ vẽ cạnh (`polygonMode`). Cách thường dùng là gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Đổi `polygonMode` trong pipeline đang có"
+        },
+        "explanation": {
+          "vi": "Phần lớn trạng thái của pipeline không đổi được sau khi tạo."
+        }
+      },
+      {
+        "text": {
+          "vi": "Tạo sẵn hai pipeline và bind cái cần dùng"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Pipeline được tạo lúc nạp game, còn khi vẽ chỉ cần bind."
+        }
+      },
+      {
+        "text": {
+          "vi": "Viết hai fragment shader"
+        },
+        "explanation": {
+          "vi": "Tô kín hay vẽ cạnh là việc của rasterizer, không phải của fragment shader."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "`vkCmdDraw(cmd, 6, 1, 0, 0)` với topology `TRIANGLE_LIST` vẽ gì?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Hai tam giác"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Cứ ba đỉnh thành một tam giác, nên sáu đỉnh là hai."
+        }
+      },
+      {
+        "text": {
+          "vi": "Sáu tam giác"
+        },
+        "explanation": {
+          "vi": "Con số 6 là số đỉnh, không phải số tam giác."
+        }
+      },
+      {
+        "text": {
+          "vi": "Một hình lục giác"
+        },
+        "explanation": {
+          "vi": "`TRIANGLE_LIST` không nối các tam giác lại. Nó chỉ gom từng ba đỉnh."
+        }
+      }
+    ]
+  }
+]

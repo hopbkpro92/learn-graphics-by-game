@@ -1,0 +1,72 @@
+Chương trình của bạn vẽ một ảnh rồi dừng. Game thì vẽ 60 ảnh mỗi giây lên màn hình, trong lúc CPU và GPU chạy song song. Muốn vậy, mọi bên phải biết lúc nào được đi tiếp.
+
+## Ba công cụ để chờ
+
+| Công cụ | Ai chờ ai | Ví dụ |
+|---|---|---|
+| **Barrier** | Lệnh chờ lệnh, trên cùng một queue | Copy chờ render |
+| **Semaphore** | Lần submit chờ lần submit khác, hoặc present chờ submit | Hiện ảnh sau khi render xong |
+| **Fence** | CPU chờ GPU | CPU dùng lại command buffer |
+
+CPU không chờ được semaphore loại này, và GPU không chờ fence. Chọn công cụ theo câu hỏi: **ai** đang phải chờ?
+
+## Swapchain: những image để đưa lên màn hình
+
+Màn hình đọc một image trong lúc game vẽ image tiếp theo. Một **swapchain** giữ vài image, thường là 2 hoặc 3, và luân phiên chúng. Mỗi frame:
+
+1. `vkAcquireNextImageKHR` xin một image. Nó trả về ngay cả khi image chưa dùng được, rồi signal semaphore `imageAvailable` khi dùng được.
+2. `vkQueueSubmit2` gửi lệnh vẽ. Lần submit này chờ `imageAvailable`, và signal `renderFinished` cùng một fence khi xong.
+3. `vkQueuePresentKHR` chờ `renderFinished`, rồi đưa image lên màn hình.
+4. Trước khi dùng lại command buffer của frame này, CPU chờ fence.
+
+<SwapchainSimulation />
+
+Khi viết game thật, hãy nhớ một chi tiết: mỗi **image** của swapchain cần một semaphore `renderFinished` riêng, không phải mỗi frame. Fence của lần submit không cho biết present đã dùng xong semaphore hay chưa.
+
+## Vì sao Run không có swapchain
+
+Code của bạn chạy trên server, nơi không có màn hình hay cửa sổ, nên không có gì để present. Vì vậy chương trình render vào image thường rồi copy ra. Bạn sẽ dùng swapchain thật ở Milestone B, khi tải project về chạy trên máy mình.
+
+Cách đồng bộ thì giống hệt. Trong Challenge này, lần submit thứ hai copy ảnh, đóng vai của present.
+
+## Semaphore cũng có stage
+
+Khi submit, mỗi semaphore đi kèm một `stageMask`:
+
+- Bên **signal**: signal khi stage nào xong?
+- Bên **wait**: stage nào phải đứng lại chờ? Các stage khác vẫn được chạy trước.
+
+Chọn sai stage ở bên wait là lỗi rất hay gặp: chương trình có chờ, nhưng chờ nhầm chỗ.
+
+<OpenGLComparison>
+
+Trong OpenGL, cả frame kết thúc bằng một lệnh như `glfwSwapBuffers`. Driver giữ các image, chờ GPU và giới hạn số frame chạy trước.
+
+Game không biết driver đang giữ bao nhiêu frame, nên khó kiểm soát độ trễ từ lúc bấm nút đến lúc thấy hình. Với Vulkan, bạn quyết định con số đó.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: ảnh đẹp nhưng sai
+
+Chương trình gửi hai lần: lần đầu render tam giác, lần sau copy ảnh. Hãy bấm Run trước: ảnh đúng, nhưng validation báo một `SYNC-HAZARD`, vì không có gì bắt lần copy chờ lần render.
+
+Hãy nối hai lần submit bằng semaphore `renderFinished`:
+
+1. `renderSubmit` signal nó, khi stage **ghi màu** xong.
+2. `copySubmit` chờ nó, ở stage **copy**.
+
+Mỗi bên cần một `VkSemaphoreSubmitInfo`:
+
+```cpp
+VkSemaphoreSubmitInfo signal{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
+signal.semaphore = ...;
+signal.stageMask = ...;
+renderSubmit.signalSemaphoreInfoCount = 1;
+renderSubmit.pSignalSemaphoreInfos = &signal;
+```
+
+Bên chờ viết tương tự, với hai trường `waitSemaphoreInfoCount` và `pWaitSemaphoreInfos` của `copySubmit`. Tên stage giống hệt tên đã dùng trong barrier ở Lesson 5.

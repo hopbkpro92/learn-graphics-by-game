@@ -1,0 +1,90 @@
+[
+  {
+    "text": {
+      "vi": "Chương trình ghi 100 lệnh `vkCmd...` rồi thoát mà không submit. GPU đã chạy bao nhiêu lệnh?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "0"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Lệnh chỉ nằm trong command buffer. Không submit thì GPU không nhận được gì."
+        }
+      },
+      {
+        "text": {
+          "vi": "100"
+        },
+        "explanation": {
+          "vi": "Ghi lệnh không làm GPU chạy. Chỉ `vkQueueSubmit2` mới gửi việc đi."
+        }
+      },
+      {
+        "text": {
+          "vi": "Tùy tốc độ GPU"
+        },
+        "explanation": {
+          "vi": "GPU nhanh hay chậm cũng không khác, vì nó chưa nhận được command buffer."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "`vkQueueSubmit2` vừa trả về `VK_SUCCESS`. Điều nào chắc chắn đúng?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "GPU đã làm xong"
+        },
+        "explanation": {
+          "vi": "Hàm này không chờ GPU. Muốn biết đã xong hay chưa, hãy chờ fence."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ảnh đã nằm trong buffer"
+        },
+        "explanation": {
+          "vi": "Việc copy cũng là một lệnh trong command buffer, và có thể chưa chạy."
+        }
+      },
+      {
+        "text": {
+          "vi": "Công việc đã được gửi vào queue"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Chỉ có vậy. GPU có thể chưa bắt đầu, đang chạy hoặc đã xong."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Chương trình chờ một fence chưa từng được đưa vào lần submit nào. Chuyện gì xảy ra?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "`vkWaitForFences` trả về ngay"
+        },
+        "explanation": {
+          "vi": "Fence mới tạo ở trạng thái chưa signal, nên lệnh chờ phải đợi."
+        }
+      },
+      {
+        "text": {
+          "vi": "Chương trình đứng chờ mãi"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Không có việc nào signal fence này. Khi bấm Run, bạn sẽ thấy kết quả là chạy quá thời gian."
+        }
+      }
+    ]
+  }
+]

@@ -84,6 +84,8 @@ Khai báo trong `challenge.json`:
 - `hints`: 2-3 Hint, từ gợi nhẹ đến gần như chỉ thẳng chỗ sửa. Hint cuối vẫn không đưa code hoàn chỉnh.
 - `solutionNote`: giải thích vì sao lời giải đúng. Code của lời giải nằm trong `challenge/solution/`.
 
+- `passedNote`: lời chúc mừng khi Learner đạt, chỉ dùng cho Challenge đặc biệt như thành phẩm của một Milestone. Có thể bỏ qua.
+
 Trang web chỉ gửi xuống trình duyệt những gì Learner đã mở. Hint mở lần lượt, Solution mở được sau 3 lần Run chưa đạt (`SOLUTION_AFTER_FAILED_RUNS` trong `.env`) hoặc khi Challenge đã đạt.
 
 ## Dịch sang tiếng Anh

@@ -1,0 +1,55 @@
+Đây là Lesson mà tam giác hiện ra. Bạn đã có image, command buffer, barrier và shader. Mảnh cuối cùng là **graphics pipeline**: thứ ghép shader với mọi thiết lập mà GPU cần để vẽ.
+
+## Một đối tượng chứa cả quy trình
+
+`VkPipeline` gói lại toàn bộ cách vẽ, và phần lớn không đổi được sau khi tạo. Mỗi struct trả lời một câu hỏi:
+
+| Struct | Câu hỏi |
+|---|---|
+| Shader stage | Chạy những shader nào? |
+| Vertex input | Đọc dữ liệu đỉnh từ buffer ra sao? Ở đây để trống, vì shader tự chứa ba đỉnh. |
+| Input assembly | Nối các đỉnh thành hình gì? (`topology`) |
+| Viewport | Vẽ vào vùng nào của image? |
+| Rasterization | Tô kín hay chỉ vẽ cạnh? Có bỏ mặt sau không? |
+| Multisample | Mỗi pixel lấy mấy mẫu? |
+| Color blend | Ghi những kênh màu nào, có pha với màu cũ không? |
+
+Trong C++, struct tạo bằng `{...}` có các trường còn lại bằng 0. Với Vulkan, 0 thường là một giá trị có nghĩa, không phải "mặc định hợp lý". Ví dụ `topology` bằng 0 là `POINT_LIST`, và `colorWriteMask` bằng 0 là **không ghi kênh nào**.
+
+## Pipeline phải biết trước format
+
+Driver biên dịch pipeline cho đúng loại image sẽ render vào. Với dynamic rendering, bạn khai báo bằng `VkPipelineRenderingCreateInfo` và nối nó vào `pNext`. Format phải khớp với image view dùng trong `vkCmdBeginRendering`.
+
+## Lệnh vẽ
+
+Bên trong một lần render:
+
+```cpp
+vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+vkCmdDraw(cmd, soDinh, soInstance, 0, 0);
+```
+
+`vkCmdDraw` cho vertex shader chạy `soDinh` lần, với `SV_VertexID` đi từ 0. `soInstance` là số lần vẽ lặp lại cả hình, ở đây là 1.
+
+<PipelineStateSimulation />
+
+<OpenGLComparison>
+
+OpenGL giữ mỗi thiết lập như một công tắc chung: `glEnable(GL_CULL_FACE)`, `glColorMask(...)`, `glUseProgram(...)`. Bạn bật tắt lúc nào cũng được, và driver phải ghép chúng lại ngay trước lệnh vẽ. Khi gặp một tổ hợp mới, game có thể khựng vì driver phải biên dịch lại shader.
+
+Vulkan bắt bạn ghép sẵn thành pipeline. Việc nặng làm lúc nạp game, không phải giữa trận.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: tam giác đầu tiên
+
+Shader đã có sẵn, và vẽ một tam giác với ba góc đỏ, xanh lá, xanh dương. Hãy hoàn thành bốn chỗ trong `main.cpp`:
+
+1. **`topology`**: cứ ba đỉnh thành một tam giác.
+2. **`colorWriteMask`**: ghi cả bốn kênh. Mỗi kênh là một flag như `VK_COLOR_COMPONENT_R_BIT`, với các chữ R, G, B, A.
+3. **`formats`**: pipeline render vào một image màu, có format là `FORMAT`. Struct này cần số lượng (`colorAttachmentCount`) và địa chỉ của format (`pColorAttachmentFormats`).
+4. **Lệnh vẽ**: giữa lúc bắt đầu và kết thúc render, bind `pipeline` rồi vẽ 3 đỉnh.

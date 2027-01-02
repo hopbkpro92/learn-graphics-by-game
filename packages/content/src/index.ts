@@ -24,6 +24,8 @@ export type Challenge = {
   hints: Localized[];
   /** Why the Solution works. */
   solutionNote: Localized | null;
+  /** Said when the Learner passes, for a Challenge that deserves more than "Passed". */
+  passedNote: Localized | null;
   expectedImagePath: string;
 };
 
@@ -130,6 +132,7 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
     checks: readChecks(id, config),
     hints: config.hints ?? [],
     solutionNote: config.solutionNote ?? null,
+    passedNote: config.passedNote ?? null,
     expectedImagePath: join(dir, "expected.png"),
   };
 }

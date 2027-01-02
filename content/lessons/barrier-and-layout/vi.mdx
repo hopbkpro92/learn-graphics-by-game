@@ -1,0 +1,58 @@
+Ở Lesson trước có hai lệnh `barrier` được viết sẵn. Thiếu chúng, ảnh thường vẫn ra đúng trên máy này, nhưng chương trình vẫn sai. Lesson này cho bạn thấy vì sao.
+
+## GPU không làm tuần tự
+
+GPU chia việc thành nhiều **stage** và chạy chúng chồng lên nhau để nhanh hơn. Hai lệnh được ghi theo thứ tự chưa chắc đã chạy xong theo thứ tự: lệnh copy có thể đọc image trong khi render còn đang ghi. Lỗi này gọi là **hazard**.
+
+Ngoài ra, GPU ghi qua nhiều tầng cache. Dữ liệu đã ghi xong có thể chưa đến chỗ mà lệnh sau đọc.
+
+## Image layout
+
+GPU có thể sắp xếp pixel theo nhiều kiểu, mỗi kiểu hợp với một việc. Vulkan gọi chúng là **image layout**:
+
+| Layout | Dùng khi |
+|---|---|
+| `VK_IMAGE_LAYOUT_UNDEFINED` | không cần nội dung cũ, ví dụ image mới tạo |
+| `VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL` | render vào |
+| `VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL` | sao chép ra |
+| `VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL` | đọc trong shader |
+
+Image phải ở đúng layout trước khi dùng. Nếu bạn khai báo layout cũ là `UNDEFINED`, GPU được phép **bỏ luôn nội dung** của image.
+
+## Một barrier trả lời ba câu hỏi
+
+`VkImageMemoryBarrier2` nói với GPU:
+
+1. **Chờ việc gì xong?** `srcStageMask` là stage đã ghi, `srcAccessMask` là kiểu ghi.
+2. **Trước khi việc gì bắt đầu?** `dstStageMask` là stage sẽ dùng, `dstAccessMask` là kiểu dùng.
+3. **Layout đổi từ đâu sang đâu?** `oldLayout` và `newLayout`.
+
+<ImageLayoutSimulation />
+
+## Vì sao ảnh đúng mà vẫn sai
+
+GPU ở server này là GPU giả lập chạy trên CPU. Nó không sắp xếp lại pixel theo layout, nên bỏ barrier thì ảnh thường vẫn đúng. Trên GPU của người chơi, cùng chương trình đó có thể cho ảnh nhiễu, ô vuông lạ, hoặc chỉ sai ở vài khung hình. Những lỗi như vậy rất khó tìm, nên hãy tin validation layers hơn tin mắt mình.
+
+<OpenGLComparison>
+
+OpenGL không có layout hay barrier cho việc render rồi copy. Driver theo dõi mọi texture và tự chèn phần chờ khi thấy cần.
+
+Việc theo dõi đó tốn CPU ở mỗi lệnh vẽ, và driver phải đoán. Vulkan bỏ phần đoán: bạn biết rõ image sắp được dùng làm gì, nên bạn nói thẳng ra.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: barrier còn thiếu
+
+Hãy bấm Run trước khi sửa gì. Ảnh khớp ảnh mẫu, nhưng Challenge vẫn chưa đạt. Đọc lỗi validation để xem lệnh copy đang phàn nàn điều gì.
+
+Sau đó viết barrier thứ hai, nằm giữa render và copy. Barrier thứ nhất ở phía trên là mẫu đầy đủ. Của bạn khác nó ở sáu trường:
+
+- Chờ render ghi xong: stage `COLOR_ATTACHMENT_OUTPUT`, access `COLOR_ATTACHMENT_WRITE`.
+- Trước khi copy đọc: stage `COPY`, access `TRANSFER_READ`.
+- Đổi layout từ kiểu để render sang kiểu để sao chép ra.
+
+Nhớ đặt tên biến khác với barrier thứ nhất.
