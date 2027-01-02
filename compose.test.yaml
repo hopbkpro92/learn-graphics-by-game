@@ -4,7 +4,35 @@ services:
     ports: !reset []
     environment:
       CONTENT_DIRS: /app/content/lessons:/fixtures
-    volumes: ["./tests/fixtures:/fixtures:ro"]
+      LDAP_URL: ldaps://ldap:1636
+      LDAP_ALLOW_INSECURE: "false"
+      NODE_EXTRA_CA_CERTS: /ldap-tls/ldap.crt
+    volumes: ["./tests/fixtures:/fixtures:ro", "ldap-tls:/ldap-tls:ro"]
+
+  # The same website with another configuration, at another port of the same host.
+  web-unencrypted-ldap: # Port 3001. The directory answers, but the website must refuse to use it like this.
+    extends: { file: compose.yaml, service: web }
+    image: learn-graphics-test-web
+    build: !reset null
+    networks: !reset []
+    network_mode: service:web
+    ports: !reset []
+    environment: { PORT: 3001, LDAP_URL: "ldap://ldap:1389", LDAP_ALLOW_INSECURE: "false", NODE_EXTRA_CA_CERTS: /ldap-tls/ldap.crt }
+    volumes: ["./tests/fixtures:/fixtures:ro", "ldap-tls:/ldap-tls:ro"]
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/api/health"] }
+    depends_on: { web: { condition: service_healthy } }
+  web-unreachable-ldap: # Port 3002
+    extends: { service: web-unencrypted-ldap }
+    environment: { PORT: 3002, LDAP_URL: "ldaps://ldap:1" }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/api/health"] }
+  web-short-session: # Port 3003. A login lasts about two seconds.
+    extends: { service: web-unencrypted-ldap }
+    environment: { PORT: 3003, LDAP_STARTTLS: "true", SESSION_HOURS: "0.0006" }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3003/api/health"] }
+
+  ldap:
+    environment: { TEST_ACCOUNTS: 2000 }
+    volumes: ["ldap-tls:/tls"]
 
   run-service:
     environment:
@@ -30,3 +58,9 @@ services:
     network_mode: service:web
     depends_on:
       web: { condition: service_healthy }
+      web-unencrypted-ldap: { condition: service_healthy }
+      web-unreachable-ldap: { condition: service_healthy }
+      web-short-session: { condition: service_healthy }
+
+volumes:
+  ldap-tls:

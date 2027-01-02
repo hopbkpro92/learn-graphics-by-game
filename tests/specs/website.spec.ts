@@ -1,11 +1,13 @@
 // The website through a real browser, with the whole system behind it.
 import { expect, test, type Page } from "@playwright/test";
 import { solutionRegions } from "./challenges.ts";
+import { logInAsNewLearner } from "./login.ts";
 
 /** Questions have a status of their own. */
 const challengeStatus = (page: Page) => page.getByRole("region", { name: "Challenge" }).getByRole("status");
 
 test.beforeEach(async ({ page }) => {
+  await logInAsNewLearner(page);
   await page.goto("/lessons/first-run");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pipeline tổng quan và Run đầu tiên");
 });

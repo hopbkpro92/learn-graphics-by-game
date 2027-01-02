@@ -1,5 +1,6 @@
 // Reading Lessons: the list, moving between them, Questions, and the two languages. Nobody is logged in.
 import { expect, test, type Page } from "@playwright/test";
+import { logInAsNewLearner } from "./login.ts";
 import { listLessons } from "../../packages/content/src/index.ts";
 
 const pathLinks = (page: Page) => page.getByRole("main").getByRole("list").getByRole("link");
@@ -79,6 +80,7 @@ test("a Lesson without a translation shows the Vietnamese one and says so", asyn
 });
 
 test("a Run is graded the same in English, and every part of the result is in English", async ({ page }) => {
+  await logInAsNewLearner(page);
   await page.goto("/lessons/triangle");
   await english(page);
   await expect(page.getByRole("img", { name: "Sample image" })).toBeVisible();
