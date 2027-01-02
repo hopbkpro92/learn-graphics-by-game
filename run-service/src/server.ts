@@ -114,7 +114,9 @@ const server = createServer(async (request, response) => {
     await Promise.race([ticket.turn, gaveUp]);
     if (cancelled.signal.aborted) return;
     say({ started: true });
-    const run = await runInSandbox([...assemble(challenge.files, regions), ...(await readAssets(challenge))], cancelled.signal);
+    const files = [...assemble(challenge.files, regions), ...(await readAssets(challenge))];
+    const expected = challenge.image && { ...challenge.image, count: challenge.image.frames };
+    const run = await runInSandbox(files, expected, cancelled.signal);
     say({ result: await grade(challenge, run) });
   } catch (error) {
     console.error(error);

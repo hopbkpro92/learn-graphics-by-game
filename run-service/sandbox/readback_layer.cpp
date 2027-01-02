@@ -1,10 +1,13 @@
 // A small Vulkan layer, used only while replaying a Run. After every submit it saves the image the GPU just copied
 // into a buffer (vkCmdCopyImageToBuffer) as a PPM. It reads the buffer before anything recorded later is replayed,
 // so pixels the Learner's program wrote into that memory itself never count.
+// LGBG_FRAMES, as "width height count", says what the Challenge expects. With one frame, the last submit that copies
+// wins. With more, each such submit is one frame, and frames of another size or beyond the count are only counted.
 // It sits below the validation layers, which therefore do not see its own calls.
 #include <vulkan/vk_layer.h>
 #include <vulkan/vulkan.h>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -14,7 +17,13 @@
 
 namespace {
 
-const char* const OUTPUT = "/work/out/frame.ppm";
+struct Expected { unsigned width = 0, height = 0, count = 1; };
+const Expected expected = [] {
+    Expected e;
+    if (const char* text = std::getenv("LGBG_FRAMES")) std::sscanf(text, "%u %u %u", &e.width, &e.height, &e.count);
+    return e;
+}();
+unsigned framesDrawn = 0;
 
 struct Copy { VkBuffer buffer; VkDeviceSize offset; uint32_t width, height; };
 struct Binding { VkDeviceMemory memory; VkDeviceSize offset; };
@@ -41,7 +50,7 @@ Device deviceOf(const void* handle) {
     return devices.at(key(handle));
 }
 
-void save(const Device& device, const Copy& copy) {
+void save(const Device& device, const Copy& copy, unsigned index) {
     Binding binding;
     char* base = nullptr;
     {
@@ -59,7 +68,9 @@ void save(const Device& device, const Copy& copy) {
         base = static_cast<char*>(p);
     }
     const char* pixels = base + binding.offset + copy.offset;
-    if (std::FILE* file = std::fopen(OUTPUT, "wb")) {
+    char path[64];
+    std::snprintf(path, sizeof path, "/work/out/frame%u.ppm", index);
+    if (std::FILE* file = std::fopen(path, "wb")) {
         std::fprintf(file, "P6\n%u %u\n255\n", copy.width, copy.height);
         std::vector<char> row(copy.width * 3);
         for (uint32_t y = 0; y < copy.height; y++) {
@@ -71,6 +82,18 @@ void save(const Device& device, const Copy& copy) {
     if (mapHere) device.get<PFN_vkUnmapMemory>("vkUnmapMemory")(device.handle, binding.memory);
 }
 
+/// Which file this frame belongs in, or -1 for none. Also keeps the number of frames for the Run service.
+int nextFrame(uint32_t width, uint32_t height) {
+    std::lock_guard guard(lock);
+    const unsigned index = framesDrawn++;
+    if (std::FILE* file = std::fopen("/work/out/frames.txt", "wb")) {
+        std::fprintf(file, "%u", framesDrawn);
+        std::fclose(file);
+    }
+    if (expected.count == 1) return 0;
+    return index < expected.count && width == expected.width && height == expected.height ? int(index) : -1;
+}
+
 void afterSubmit(VkQueue queue, const std::vector<VkCommandBuffer>& submitted) {
     std::vector<Copy> done;
     {
@@ -80,7 +103,9 @@ void afterSubmit(VkQueue queue, const std::vector<VkCommandBuffer>& submitted) {
     }
     if (done.empty()) return;
     const Device device = deviceOf(queue);
-    if (device.get<PFN_vkQueueWaitIdle>("vkQueueWaitIdle")(queue) == VK_SUCCESS) save(device, done.back());
+    if (device.get<PFN_vkQueueWaitIdle>("vkQueueWaitIdle")(queue) != VK_SUCCESS) return;
+    const Copy& copy = done.back();
+    if (const int index = nextFrame(copy.width, copy.height); index >= 0) save(device, copy, unsigned(index));
 }
 
 void addCopy(VkCommandBuffer cmd, VkImage image, VkBuffer buffer, VkDeviceSize offset, uint32_t rowLength, VkOffset3D at, VkExtent3D size) {

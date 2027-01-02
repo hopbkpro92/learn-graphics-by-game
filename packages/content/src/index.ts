@@ -21,7 +21,7 @@ export type Challenge = {
   /** Names of image files the program finds next to its source files. */
   assets: string[];
   /** null when the program renders nothing. Then only `checks` and validation decide. */
-  image: { width: number; height: number; channelTolerance: number; maxDifferentRatio: number } | null;
+  image: ImageRules | null;
   checks: Check[];
   /** From the gentlest to the most direct. Not for the browser until the Learner opens them, like the Solution. */
   hints: Localized[];
@@ -29,7 +29,13 @@ export type Challenge = {
   solutionNote: Localized | null;
   /** Said when the Learner passes, for a Challenge that deserves more than "Passed". */
   passedNote: Localized | null;
+  /** With several frames, they are below each other in this image, in order. */
   expectedImagePath: string;
+};
+
+/** `gradedFrames` counts from 0. The sample shows the others too, but nothing compares them. */
+export type ImageRules = {
+  width: number; height: number; frames: number; gradedFrames: number[]; channelTolerance: number; maxDifferentRatio: number;
 };
 
 export const LOCALES = ["vi", "en"] as const;
@@ -48,6 +54,7 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Files that several Challenges use, next to the Lessons. Not a slug, so it is never taken for a Lesson. */
 const ASSETS = "_assets";
 const ASSET_NAME = /^[a-z0-9-]+\.(png|jpg)$/;
+const MAX_FRAME_BYTES = 11_000_000;
 const REGION_START = /^\s*\/\/ >>> edit: ([a-z0-9-]+)\s*$/;
 const REGION_END = /^\s*\/\/ <<< edit\s*$/;
 
@@ -157,7 +164,7 @@ export async function loadChallenge(id: string): Promise<Challenge | null> {
     id,
     files,
     assets: readAssetNames(id, config.assets ?? []),
-    image: config.image,
+    image: config.image && readImageRules(id, config.image),
     checks: readChecks(id, config),
     hints: config.hints ?? [],
     solutionNote: config.solutionNote ?? null,
@@ -179,6 +186,20 @@ export async function loadSolution({ files, expectedImagePath }: Challenge): Pro
       }),
     ),
   );
+}
+
+function readImageRules(challengeId: string, config: Partial<ImageRules>): ImageRules {
+  const { width, height, frames = 1, channelTolerance, maxDifferentRatio } = config;
+  const gradedFrames = config.gradedFrames ?? Array.from({ length: frames }, (_, index) => index);
+  if (!width || !height || channelTolerance === undefined || maxDifferentRatio === undefined) {
+    throw new Error(`${challengeId}: "image" needs width, height, channelTolerance and maxDifferentRatio`);
+  }
+  if (gradedFrames.length === 0 || gradedFrames.some((index) => !Number.isInteger(index) || index < 0 || index >= frames)) {
+    throw new Error(`${challengeId}: gradedFrames must name frames from 0 to ${frames - 1}`);
+  }
+  // The replay returns uncompressed frames, through limits that protect the Run service.
+  if (frames > 1 && width * height * 3 * frames > MAX_FRAME_BYTES) throw new Error(`${challengeId}: ${frames} frames of ${width}x${height} are too much`);
+  return { width, height, frames, gradedFrames, channelTolerance, maxDifferentRatio };
 }
 
 function readAssetNames(challengeId: string, names: string[]): string[] {

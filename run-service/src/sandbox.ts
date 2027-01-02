@@ -25,8 +25,13 @@ export const TIMEOUT_EXIT_CODES = [124, 137];
 export type StepName = "shader" | "compile" | "run";
 export type Step = { name: StepName; durationMs: number; exitCode: number; log: string };
 
+/** What the Challenge expects the program to draw. */
+export type FrameSize = { width: number; height: number; count: number };
+/** PPM files by frame, and how many frames there were, which can be more or fewer than the Challenge expects. */
+export type Frames = { files: (Buffer | null)[]; drawn: number };
+
 export type SandboxResult =
-  | { outcome: "finished"; steps: Step[]; outOfMemory: boolean; frame: Buffer | null; validationReport: string | null; calls: VulkanCall[] | null }
+  | { outcome: "finished"; steps: Step[]; outOfMemory: boolean; frames: Frames; validationReport: string | null; calls: VulkanCall[] | null }
   | { outcome: "timeout" | "out_of_memory" }
   | { outcome: "system_error"; reason: string };
 
@@ -36,7 +41,7 @@ type ContainerResult =
   | { outcome: "timeout" | "out_of_memory" }
   | { outcome: "system_error"; reason: string };
 
-const containerArgs = (name: string, mode: ContainerMode) => [
+const containerArgs = (name: string, mode: ContainerMode, expected: FrameSize | null) => [
   "run", "--rm", "--interactive", "--name", name, "--label", LABEL, "--pull", "never", "--log-driver", "none",
   "--network", "none", "--read-only", "--user", "10001:10001",
   "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
@@ -44,27 +49,30 @@ const containerArgs = (name: string, mode: ContainerMode) => [
   "--tmpfs", "/work:rw,exec,nosuid,size=256m,mode=1777",
   // Separate, so filling /work cannot lose the report.
   "--tmpfs", "/work/out:rw,nosuid,noexec,size=32m,mode=1777",
+  ...(expected ? ["--env", `LGBG_FRAMES=${expected.width} ${expected.height} ${expected.count}`] : []),
   IMAGE, mode,
 ];
 
-export async function runInSandbox(files: { name: string; source: string | Buffer }[], signal: AbortSignal): Promise<SandboxResult> {
+export async function runInSandbox(
+  files: { name: string; source: string | Buffer }[], expected: FrameSize | null, signal: AbortSignal,
+): Promise<SandboxResult> {
   const deadline = Date.now() + TOTAL_LIMIT_MS;
   const sources = pack();
   for (const file of files) sources.entry({ name: file.name }, file.source);
   sources.finalize();
-  const program = await runContainer("program", await buffer(sources), deadline, signal);
+  const program = await runContainer("program", null, await buffer(sources), deadline, signal);
   if (program.outcome !== "finished") return program;
 
   const steps = readSteps(program.output);
   const last = steps.at(-1);
   if (!last) return { outcome: "system_error", reason: "the container reported no steps" };
   const result = {
-    outcome: "finished" as const, steps, outOfMemory: ranOutOfMemory(program.output), frame: null, validationReport: null, calls: null,
+    outcome: "finished" as const, steps, outOfMemory: ranOutOfMemory(program.output), frames: { files: [], drawn: 0 }, validationReport: null, calls: null,
   };
   const recording = program.output.get("recording.gfxr");
   if (result.outOfMemory || last.name !== "run" || TIMEOUT_EXIT_CODES.includes(last.exitCode) || !recording) return result;
 
-  const replay = await runContainer("replay", recording, deadline, signal);
+  const replay = await runContainer("replay", expected, recording, deadline, signal);
   if (replay.outcome !== "finished") return replay;
   if (ranOutOfMemory(replay.output)) return { ...result, outOfMemory: true };
   const replayStep = readSteps(replay.output)[0];
@@ -74,7 +82,7 @@ export async function runInSandbox(files: { name: string; source: string | Buffe
   if (replayStep.exitCode !== 0 && last.exitCode === 0) console.error("Replay failed:", replayStep.exitCode, replayStep.log);
   return {
     ...result,
-    frame: replayStep.exitCode === 0 ? (replay.output.get("frame.ppm") ?? null) : null,
+    frames: replayStep.exitCode === 0 ? readFrames(replay.output, expected?.count ?? 0) : result.frames,
     validationReport: readValidationReport(replay.output),
     calls: replay.output.has("calls.jsonl") ? readCalls(text(replay.output, "calls.jsonl")) : null,
   };
@@ -96,9 +104,11 @@ export async function removeContainers(): Promise<void> {
   if (ids.length > 0) await docker("docker", ["rm", "--force", ...ids]).catch((error) => console.error(error.message));
 }
 
-async function runContainer(mode: ContainerMode, input: Buffer, deadline: number, signal: AbortSignal): Promise<ContainerResult> {
+async function runContainer(
+  mode: ContainerMode, expected: FrameSize | null, input: Buffer, deadline: number, signal: AbortSignal,
+): Promise<ContainerResult> {
   const name = `lgbg-run-${randomUUID()}`;
-  const docker = spawn("docker", containerArgs(name, mode));
+  const docker = spawn("docker", containerArgs(name, mode, expected));
 
   let stopReason: "timeout" | "output_too_large" | "cancelled" | null = null;
   let killTimer: NodeJS.Timeout | undefined;
@@ -170,6 +180,11 @@ const readSteps = (output: Map<string, Buffer>): Step[] =>
     const log = text(output, `${name}.log`).slice(0, MAX_LOG_CHARS);
     return { name: name as StepName, durationMs: Number(durationMs), exitCode: Number(exitCode), log };
   });
+
+const readFrames = (output: Map<string, Buffer>, count: number): Frames => ({
+  files: Array.from({ length: count }, (_, index) => output.get(`frame${index}.ppm`) ?? null),
+  drawn: Number(text(output, "frames.txt")),
+});
 
 /** There is one report per Vulkan instance. */
 function readValidationReport(output: Map<string, Buffer>): string | null {

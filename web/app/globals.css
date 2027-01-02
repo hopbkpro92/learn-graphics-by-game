@@ -254,8 +254,15 @@ button:disabled { background: var(--muted); cursor: progress; }
 .criteria .not-passed strong { color: var(--error); }
 .images { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
 .images figure { margin: 0; }
-.images img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.images .frame { overflow: hidden; border: 1px solid var(--line); }
+.images img { display: block; width: 100%; height: auto; }
 .images figcaption { color: var(--muted); font-size: 0.875rem; }
+.player { display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem; }
+.player button { min-width: 6rem; padding: 0.375rem 1rem; }
+.player input { flex: 1; min-width: 0; accent-color: var(--action); }
+.player output { min-width: 5rem; font-variant-numeric: tabular-nums; }
+.wrong-frames { margin: 1rem 0 0; }
+.wrong-frames button { min-width: 0; margin-right: 0.75rem; padding: 0; background: none; color: var(--error); text-decoration: underline; }
 .details pre {
   max-height: 16rem;
   overflow: auto;
@@ -269,7 +276,7 @@ button:disabled { background: var(--muted); cursor: progress; }
 /* On a narrow screen the strip moves to the left edge and every label goes to its right. */
 @media (max-width: 44rem) {
   .home { text-align: left; }
-  .home > p { margin: 0; }
+  .home section > p { margin: 0; }
   .path { --gap: 4.5rem; --size: 4rem; --step: 6.5rem; --left: 2.5rem; margin-top: 3.5rem; }
   .strip { left: var(--left); }
   .path li > a, .path .left > a { right: auto; left: calc(var(--left) - var(--size) / 2); max-width: none; width: calc(100% - var(--left) + var(--size) / 2); flex-direction: row; text-align: left; }

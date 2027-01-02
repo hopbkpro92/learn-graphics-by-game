@@ -1,5 +1,5 @@
 // The Run service contract, with the real container, compiler, lavapipe and validation layers.
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { assemble, listLessons, loadChallenge } from "../../packages/content/src/index.ts";
 import { solutionRegions, starterRegions } from "./challenges.ts";
 import { logOf, run, RUNS_URL, runTriangle } from "./runs.ts";
@@ -21,7 +21,7 @@ for (const { slug: id } of await listLessons("vi")) {
     const result = await run(request, id, await solutionRegions(id));
     expect(result).toMatchObject({ status: "passed", validationErrors: [] });
     expect(result.criteria).toEqual(
-      [...(challenge.image ? ["image"] : []), "validation", ...challenge.checks.map((check) => `check:${check.id}`)]
+      [...(challenge.image ? ["image"] : []), ...((challenge.image?.frames ?? 1) > 1 ? ["frames"] : []), "validation", ...challenge.checks.map((check) => `check:${check.id}`)]
         .map((criterion) => ({ id: criterion, passed: true })),
     );
     if (challenge.image) expect(Buffer.from(result.image, "base64").subarray(1, 4).toString()).toBe("PNG");
@@ -204,6 +204,50 @@ test.describe("what a Challenge gives the program", () => {
       const data = { challengeId: "upload", learner: "someone", regions: { "first-write": "", "second-write": "", [name]: "" } };
       expect((await request.post(RUNS_URL, { data })).status()).toBe(400);
     }
+  });
+});
+
+test.describe("a Challenge with several frames", () => {
+  const COUNT = (count: number) => `static const uint32_t FRAMES = ${count};`;
+  const runFrames = async (request: APIRequestContext, changes: Record<string, string>) =>
+    run(request, "frames", { ...(await solutionRegions("frames")), ...changes });
+  const sizeOf = (image: string) => {
+    const png = Buffer.from(image, "base64");
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+
+  test("returns every frame, and nothing extra for a single one", async ({ request }) => {
+    const result = await runFrames(request, {});
+    expect(result.frames).toEqual({ drawn: 12, expected: 12, wrong: [] });
+    expect(sizeOf(result.image)).toEqual([128, 12 * 128]);
+    const single = await runTriangle(request, {});
+    expect(single.frames).toBeNull();
+  });
+
+  test("one wrong frame in the middle fails, and is named", async ({ request }) => {
+    const result = await runFrames(request, { window: "uint32_t at = frame == 5 ? 0 : frame * 10;" });
+    expect(result.status).toBe("failed");
+    expect(result.frames.wrong).toEqual([5]);
+    expect(result.criteria).toEqual([{ id: "image", passed: false }, { id: "frames", passed: true }, VALIDATION_PASSED]);
+  });
+
+  test("a frame that is not graded may differ", async ({ request }) => {
+    const result = await runFrames(request, { window: "uint32_t at = frame == 2 ? 0 : frame * 10;" });
+    expect(result.status).toBe("passed");
+  });
+
+  test("too few frames fail, and those that are there are not called wrong", async ({ request }) => {
+    const result = await runFrames(request, { count: COUNT(5) });
+    expect(result.status).toBe("failed");
+    expect(result.frames).toEqual({ drawn: 5, expected: 12, wrong: [] });
+    expect(result.criteria).toContainEqual({ id: "frames", passed: false });
+  });
+
+  test("far too many frames fail without filling anything up", async ({ request }) => {
+    const result = await runFrames(request, { count: COUNT(1500), window: "uint32_t at = frame % 12 * 10;" });
+    expect(result.status).toBe("failed");
+    expect(result.frames).toEqual({ drawn: 1500, expected: 12, wrong: [] });
+    expect(result.criteria).toContainEqual(VALIDATION_PASSED);
   });
 });
 

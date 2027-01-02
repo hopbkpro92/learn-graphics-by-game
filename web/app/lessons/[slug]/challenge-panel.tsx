@@ -8,12 +8,14 @@ import type { Progress } from "../../../server/progress.ts";
 import { useLogin } from "../../login";
 import { MESSAGES, type Messages } from "../../messages";
 import { CodeEditor, isEditable, showLine, type Place } from "./code-editor";
+import { Images, type SampleImage } from "./images";
 import { useSavedCode } from "./use-saved-code";
 
 // What the Run service returns; see run-service/src/grade.ts.
 type RunResult = {
   status: keyof Messages["status"];
   image: string | null;
+  frames: { drawn: number; expected: number; wrong: number[] } | null;
   steps: { name: string; log: string }[];
   validationErrors: { id: string | null; message: string }[];
   diagnostics: { file: string; line: number; column: number; message: string }[];
@@ -38,7 +40,7 @@ const regionsOf = (files: StarterFile[]) =>
   Object.fromEntries(files.flatMap((file) => file.segments.flatMap((s) => (s.kind === "region" ? [[s.id, s.text]] : []))));
 
 const SYSTEM_ERROR: RunResult = {
-  status: "system_error", image: null, steps: [], validationErrors: [], diagnostics: [], criteria: [],
+  status: "system_error", image: null, frames: null, steps: [], validationErrors: [], diagnostics: [], criteria: [],
 };
 
 type ChallengePanelProps = {
@@ -50,7 +52,6 @@ type ChallengePanelProps = {
   checkTitles: Record<string, string>;
   passedNote: string | null;
 };
-type SampleImage = { src: string; width: number; height: number };
 
 export function ChallengePanel({ locale, challengeId, files, sampleImage, checkTitles, passedNote }: ChallengePanelProps) {
   const t = MESSAGES[locale];
@@ -141,7 +142,7 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
           <ResetButton t={t} disabled={!code.isChanged} onReset={() => { setEdited(true); code.reset(); }} />
         </div>
         <div aria-live="polite">{notice && <p className="notice">{notice}</p>}{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}{passedNote && result?.status === "passed" && <p className="passed-note">{passedNote}</p>}</div>
-        {sampleImage && <Images t={t} actual={result?.image ?? null} sample={sampleImage} />}
+        {sampleImage && <Images t={t} actual={result?.image ?? null} wrong={result?.frames?.wrong ?? []} sample={sampleImage} />}
         {result && <Details t={t} result={result} onShow={show} />}
       </div>
     </section>
@@ -183,26 +184,9 @@ function Verdict({ t, result, checkTitles }: { t: Messages; result: RunResult; c
           ))}
         </ul>
       )}
+      {result.frames && result.frames.drawn !== result.frames.expected && <p>{t.frameCount(result.frames.drawn, result.frames.expected)}</p>}
       {notValidated && <p>{t.notValidated}</p>}
     </>
-  );
-}
-
-function Images({ t, actual, sample }: { t: Messages; actual: string | null; sample: SampleImage }) {
-  const size = { width: sample.width, height: sample.height };
-  return (
-    <div className="images">
-      {actual && (
-        <figure>
-          <img src={`data:image/png;base64,${actual}`} alt={t.resultImage} {...size} />
-          <figcaption aria-hidden="true">{t.result}</figcaption>
-        </figure>
-      )}
-      <figure>
-        <img src={sample.src} alt={t.sampleImage} {...size} />
-        <figcaption aria-hidden="true">{t.sampleImage}</figcaption>
-      </figure>
-    </div>
   );
 }
 

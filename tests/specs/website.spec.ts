@@ -146,3 +146,43 @@ test.describe("a Run that was stopped says why", () => {
     await expect(page.getByText(/không phải do code của bạn/)).toBeVisible();
   });
 });
+
+test.describe("several frames", () => {
+  const sample = (page: Page) => page.getByAltText("Ảnh mẫu");
+  const slider = (page: Page) => page.getByRole("slider", { name: "Frame" });
+  const shownPart = (page: Page, alt: string) => page.getByAltText(alt).evaluate((image) => image.style.transform);
+
+  test("play, pause, and show the same one on both sides", async ({ page }) => {
+    await logInAsNewLearner(page);
+    await page.goto("/lessons/frames");
+    await expect(slider(page)).not.toHaveValue("0"); // It plays by itself.
+    await page.getByLabel("Vùng được sửa: count").fill("static const uint32_t FRAMES = 11;");
+    await page.getByLabel("Vùng được sửa: window").fill("uint32_t at = frame == 4 || frame == 5 ? 0 : frame * 10;");
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(page.getByText("Chương trình vẽ 11 frame, Challenge cần 12 frame.")).toBeVisible();
+    await page.getByRole("button", { name: "Frame 4-5" }).click(); // Goes there and stops.
+    await expect(slider(page)).toHaveValue("4");
+    await expect(page.getByRole("button", { name: "Phát" })).toBeVisible();
+    expect(await shownPart(page, "Ảnh kết quả của Run")).toBe(await shownPart(page, "Ảnh mẫu"));
+    await slider(page).press("ArrowRight");
+    await expect(slider(page)).toHaveValue("5");
+    await page.getByRole("button", { name: "Phát" }).click();
+    await expect(slider(page)).not.toHaveValue("5");
+  });
+
+  test("wait for the Learner who prefers less motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/lessons/frames");
+    await expect(sample(page)).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(slider(page)).toHaveValue("0");
+    await page.getByRole("button", { name: "Phát" }).click();
+    await expect(slider(page)).not.toHaveValue("0");
+  });
+
+  test("a single image has no player", async ({ page }) => {
+    await page.goto("/lessons/triangle");
+    await expect(sample(page)).toBeVisible();
+    await expect(slider(page)).toHaveCount(0);
+  });
+});

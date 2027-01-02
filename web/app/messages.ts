@@ -62,6 +62,7 @@ const vi = {
   } as { [status: string]: string | undefined },
   criterion: {
     image: "Ảnh khớp ảnh mẫu",
+    frames: "Vẽ đúng số frame",
     validation: "Không có lỗi validation",
     exit: "Chương trình kết thúc bình thường",
   } as { [id: string]: string | undefined },
@@ -77,6 +78,11 @@ const vi = {
   result: "Kết quả",
   resultImage: "Ảnh kết quả của Run",
   sampleImage: "Ảnh mẫu",
+  wrongFrames: "Frame khác ảnh mẫu:",
+  frameRange: (first: number, last: number) => (first === last ? `Frame ${first}` : `Frame ${first}-${last}`),
+  frameCount: (drawn: number, expected: number) => `Chương trình vẽ ${drawn} frame, Challenge cần ${expected} frame.`,
+  play: "Phát",
+  pause: "Dừng",
   codeErrors: "Lỗi trong code",
   validationErrors: "Lỗi validation",
   log: {
@@ -149,6 +155,7 @@ const en: Messages = {
   },
   criterion: {
     image: "The image matches the sample image",
+    frames: "The right number of frames is drawn",
     validation: "No validation errors",
     exit: "The program ends normally",
   },
@@ -164,6 +171,11 @@ const en: Messages = {
   result: "Result",
   resultImage: "Image from the Run",
   sampleImage: "Sample image",
+  wrongFrames: "Frames that differ from the sample:",
+  frameRange: (first, last) => (first === last ? `Frame ${first}` : `Frames ${first}-${last}`),
+  frameCount: (drawn, expected) => `The program draws ${drawn} ${drawn === 1 ? "frame" : "frames"}. The Challenge needs ${expected}.`,
+  play: "Play",
+  pause: "Pause",
   codeErrors: "Errors in the code",
   validationErrors: "Validation errors",
   log: {
