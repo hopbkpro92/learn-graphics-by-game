@@ -33,13 +33,15 @@ A screen reads a new image at a fixed rhythm, for example 60 times per second. T
 
 ## When the window changes its size
 
-A swapchain has a fixed size. When the window is resized, acquiring or presenting returns `VK_ERROR_OUT_OF_DATE_KHR`, and you have to create a new swapchain. `VK_SUBOPTIMAL_KHR` means that it still works, but should be created again. The surface here never changes its size, so the Challenge leaves this out.
+A swapchain has a fixed size. When the window is resized, acquiring or presenting usually returns `VK_ERROR_OUT_OF_DATE_KHR`, and you have to create a new swapchain. `VK_SUBOPTIMAL_KHR` means that it still works, but should be created again. Not every computer reports it, so games also compare the size of the window with the swapchain themselves.
+
+The surface here never changes its size, so the Challenge leaves this out.
 
 <OpenGLComparison>
 
 In OpenGL, all four steps are in one call such as `glfwSwapBuffers`, and `glfwSwapInterval` chooses whether to wait for the screen.
 
-In Vulkan you see each image and each wait, and you decide how many images there are.
+In Vulkan you see each image and each wait, and you choose how many images you need at least.
 
 </OpenGLComparison>
 

@@ -34,7 +34,7 @@ Shaders have their own rules about where each field of a uniform buffer is. `mat
 
 OpenGL has uniform buffers too: you call `glBindBufferBase` with the number of the binding, and the shader sees that buffer.
 
-Vulkan groups bindings into sets. Binding one set changes several resources at once, and the driver has checked them in advance.
+Vulkan groups bindings into sets. You fill in a set in advance. While drawing, one bind command then changes several resources at once.
 
 </OpenGLComparison>
 

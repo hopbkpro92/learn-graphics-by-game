@@ -76,8 +76,8 @@
         "text": { "vi": "Vì fence của frame không cho biết present đã dùng xong semaphore chưa", "en": "Because the fence of a frame does not tell whether presenting has finished with the semaphore" },
         "correct": true,
         "explanation": {
-          "vi": "Nhưng khi image được acquire lại, lần present trước của nó chắc chắn đã xong.",
-          "en": "But when an image is acquired again, its last present has certainly finished."
+          "vi": "Nhưng khi bạn nhận lại đúng image đó và đã chờ `imageAvailable`, lần present trước của nó chắc chắn đã xong.",
+          "en": "But once you get the same image again and have waited for `imageAvailable`, its last present has certainly finished."
         }
       },
       {

@@ -6,7 +6,7 @@ In each frame, the CPU prepares data and records commands, and then the GPU rend
 
 If the CPU needs 6 ms and the GPU 10 ms, each frame takes 16 ms. But the CPU can record the next frame while the GPU renders the last one. Then each frame takes only 10 ms.
 
-The number of frames being worked on at the same time is called **frames in flight**. Most games use 2.
+The number of frames being worked on at the same time is called **frames in flight**. 2 is a common choice.
 
 <FramesInFlightSimulation />
 
@@ -14,13 +14,15 @@ The number of frames being worked on at the same time is called **frames in flig
 
 While the CPU prepares frame 1, the GPU may still be reading the uniform buffer of frame 0. If you overwrite it, the camera of frame 0 changes halfway through.
 
-So everything that is **written in each frame** needs one copy for each frame in flight:
+So everything that **the CPU writes in each frame** needs one copy for each frame in flight:
 
 | One per frame | Shared |
 |---|---|
 | Command buffer, fence | Pipeline and layout |
 | Uniform buffer and its descriptor set | Vertex buffer and index buffer |
 | Color image and depth buffer | Texture and sampler |
+
+Only the GPU writes the color image and the depth buffer, so the frames could also share them, with a barrier in between. Many programs have just one depth buffer. Here each frame has its own images, to keep it simple.
 
 In the code they are in the struct `Frame`. The images take turns with `frames[0]`, `frames[1]`, `frames[0]`, …
 

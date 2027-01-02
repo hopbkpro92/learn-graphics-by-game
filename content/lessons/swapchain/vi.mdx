@@ -33,13 +33,15 @@ Màn hình đọc ảnh mới theo nhịp cố định, ví dụ 60 lần mỗi 
 
 ## Khi cửa sổ đổi kích thước
 
-Một swapchain có kích thước cố định. Khi cửa sổ đổi kích thước, acquire hoặc present trả về `VK_ERROR_OUT_OF_DATE_KHR`, và bạn phải tạo swapchain mới. `VK_SUBOPTIMAL_KHR` nghĩa là vẫn dùng được nhưng nên tạo lại. Surface ở đây không bao giờ đổi kích thước, nên Challenge bỏ qua phần này.
+Một swapchain có kích thước cố định. Khi cửa sổ đổi kích thước, acquire hoặc present thường trả về `VK_ERROR_OUT_OF_DATE_KHR`, và bạn phải tạo swapchain mới. `VK_SUBOPTIMAL_KHR` nghĩa là vẫn dùng được nhưng nên tạo lại. Không phải máy nào cũng báo, nên game còn tự so sánh kích thước cửa sổ với swapchain.
+
+Surface ở đây không bao giờ đổi kích thước, nên Challenge bỏ qua phần này.
 
 <OpenGLComparison>
 
 Trong OpenGL, cả bốn bước nằm trong một lệnh như `glfwSwapBuffers`, và `glfwSwapInterval` chọn có chờ màn hình hay không.
 
-Trong Vulkan, bạn thấy từng image, từng lần chờ, và tự quyết định có bao nhiêu image.
+Trong Vulkan, bạn thấy từng image, từng lần chờ, và tự chọn cần ít nhất bao nhiêu image.
 
 </OpenGLComparison>
 

@@ -20,6 +20,8 @@ On the near floor, one pixel covers about one texel (a pixel of the texture). Fa
 
 Each mip level has **its own layout**. In the blit from level 0 to level 1, level 0 is `TRANSFER_SRC` while level 1 is `TRANSFER_DST`. `helpers.h` has the function `changeLayout` for exactly one level. It is the barrier of Lesson 5, and picks the stages and accesses from the layouts.
 
+This Lesson simplifies one thing: the picture is read as `UNORM`, so the GPU blends the numbers in the file as they are. Those numbers are not proportional to the amount of light, so blended colors come out a little too dark. Games usually use an `SRGB` format for color textures, and the GPU then converts to light before blending.
+
 ## The sampler
 
 An image only holds data. A **sampler** says how to read it:
@@ -37,7 +39,7 @@ The shader gets both through one descriptor of the type `COMBINED_IMAGE_SAMPLER`
 
 In OpenGL, `glGenerateMipmap` makes all levels in one call, and the driver takes care of the layouts.
 
-Vulkan has no such command. Games usually make the mipmaps when they are built and store them in the texture file, so at run time they only have to be copied.
+Vulkan has no such command. Games usually make the mipmaps when they are built and store them in the texture file, so at run time they only have to be copied. Blitting with the `LINEAR` filter is also not sure to work for every format. For `R8G8B8A8_UNORM`, used here, it always does.
 
 </OpenGLComparison>
 
