@@ -82,6 +82,9 @@ const MISTAKES: Mistake[] = [
   { lesson: "matrices", name: "pushed for a stage that does not read it", region: "push", change: replace("VERTEX", "FRAGMENT"), failed: ["image", "validation", "check:push"], validation: "VUID-vkCmdPushConstants-offset-01796" },
   { lesson: "depth-buffer", name: "depth cleared to the closest value", region: "attachment", change: replace("depth = 1.0f", "depth = 0.0f"), failed: ["image"] },
   { lesson: "depth-buffer", name: "depth tested but never written", region: "state", change: without("depthWriteEnable"), failed: ["image", "check:depth-test"] },
+  { lesson: "descriptors", name: "a set that is never bound", region: "bind", change: () => "", failed: ["image", "validation", "check:bind"], validation: "VUID-vkCmdDrawIndexed-None-08600" },
+  { lesson: "descriptors", name: "a set that points nowhere", region: "scene-set", change: without("vkUpdateDescriptorSets"), failed: ["image", "validation", "check:update"], validation: "VUID-vkCmdDrawIndexed-None-08114" },
+  { lesson: "descriptors", name: "the wrong kind of descriptor, with the right image", region: "scene-set", change: replace("TYPE_UNIFORM_BUFFER", "TYPE_STORAGE_BUFFER"), failed: ["validation", "check:update"], validation: "VUID-VkWriteDescriptorSet-descriptorType-00319" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {

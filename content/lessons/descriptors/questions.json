@@ -1,0 +1,98 @@
+[
+  {
+    "text": {
+      "vi": "Camera di chuyển. Bạn ghi ma trận mới vào uniform buffer, trước khi submit frame tiếp theo. Có cần gọi lại `vkUpdateDescriptorSets` không?",
+      "en": "The camera moves. You write the new matrix into the uniform buffer before submitting the next frame. Do you have to call `vkUpdateDescriptorSets` again?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Có, vì dữ liệu đã thay đổi", "en": "Yes, because the data has changed" },
+        "explanation": {
+          "vi": "Set không chứa dữ liệu. Nó chỉ cho biết dữ liệu nằm ở đâu.",
+          "en": "The set does not contain the data. It only says where the data is."
+        }
+      },
+      {
+        "text": { "vi": "Không, vì set vẫn trỏ tới đúng buffer đó", "en": "No, because the set still points to that buffer" },
+        "correct": true,
+        "explanation": {
+          "vi": "Shader đọc buffer khi nó chạy, nên thấy ma trận mới.",
+          "en": "The shader reads the buffer when it runs, so it sees the new matrix."
+        }
+      },
+      {
+        "text": { "vi": "Phải tạo lại pipeline", "en": "You need a new pipeline" },
+        "explanation": {
+          "vi": "Pipeline chỉ biết layout: loại dữ liệu ở mỗi binding. Điều đó không đổi.",
+          "en": "The pipeline only knows the layout: what kind of data is at each binding. That has not changed."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Một cảnh có một camera và 500 vật. Cách nào hợp lý nhất?",
+      "en": "A scene has one camera and 500 objects. What makes the most sense?"
+    },
+    "choices": [
+      {
+        "text": {
+          "vi": "Camera trong uniform buffer, ma trận model bằng push constant trước mỗi lệnh vẽ",
+          "en": "The camera in a uniform buffer, the model matrix in a push constant before each draw"
+        },
+        "correct": true,
+        "explanation": {
+          "vi": "Bind set một lần, rồi chỉ gửi 64 byte cho mỗi vật.",
+          "en": "You bind the set once, and then send only 64 bytes per object."
+        }
+      },
+      {
+        "text": { "vi": "500 pipeline, mỗi vật một cái", "en": "500 pipelines, one for each object" },
+        "explanation": {
+          "vi": "Pipeline không chứa ma trận. Các vật vẽ cùng một cách dùng chung một pipeline.",
+          "en": "A pipeline holds no matrices. Objects that are drawn the same way share one."
+        }
+      },
+      {
+        "text": {
+          "vi": "Ghi đè uniform buffer giữa các lệnh vẽ trong cùng một command buffer",
+          "en": "Overwrite the uniform buffer between the draws of one command buffer"
+        },
+        "explanation": {
+          "vi": "Các lệnh chạy sau khi submit, lúc mọi lần ghi của CPU đã xong. Cả 500 vật sẽ dùng giá trị cuối cùng.",
+          "en": "The commands run after you submit, when all the CPU's writes are done. All 500 objects would use the last value."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Set layout ghi binding 0 là `UNIFORM_BUFFER`, nhưng bạn ghi vào set bằng kiểu `STORAGE_BUFFER`. Điều gì đúng?",
+      "en": "The set layout says binding 0 is a `UNIFORM_BUFFER`, but you write to the set with the type `STORAGE_BUFFER`. What is true?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Đó là lỗi validation, dù ảnh có thể vẫn đúng", "en": "It is a validation error, even if the image may still be right" },
+        "correct": true,
+        "explanation": {
+          "vi": "Trên server này ảnh vẫn đúng. Trên GPU khác thì không có gì đảm bảo.",
+          "en": "On this server the image is still right. On another GPU nothing is guaranteed."
+        }
+      },
+      {
+        "text": { "vi": "Vulkan tự đổi kiểu", "en": "Vulkan converts the type" },
+        "explanation": {
+          "vi": "Vulkan tin lời bạn và không đổi gì cả. Chỉ validation layers mới kiểm tra.",
+          "en": "Vulkan trusts you and converts nothing. Only the validation layers check."
+        }
+      },
+      {
+        "text": { "vi": "Không sao, vì cả hai đều là buffer", "en": "It is fine, because both are buffers" },
+        "explanation": {
+          "vi": "GPU có thể đọc hai loại này theo cách khác nhau, nên kiểu phải khớp với layout.",
+          "en": "A GPU may read the two kinds in different ways, so the type has to match the layout."
+        }
+      }
+    ]
+  }
+]

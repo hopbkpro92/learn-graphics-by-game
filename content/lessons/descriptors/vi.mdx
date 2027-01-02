@@ -1,0 +1,50 @@
+Push constant nhanh nhưng nhỏ. Dữ liệu dùng chung cho cả khung cảnh, như camera, thường nằm trong một **uniform buffer**. Shader tìm đến buffer đó qua **descriptor**. Texture ở Lesson sau cũng đi con đường này.
+
+## Chia dữ liệu theo tần suất thay đổi
+
+Lesson 11 gộp cả ba ma trận thành một. Giờ ta tách chúng ra:
+
+| Dữ liệu | Thay đổi khi nào | Gửi bằng |
+|---|---|---|
+| `viewProjection`: camera | Một lần mỗi frame, chung cho mọi vật | Uniform buffer |
+| `model`: vật nằm ở đâu | Ở mỗi vật | Push constant |
+
+Một cảnh có 1.000 vật thì camera chỉ được ghi một lần, thay vì nhân vào 1.000 ma trận.
+
+Uniform buffer được tạo bằng `createBuffer` như mọi buffer khác, với `VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT`. CPU ghi vào nó thường xuyên, nên để nó trong bộ nhớ `HOST_VISIBLE` là hợp lý.
+
+## Shader không nhận con trỏ
+
+Trong C++, bạn đưa con trỏ cho hàm. Shader thì khai báo một chỗ có đánh số: <Slang>`[[vk::binding(0, 0)]]`, theo thứ tự binding, set</Slang><Glsl>`layout(set = 0, binding = 0)`</Glsl>. Bạn phải nối chỗ đó với một buffer thật. Việc này có bốn phần:
+
+1. **Descriptor set layout**: shader chờ gì. "Binding 0 là một uniform buffer, vertex shader đọc nó."
+2. **Descriptor pool**: nơi cấp phát các set.
+3. **Descriptor set**: câu trả lời thật. "Binding 0 là buffer này, từ byte 0, dài chừng này."
+4. **Bind**: trước khi vẽ, chọn set nào được dùng.
+
+Layout giống như khai báo một hàm với các tham số của nó. Descriptor set giống như một bộ giá trị đã điền sẵn cho các tham số đó.
+
+<DescriptorSimulation />
+
+## Cẩn thận với cách xếp dữ liệu
+
+Shader có quy tắc riêng về vị trí của từng trường trong uniform buffer. Ma trận `mat4` và `vec4` khớp với GLM, nên struct trong bài này không có vấn đề gì. Bẫy hay gặp nhất là `vec3`: trường sau nó có thể nằm ở chỗ khác với C++. Cách tránh đơn giản là dùng `vec4`.
+
+<OpenGLComparison>
+
+OpenGL cũng có uniform buffer: bạn gọi `glBindBufferBase` với số của binding, và shader thấy buffer đó.
+
+Vulkan gom các binding thành set. Bind một set là đổi nhiều tài nguyên cùng lúc, và driver đã kiểm tra chúng từ trước.
+
+</OpenGLComparison>
+
+## Tự kiểm tra
+
+<Questions />
+
+## Challenge: viết trọn một hàm
+
+Từ Lesson này, bạn tự viết cả một hàm. Set layout, pool và uniform buffer đã có sẵn trong `main`. Hãy hoàn thành hai chỗ trong `main.cpp`:
+
+1. **`createSceneSet`**: cấp phát một set từ `descriptorPool` bằng `vkAllocateDescriptorSets`. Rồi dùng `vkUpdateDescriptorSets` để binding 0 của nó trỏ tới toàn bộ buffer `scene`.
+2. **Bind**: gọi `vkCmdBindDescriptorSets` để `sceneSet` thành set 0.

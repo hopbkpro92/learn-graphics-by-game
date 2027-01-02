@@ -3,7 +3,8 @@
 // A small house on its way from its own coordinates to the image, with one corner followed in numbers.
 import type { Locale } from "@lgbg/content";
 import { useState } from "react";
-import { apply, divide, lookAt, perspective, rotateY, type Vec4 } from "./math3d";
+import { CORNERS, House, toPixel } from "./house";
+import { apply, divide, lookAt, multiply, perspective, rotateY } from "./math3d";
 import { Checkbox, Slider } from "./parts";
 import { CLEAR_COLOR, SIZE } from "./pipeline";
 import { SteppedSimulation } from "./stepped-simulation";
@@ -35,11 +36,7 @@ const TEXT = {
   },
 };
 
-// Four corners of the floor, four of the ceiling, and the two ends of the roof. A is a corner of the ceiling.
-const CORNERS: [number, number, number][] = [
-  [-1, -1, 1], [1, -1, 1], [1, -1, -1], [-1, -1, -1], [-1, 0.4, 1], [1, 0.4, 1], [1, 0.4, -1], [-1, 0.4, -1], [0, 1.3, 1], [0, 1.3, -1],
-];
-const EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7], [4, 8], [5, 8], [6, 9], [7, 9], [8, 9]];
+// The vertex whose numbers are shown, a corner of the ceiling.
 const A = 5;
 
 const show = (numbers: number[]) => numbers.map((value) => value.toFixed(2).replace("-0.00", "0.00")).join(", ");
@@ -53,26 +50,20 @@ export function MatrixSimulation({ locale }: { locale: Locale }) {
   const model = rotateY(angle);
   const view = lookAt([0, distance * 0.3, distance], [0, 0, 0]);
   const projection = perspective(fov, 0.1, 100, flip);
-  const stages = CORNERS.map((corner) => {
-    const world = apply(model, [...corner, 1] as Vec4);
-    const seen = apply(view, world);
-    const clip = apply(projection, seen);
-    const divided = divide(clip);
-    return { world, seen, clip, divided, pixel: [((divided[0] + 1) / 2) * SIZE, ((divided[1] + 1) / 2) * SIZE] };
-  });
-  const a = stages[A];
-  const values = [show(a.world.slice(0, 3)), show(a.seen.slice(0, 3)), `${show(a.clip.slice(0, 3))}, w = ${a.clip[3].toFixed(2)}`, show(a.divided), show(a.pixel)];
+  const world = apply(model, [...CORNERS[A], 1]);
+  const seen = apply(view, world);
+  const clip = apply(projection, seen);
+  const pixel = toPixel(clip);
+  const values = [show(world.slice(0, 3)), show(seen.slice(0, 3)), `${show(clip.slice(0, 3))}, w = ${clip[3].toFixed(2)}`, show(divide(clip)), show(pixel)];
   return (
     <SteppedSimulation locale={locale} title={t.title} steps={t.steps}>
       {(step) => (
         <>
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${t.picture}. ${t.corner}: ${values[4]}`}>
             <rect width={SIZE} height={SIZE} fill={CLEAR_COLOR} />
-            {EDGES.map(([from, to]) => (
-              <path key={`${from},${to}`} className="wire" d={`M${stages[from].pixel.join(" ")}L${stages[to].pixel.join(" ")}`} />
-            ))}
-            <circle cx={a.pixel[0]} cy={a.pixel[1]} r="0.75" fill="#c2410c" />
-            <text x={a.pixel[0]} y={a.pixel[1]}>A</text>
+            <House mvp={multiply(projection, multiply(view, model))} />
+            <circle cx={pixel[0]} cy={pixel[1]} r="0.75" fill="#c2410c" />
+            <text x={pixel[0]} y={pixel[1]}>A</text>
           </svg>
           <div className="data">
             <table>

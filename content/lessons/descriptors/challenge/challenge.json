@@ -1,0 +1,61 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 512,
+    "height": 512,
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "update",
+      "title": {
+        "vi": "Descriptor set trỏ tới uniform buffer, ở binding 0",
+        "en": "The descriptor set points to the uniform buffer, at binding 0"
+      },
+      "call": "vkUpdateDescriptorSets",
+      "args": {
+        "pDescriptorWrites": [
+          {
+            "dstBinding": 0,
+            "descriptorType": "VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bind",
+      "title": {
+        "vi": "Descriptor set được bind vào set 0",
+        "en": "The descriptor set is bound as set 0"
+      },
+      "call": "vkCmdBindDescriptorSets",
+      "args": {
+        "firstSet": 0
+      }
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Lỗi `vkCmdDrawIndexed-None-08600` nghĩa là chưa có set nào được bind khi vẽ. Lỗi `None-08114` nghĩa là set đã được bind, nhưng chưa ai ghi vào nó.",
+      "en": "The error `vkCmdDrawIndexed-None-08600` means that no set is bound when drawing. The error `None-08114` means that a set is bound, but nobody has written to it."
+    },
+    {
+      "vi": "`VkDescriptorSetAllocateInfo` cần pool, số lượng là 1, và địa chỉ của `setLayout`. `VkDescriptorBufferInfo` có ba giá trị: buffer, offset 0 và `sizeof(Scene)`. Mọi struct có tên trong chú thích của Starter Code.",
+      "en": "`VkDescriptorSetAllocateInfo` needs the pool, a count of 1, and the address of `setLayout`. `VkDescriptorBufferInfo` has three values: the buffer, the offset 0 and `sizeof(Scene)`. The comments in the Starter Code name the structs."
+    },
+    {
+      "vi": "`VkWriteDescriptorSet` cần `dstSet`, `dstBinding`, `descriptorCount` là 1, `descriptorType` giống trong set layout, và `pBufferInfo`. `vkCmdBindDescriptorSets` nhận `cmd`, `VK_PIPELINE_BIND_POINT_GRAPHICS`, `layout`, số của set đầu tiên, số lượng set, địa chỉ của `sceneSet`, rồi `0, nullptr`.",
+      "en": "`VkWriteDescriptorSet` needs `dstSet`, `dstBinding`, a `descriptorCount` of 1, the same `descriptorType` as in the set layout, and `pBufferInfo`. `vkCmdBindDescriptorSets` takes `cmd`, `VK_PIPELINE_BIND_POINT_GRAPHICS`, `layout`, the number of the first set, how many sets, the address of `sceneSet`, and then `0, nullptr`."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Layout nói shader chờ loại dữ liệu gì, set nói dữ liệu đó nằm ở đâu, và lệnh bind chọn set nào được dùng. Nhờ tách ra như vậy, bạn đổi sang camera khác chỉ bằng cách bind một set khác, không cần tạo lại pipeline. Set chỉ giữ địa chỉ của buffer. Khi bạn ghi dữ liệu mới vào buffer, set vẫn đúng.",
+    "en": "The layout says what kind of data the shader expects, the set says where that data is, and the bind command picks the set to use. Because they are separate, you can switch to another camera by binding another set, without a new pipeline. A set only holds the address of the buffer. When you write new data into the buffer, the set stays right."
+  }
+}
