@@ -39,11 +39,12 @@ Cần thêm Node.js 22 trở lên. Không cần `npm install` và không cần k
 npm test
 ```
 
-Lệnh này dựng một bản riêng của toàn bộ hệ thống, chạy ba nhóm test, rồi dọn sạch. Lần đầu phải tải image có sẵn trình duyệt, nặng vài GB.
+Lệnh này dựng một bản riêng của toàn bộ hệ thống, chạy bốn nhóm test, rồi dọn sạch. Lần đầu phải tải image có sẵn trình duyệt, nặng vài GB.
 
 - `run-service`: gọi thẳng Run service, với compiler, lavapipe và validation layers thật.
   Nhóm này gồm cả các chương trình cố giả kết quả hoặc phá server.
 - `browser`: mở trang web bằng Chromium thật.
+- `queue`: gửi nhiều Run cùng lúc vào một Run service có giới hạn nhỏ.
 - `cleanup`: chạy sau cùng, kiểm tra không còn container nào sót lại.
 
 Chạy riêng một nhóm: `npm test -- --project browser`.
@@ -63,6 +64,8 @@ Kiểm tra kiểu TypeScript: `npm ci`, rồi `npm run typecheck`.
 | `tests/` | Test và các Challenge chỉ dành cho test. |
 
 PostgreSQL lưu Learner và các phiên đăng nhập. Bảng được tạo và nâng cấp tự động khi web khởi động.
+
+Run service cho tối đa 2 Run chạy cùng lúc, các Run sau xếp hàng. Mỗi Learner chỉ có một Run tại một thời điểm và tối đa 10 Run mỗi phút. Ba con số này đổi được bằng các biến `MAX_*` trong `.env`.
 
 Run service giữ Docker socket, tức là có quyền rất lớn trên máy. Đừng cho service khác dùng chung socket này.
 

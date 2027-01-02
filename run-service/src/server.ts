@@ -1,13 +1,32 @@
 // The Run service contract. Only web calls it, over Compose's internal network.
-//   POST /runs { challengeId, regions: { [regionId]: code } } -> 200 RunResult | 4xx { error }
+//   POST /runs { challengeId, regions: { [regionId]: code }, learner } -> one JSON object per line, as it happens:
+//     { queued: place }   any number of times, 1 being next
+//     { started: true }   once
+//     { result: RunResult }   last
+//     or, when the Run is not accepted, 4xx/503 { error, retryAfterSeconds? }
+//     Closing the connection cancels the Run.
+//   `learner` is any text that is the same for the same person. This service does not know who that is.
 //   GET  /runs -> { containers }, the number of containers that exist right now
 //   GET  /health
 import { createServer, type IncomingMessage } from "node:http";
 import { assemble, loadChallenge, regionsOf, type Challenge } from "@lgbg/content";
 import { grade, withoutGrade } from "./grade.ts";
-import { countContainers, runInSandbox } from "./sandbox.ts";
+import { RunQueue, type Refusal } from "./queue.ts";
+import { countContainers, removeContainers, runInSandbox } from "./sandbox.ts";
 
 const MAX_BODY_BYTES = 256 * 1024;
+
+const limit = (name: string, fallback: number) => {
+  const value = Number(process.env[name] || fallback);
+  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a whole number above 0`);
+  return value;
+};
+const queue = new RunQueue({
+  concurrent: limit("MAX_CONCURRENT_RUNS", 2),
+  waiting: limit("MAX_WAITING_RUNS", 20),
+  perLearnerPerMinute: limit("MAX_RUNS_PER_MINUTE", 10),
+});
+const REFUSAL_STATUS: Record<Refusal["reason"], number> = { already_running: 409, too_many_runs: 429, queue_full: 503 };
 
 class RequestError extends Error {
   readonly status: number;
@@ -31,11 +50,12 @@ async function readRunRequest(request: IncomingMessage) {
   } catch {
     throw new RequestError(400, "Body must be JSON");
   }
-  const { challengeId, regions } = (body ?? {}) as Record<string, unknown>;
+  const { challengeId, regions, learner } = (body ?? {}) as Record<string, unknown>;
   if (typeof challengeId !== "string") throw new RequestError(400, "challengeId must be a string");
+  if (typeof learner !== "string" || !learner) throw new RequestError(400, "learner must be a string");
   const challenge = await loadChallenge(challengeId);
   if (!challenge) throw new RequestError(404, "Unknown Challenge");
-  return { challenge, regions: checkRegions(challenge, regions) };
+  return { challenge, learner, regions: checkRegions(challenge, regions) };
 }
 
 function checkRegions(challenge: Challenge, regions: unknown): Record<string, string> {
@@ -69,16 +89,48 @@ const server = createServer(async (request, response) => {
 
   const cancelled = new AbortController();
   response.on("close", () => cancelled.abort());
+  let accepted: Awaited<ReturnType<typeof readRunRequest>>;
   try {
-    const { challenge, regions } = await readRunRequest(request);
-    const run = await runInSandbox(assemble(challenge.files, regions), cancelled.signal);
-    reply(200, await grade(challenge, run));
+    accepted = await readRunRequest(request);
   } catch (error) {
     if (error instanceof RequestError) return reply(error.status, { error: error.message });
     console.error(error);
-    reply(200, withoutGrade("system_error"));
+    return reply(500, { error: "The Run could not be read" });
+  }
+  if (cancelled.signal.aborted) return;
+  const { challenge, regions, learner } = accepted;
+  const say = (line: object) => {
+    if (!response.headersSent) response.writeHead(200, { "content-type": "application/x-ndjson" });
+    response.write(`${JSON.stringify(line)}\n`);
+  };
+  const ticket = queue.enter(learner, (place) => say({ queued: place }));
+  if ("reason" in ticket) {
+    const { reason: error, ...details } = ticket;
+    return reply(REFUSAL_STATUS[error], { error, ...details });
+  }
+  const gaveUp = new Promise<void>((resolve) => cancelled.signal.addEventListener("abort", () => resolve()));
+  cancelled.signal.addEventListener("abort", ticket.cancel);
+  try {
+    await Promise.race([ticket.turn, gaveUp]);
+    if (cancelled.signal.aborted) return;
+    say({ started: true });
+    const run = await runInSandbox(assemble(challenge.files, regions), cancelled.signal);
+    say({ result: await grade(challenge, run) });
+  } catch (error) {
+    console.error(error);
+    say({ result: withoutGrade("system_error") });
+  } finally {
+    ticket.finish();
+    response.end();
   }
 });
 
+// Runs of a service that was stopped have nobody waiting for them, and nothing else would count them.
+await removeContainers();
 server.listen(Number(process.env.PORT ?? 4000), () => console.log("Run service is ready"));
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(0));
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    server.close();
+    removeContainers().finally(() => process.exit(0));
+  });
+}

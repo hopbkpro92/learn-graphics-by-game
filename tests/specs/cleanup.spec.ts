@@ -11,8 +11,8 @@ test("no container is left behind by any Run, or by one that is cancelled", asyn
   const regions = { ...(await solutionRegions("triangle")), start: "for (volatile int x = 0;; x = x + 1) {}" };
   const cancel = new AbortController();
   const response = fetch(RUNS_URL, {
-    method: "POST", body: JSON.stringify({ challengeId: "triangle", regions }), signal: cancel.signal,
-  }).catch((error) => error.name);
+    method: "POST", body: JSON.stringify({ challengeId: "triangle", regions, learner: "cancels" }), signal: cancel.signal,
+  }).then((response) => response.text()).catch((error) => error.name);
   await expect.poll(() => countContainers(request)).toBe(1);
   cancel.abort();
   expect(await response).toBe("AbortError");
