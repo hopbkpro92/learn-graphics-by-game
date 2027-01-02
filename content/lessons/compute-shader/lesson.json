@@ -1,0 +1,8 @@
+{
+  "number": 25,
+  "milestone": "d",
+  "title": {
+    "vi": "Compute shader đầu tiên",
+    "en": "The first compute shader"
+  }
+}

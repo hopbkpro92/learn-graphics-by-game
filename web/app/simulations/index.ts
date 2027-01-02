@@ -3,6 +3,7 @@ import type { Locale } from "@lgbg/content";
 import type { ComponentType } from "react";
 import { CameraSimulation } from "./camera";
 import { CommandBufferSimulation } from "./command-buffer";
+import { ComputeSimulation } from "./compute";
 import { DiffuseSimulation } from "./diffuse";
 import { DepthSimulation } from "./depth";
 import { DescriptorSimulation } from "./descriptor";
@@ -27,7 +28,7 @@ import { SwapchainSimulation } from "./swapchain";
 import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
-  CameraSimulation, CommandBufferSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
+  CameraSimulation, CommandBufferSimulation, ComputeSimulation, DiffuseSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
   ImageMemorySimulation, InstancingSimulation, MatrixSimulation, MipmapSimulation, ModelMeshSimulation, PipelineSimulation, PipelineStateSimulation, PresentModeSimulation, ShaderSimulation, ShadowMapSimulation, SoftShadowSimulation, SpecularSimulation, SrgbSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

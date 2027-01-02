@@ -1,0 +1,76 @@
+So far, the GPU has only drawn triangles. But it can also simply **calculate**. Games use this for particles, blur, and much more. In this Lesson it makes a glowing spot, without a single triangle. Later, every spark of your fire will have this shape.
+
+## A shader without a triangle
+
+A **compute shader** is a function that runs many times at once. It is not told about vertices or pixels, only its own number. What it does with that number is up to you. Here, every run calculates one pixel.
+
+Its pipeline is much smaller than a graphics pipeline: one shader and a layout. There is no blending, no depth, and no viewport.
+
+## Threads come in groups
+
+Each run of the shader is called a **thread**. Threads always start in groups, the **workgroups**. There are two sizes, and it is easy to mix them up:
+
+- The **shader** says how many threads one workgroup has. Here, it is 8 x 8.
+- The **program** says how many workgroups to start, with `vkCmdDispatch`.
+
+<ComputeSimulation />
+
+<Slang>
+
+```hlsl
+[shader("compute")]
+[numthreads(8, 8, 1)]
+void computeMain(uint3 pixel : SV_DispatchThreadID) { ... }
+```
+
+`SV_DispatchThreadID` is the number of the thread across all workgroups, so it is also the pixel.
+
+</Slang>
+
+<Glsl>
+
+```glsl
+layout(local_size_x = 8, local_size_y = 8) in;
+
+void main() { ... gl_GlobalInvocationID.xy ... }
+```
+
+`gl_GlobalInvocationID` is the number of the thread across all workgroups, so it is also the pixel.
+
+</Glsl>
+
+The third number is for work in three dimensions. For a picture, it stays 1.
+
+## An image that a shader may write
+
+A texture can only be read. To write, the shader needs a **storage image**. Three things change compared to a texture:
+
+- The image is created with `VK_IMAGE_USAGE_STORAGE_BIT`.
+- Its descriptor has the type `VK_DESCRIPTOR_TYPE_STORAGE_IMAGE`.
+- While the shader writes, the image is in the layout `VK_IMAGE_LAYOUT_GENERAL`.
+
+The barriers work as before. Only the stage is new: `VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT`. All of this is already in `helpers.h`.
+
+## On which queue?
+
+On the one you already have. If a computer can draw with Vulkan, it has a queue that can do both. Many GPUs also have a second queue, only for compute, which works **while** the other one draws. Large games use it to save time. You do not need it here.
+
+<OpenGLComparison>
+
+OpenGL has compute shaders since version 4.3. `glDispatchCompute` also takes the number of workgroups, and a storage image is bound with `glBindImageTexture`. After that, you need `glMemoryBarrier`, one of the few barriers you set yourself in OpenGL.
+
+</OpenGLComparison>
+
+## Check yourself
+
+<Questions />
+
+## Challenge: a glow without triangles
+
+The program first fills the picture with blue. Whatever stays blue, nobody has calculated.
+
+1. **`createComputePipeline`** in `main.cpp`: tell the pipeline its stage, its shader, and the name of the function, `computeMain`.
+2. **`vkCmdDispatch`** in `main.cpp`: start exactly as many workgroups as the picture needs.
+3. **`glow`** <Slang>in `shader.slang`</Slang><Glsl>in `shader.comp`</Glsl>: 1 in the middle, going down to 0 at a distance of 1, and squared.
+
+Press Run after each step.
