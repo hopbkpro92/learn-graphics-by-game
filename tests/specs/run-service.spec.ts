@@ -87,6 +87,7 @@ const MISTAKES: Mistake[] = [
   { lesson: "descriptors", name: "the wrong kind of descriptor, with the right image", region: "scene-set", change: replace("TYPE_UNIFORM_BUFFER", "TYPE_STORAGE_BUFFER"), failed: ["validation", "check:update"], validation: "VUID-VkWriteDescriptorSet-descriptorType-00319" },
   { lesson: "textures", name: "mipmaps the sampler may not use", region: "sampler", change: without("maxLod"), failed: ["image"] },
   { lesson: "textures", name: "the last mip level left as a destination", region: "mipmaps", change: without("texture.levels - 1"), failed: ["validation"], validation: "VUID-vkCmdDraw-None-09600" },
+  { lesson: "frames-in-flight", name: "resources reused without a wait", region: "draw-frame", change: without("vkWaitForFences"), failed: ["validation", "check:wait"], validation: "VUID-vkBeginCommandBuffer-commandBuffer-00049" },
 ];
 for (const { lesson, name, region, change, failed, validation, log, status = "failed" } of MISTAKES) {
   test(`${lesson}: ${name}`, async ({ request }) => {

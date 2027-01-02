@@ -5,6 +5,7 @@ import { CommandBufferSimulation } from "./command-buffer";
 import { DepthSimulation } from "./depth";
 import { DescriptorSimulation } from "./descriptor";
 import { DeviceSimulation } from "./device";
+import { FramesInFlightSimulation } from "./frames-in-flight";
 import { ImageLayoutSimulation } from "./image-layout";
 import { ImageMemorySimulation } from "./image-memory";
 import { MatrixSimulation } from "./matrix";
@@ -17,7 +18,7 @@ import { SwapchainSimulation } from "./swapchain";
 import { VertexBufferSimulation } from "./vertex-buffer";
 
 export const SIMULATIONS: Record<string, ComponentType<{ locale: Locale }>> = {
-  CommandBufferSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, ImageLayoutSimulation, ImageMemorySimulation,
-  MatrixSimulation, MipmapSimulation, PipelineSimulation, PipelineStateSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
+  CommandBufferSimulation, DepthSimulation, DescriptorSimulation, DeviceSimulation, FramesInFlightSimulation, ImageLayoutSimulation,
+  ImageMemorySimulation, MatrixSimulation, MipmapSimulation, PipelineSimulation, PipelineStateSimulation, ShaderSimulation, StagingSimulation, SwapchainSimulation,
   VertexBufferSimulation,
 };

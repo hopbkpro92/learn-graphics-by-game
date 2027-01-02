@@ -1,0 +1,57 @@
+{
+  "files": [
+    "main.cpp",
+    "helpers.h",
+    "shader.slang"
+  ],
+  "assets": [
+    "crate.png"
+  ],
+  "glsl": {},
+  "image": {
+    "width": 320,
+    "height": 320,
+    "frames": 30,
+    "gradedFrames": [0, 1, 7, 15, 22, 29],
+    "channelTolerance": 8,
+    "maxDifferentRatio": 0.001
+  },
+  "checks": [
+    {
+      "id": "wait",
+      "title": {
+        "vi": "CPU chờ fence trước khi dùng lại tài nguyên của một frame",
+        "en": "The CPU waits for a fence before it reuses a frame's resources"
+      },
+      "call": "vkWaitForFences",
+      "min": 30
+    },
+    {
+      "id": "reset",
+      "title": {
+        "vi": "Fence được reset trước khi dùng lại",
+        "en": "The fence is reset before it is used again"
+      },
+      "call": "vkResetFences",
+      "min": 30
+    }
+  ],
+  "hints": [
+    {
+      "vi": "Nếu Run quá thời gian, CPU đang chờ một fence mà không ai signal: hãy xem tham số cuối của `vkQueueSubmit2`. Nếu validation nói `is in use`, bạn đang dùng lại thứ mà GPU chưa xong, tức là thiếu một lần chờ.",
+      "en": "If the Run takes too long, the CPU is waiting for a fence that nobody signals: look at the last argument of `vkQueueSubmit2`. If validation says `is in use`, you are reusing something the GPU has not finished with, so a wait is missing."
+    },
+    {
+      "vi": "Thứ tự là: chờ, reset, ghi, record, submit. Lần chờ phải đứng trước `fill`, vì GPU có thể vẫn đang đọc uniform buffer đó. `vkWaitForFences` nhận số fence, địa chỉ của fence, `VK_TRUE`, và thời gian tối đa `UINT64_MAX`.",
+      "en": "The order is: wait, reset, write, record, submit. The wait has to come before `fill`, because the GPU may still be reading that uniform buffer. `vkWaitForFences` takes the number of fences, the address of the fence, `VK_TRUE`, and the longest time, `UINT64_MAX`."
+    },
+    {
+      "vi": "Để submit, bạn cần `VkCommandBufferSubmitInfo` với `commandBuffer` là `frame.cmd`, và `VkSubmitInfo2` trỏ tới nó bằng `commandBufferInfoCount` và `pCommandBufferInfos`. Truyền `frame.finished` làm tham số cuối của `vkQueueSubmit2`. Xem `submitAndWait` trong `helpers.h`, nhưng đừng chờ ở cuối.",
+      "en": "To submit, you need a `VkCommandBufferSubmitInfo` with `frame.cmd` as its `commandBuffer`, and a `VkSubmitInfo2` that points to it with `commandBufferInfoCount` and `pCommandBufferInfos`. Pass `frame.finished` as the last argument of `vkQueueSubmit2`. Look at `submitAndWait` in `helpers.h`, but leave out the wait at the end."
+    }
+  ],
+  "solutionNote": {
+    "vi": "Chờ ở đầu hàm thay vì ở cuối là điểm mấu chốt. CPU chỉ dừng khi nó sắp dùng lại tài nguyên mà GPU còn giữ, còn lại thì hai bên làm việc song song. Uniform buffer, command buffer, ảnh màu và depth có hai bản vì chúng bị ghi ở mỗi frame. Mesh, texture và pipeline chỉ được đọc nên dùng chung.\n\nMột Run không phân biệt được bạn chờ ở đầu hay ở cuối hàm: ảnh giống hệt nhau, chỉ chậm hơn. Hãy tự kiểm tra điều này trong code của bạn.",
+    "en": "Waiting at the start of the function, and not at the end, is the key. The CPU only stops when it is about to reuse something the GPU still holds. The rest of the time both work in parallel. There are two of the uniform buffer, command buffer, color and depth images, because every frame writes to them. The meshes, the texture and the pipeline are only read, so they are shared.\n\nA Run cannot tell whether you wait at the start or at the end of the function: the images are the same, it is only slower. Check this in your own code."
+  }
+}

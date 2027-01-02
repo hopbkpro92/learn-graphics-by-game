@@ -174,7 +174,9 @@ test("the text is in the middle of a wide screen, and the task is next to the co
     await expect(page.getByRole("button", { name: "Run", exact: true }), slug).toBeInViewport({ ratio: 1 });
     const [left, code] = [(await task.boundingBox())!, (await page.locator(".file-body:visible").boundingBox())!];
     expect(left.x + left.width, slug).toBeLessThan(code.x);
-    if ((await loadChallenge(slug))!.image) await expect(page.getByRole("img", { name: "Ảnh mẫu" }), slug).toBeInViewport({ ratio: 0.9 });
+    // Of several frames in one tall image, only one shows.
+    const image = (await loadChallenge(slug))!.image;
+    if (image) await expect(page.getByRole("img", { name: "Ảnh mẫu" }), slug).toBeInViewport({ ratio: 0.9 / image.frames });
   }
 });
 

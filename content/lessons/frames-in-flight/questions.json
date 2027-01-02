@@ -1,0 +1,92 @@
+[
+  {
+    "text": {
+      "vi": "Với 2 frame in flight, khi chuẩn bị frame 5, CPU cần chờ frame nào xong?",
+      "en": "With 2 frames in flight, which frame does the CPU have to wait for before it prepares frame 5?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Frame 4, vì nó ngay trước đó", "en": "Frame 4, because it comes right before" },
+        "explanation": {
+          "vi": "Frame 4 dùng bộ tài nguyên kia. Chờ nó thì CPU và GPU lại thay phiên nhau như cũ.",
+          "en": "Frame 4 uses the other set of resources. Waiting for it would make the CPU and the GPU take turns again."
+        }
+      },
+      {
+        "text": { "vi": "Frame 3, vì nó dùng cùng bộ tài nguyên", "en": "Frame 3, because it uses the same resources" },
+        "correct": true,
+        "explanation": {
+          "vi": "5 % 2 và 3 % 2 đều là 1, nên hai frame này dùng chung `frames[1]`.",
+          "en": "5 % 2 and 3 % 2 are both 1, so these two frames share `frames[1]`."
+        }
+      },
+      {
+        "text": { "vi": "Không cần chờ frame nào", "en": "None" },
+        "explanation": {
+          "vi": "Nếu GPU chậm, frame 3 có thể vẫn đang chạy, và command buffer của nó chưa được ghi lại.",
+          "en": "If the GPU is slow, frame 3 may still be running, and its command buffer must not be recorded again yet."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "Bạn có 2 command buffer và 2 fence, nhưng cả hai frame dùng chung một uniform buffer cho camera. Người chơi thấy gì?",
+      "en": "You have 2 command buffers and 2 fences, but both frames share one uniform buffer for the camera. What does the player see?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Thỉnh thoảng hình giật, vì một frame dùng camera của frame sau", "en": "Jitter now and then, because a frame uses the camera of the next one" },
+        "correct": true,
+        "explanation": {
+          "vi": "Lỗi tùy vào việc CPU và GPU nhanh chậm ra sao, nên rất khó tìm. Validation thường không thấy nó.",
+          "en": "It depends on how fast the CPU and the GPU happen to be, which makes it very hard to find. Validation usually does not see it."
+        }
+      },
+      {
+        "text": { "vi": "Không có gì sai, vì fence lo hết", "en": "Nothing is wrong, because the fences take care of it" },
+        "explanation": {
+          "vi": "CPU chỉ chờ frame dùng cùng fence. Frame kia vẫn có thể đang đọc buffer chung.",
+          "en": "The CPU only waits for the frame with the same fence. The other one may still be reading the shared buffer."
+        }
+      },
+      {
+        "text": { "vi": "Màn hình đen", "en": "A black screen" },
+        "explanation": {
+          "vi": "Buffer vẫn chứa một camera hợp lệ. Nó chỉ thuộc về sai frame.",
+          "en": "The buffer still holds a valid camera. It just belongs to the wrong frame."
+        }
+      }
+    ]
+  },
+  {
+    "text": {
+      "vi": "GPU luôn bận 100%. Bạn đổi từ 2 lên 4 frame in flight. Điều gì thay đổi?",
+      "en": "The GPU is always 100% busy. You go from 2 to 4 frames in flight. What changes?"
+    },
+    "choices": [
+      {
+        "text": { "vi": "Số frame mỗi giây tăng gấp đôi", "en": "Twice as many frames per second" },
+        "explanation": {
+          "vi": "GPU đã làm hết sức. Xếp thêm việc vào hàng đợi không làm nó nhanh hơn.",
+          "en": "The GPU already does all it can. More work in the queue does not make it faster."
+        }
+      },
+      {
+        "text": { "vi": "Độ trễ từ lúc bấm nút đến lúc thấy hình tăng", "en": "More latency between pressing a button and seeing the result" },
+        "correct": true,
+        "explanation": {
+          "vi": "Mỗi frame phải chờ nhiều frame phía trước nó hơn.",
+          "en": "Each frame has to wait for more frames in front of it."
+        }
+      },
+      {
+        "text": { "vi": "Tốn ít bộ nhớ hơn", "en": "Less memory is used" },
+        "explanation": {
+          "vi": "Tốn nhiều hơn, vì mỗi frame in flight cần bản riêng của các tài nguyên bị ghi.",
+          "en": "More is used, because each frame in flight needs its own copy of what is written."
+        }
+      }
+    ]
+  }
+]
