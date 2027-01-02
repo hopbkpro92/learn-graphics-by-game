@@ -40,6 +40,10 @@ services:
     environment:
       CONTENT_DIRS: /app/content/lessons
       RUN_IMAGE: lgbg-run
+      INSTANCE: ${COMPOSE_PROJECT_NAME}
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-2}
+      MAX_WAITING_RUNS: ${MAX_WAITING_RUNS:-20}
+      MAX_RUNS_PER_MINUTE: ${MAX_RUNS_PER_MINUTE:-10}
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     networks: [runs]
     depends_on:

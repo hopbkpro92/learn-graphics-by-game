@@ -1,12 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { expect, type APIRequestContext } from "@playwright/test";
 import { solutionRegions } from "./challenges.ts";
 
 export const RUNS_URL = `${process.env.RUN_SERVICE_URL}/runs`;
 
 export async function run(request: APIRequestContext, challengeId: string, regions: Record<string, string>) {
-  const response = await request.post(RUNS_URL, { data: { challengeId, regions }, timeout: 45_000 });
+  const response = await request.post(RUNS_URL, { data: { challengeId, regions, learner: randomUUID() }, timeout: 45_000 });
   expect(response.status()).toBe(200);
-  return response.json();
+  return JSON.parse((await response.text()).trimEnd().split("\n").at(-1)!).result;
 }
 
 /** The fixture's Solution with some regions replaced. */

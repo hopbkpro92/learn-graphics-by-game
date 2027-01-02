@@ -15,8 +15,9 @@ const IMAGE = process.env.RUN_IMAGE ?? "lgbg-run";
 const TOTAL_LIMIT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
 const MAX_LOG_CHARS = 64 * 1024;
-// Tells the containers of this service apart from those of another copy on the same machine.
-const LABEL = `lgbg.run=${hostname()}`;
+// Tells the containers of this service apart from those of another copy on the same machine. The name must survive a
+// restart, so that the new process can remove what the old one left.
+const LABEL = `lgbg.run=${process.env.INSTANCE || hostname()}`;
 
 // `timeout` exits with 124, or 137 when it had to send SIGKILL.
 export const TIMEOUT_EXIT_CODES = [124, 137];
@@ -79,10 +80,20 @@ export async function runInSandbox(files: { name: string; source: string }[], si
   };
 }
 
+const docker = promisify(execFile);
+
+async function listContainers(): Promise<string[]> {
+  const { stdout } = await docker("docker", ["ps", "--all", "--quiet", "--filter", `label=${LABEL}`]);
+  return stdout.split("\n").filter(Boolean);
+}
+
 /** How many containers of this service exist right now. */
-export async function countContainers(): Promise<number> {
-  const { stdout } = await promisify(execFile)("docker", ["ps", "--all", "--quiet", "--filter", `label=${LABEL}`]);
-  return stdout.split("\n").filter(Boolean).length;
+export const countContainers = async () => (await listContainers()).length;
+
+export async function removeContainers(): Promise<void> {
+  const ids = await listContainers();
+  // They may also be removing themselves right now, which is not a problem.
+  if (ids.length > 0) await docker("docker", ["rm", "--force", ...ids]).catch((error) => console.error(error.message));
 }
 
 async function runContainer(mode: ContainerMode, input: Buffer, deadline: number, signal: AbortSignal): Promise<ContainerResult> {

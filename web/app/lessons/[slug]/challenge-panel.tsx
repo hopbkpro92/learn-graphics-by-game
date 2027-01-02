@@ -18,6 +18,19 @@ type RunResult = {
   criteria: { id: string; passed: boolean }[];
 };
 
+// What the Run service says while it works; see run-service/src/server.ts.
+type RunMessage = { queued: number } | { started: true } | { result: RunResult };
+
+async function* readLines<Line>(body: ReadableStream<Uint8Array<ArrayBuffer>>): AsyncGenerator<Line> {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    const lines = (rest + chunk.value).split("\n");
+    rest = lines.pop()!;
+    for (const line of lines) yield JSON.parse(line);
+  }
+}
+
 /** As in the content package, which cannot be used here because it reads files. */
 const regionsOf = (files: StarterFile[]) =>
   Object.fromEntries(files.flatMap((file) => file.segments.flatMap((s) => (s.kind === "region" ? [[s.id, s.text]] : []))));
@@ -41,7 +54,9 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
   const code = useSavedCode(challengeId, regionsOf(files));
   const [file, setFile] = useState(files[0].name);
   const login = useLogin();
-  const [running, setRunning] = useState(false);
+  /** Set while a Run is waiting or going. */
+  const [cancel, setCancel] = useState<(() => void) | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<RunResult | null>(null);
   // After an edit the reported lines may hold other code.
   const [edited, setEdited] = useState(false);
@@ -53,7 +68,9 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
   }
 
   async function start() {
-    setRunning(true);
+    const abort = new AbortController();
+    setCancel(() => () => abort.abort());
+    setNotice(null);
     setResult(null);
     setEdited(false);
     try {
@@ -61,14 +78,28 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ challengeId, regions: code.regions }),
+        signal: abort.signal,
       });
       // The session ended since the page was loaded.
-      if (response.status === 401) return void login.ask().then((loggedIn) => loggedIn && start());
-      setResult(response.ok ? await response.json() : SYSTEM_ERROR);
+      if (response.status === 401) return void login.ask().then((loggedIn) => (loggedIn ? start() : undefined));
+      if (!response.ok) {
+        const { error, retryAfterSeconds } = await response.json();
+        const refused = t.refused[error]?.(retryAfterSeconds);
+        return refused ? setNotice(refused) : setResult(SYSTEM_ERROR);
+      }
+      let finished: RunResult = SYSTEM_ERROR;
+      for await (const message of readLines<RunMessage>(response.body!)) {
+        if ("queued" in message) setNotice(t.waiting(message.queued));
+        if ("started" in message) setNotice(null);
+        if ("result" in message) finished = message.result;
+      }
+      setNotice(null);
+      setResult(finished);
     } catch {
-      setResult(SYSTEM_ERROR);
+      setNotice(null);
+      if (!abort.signal.aborted) setResult(SYSTEM_ERROR);
     } finally {
-      setRunning(false);
+      setCancel(null);
     }
   }
 
@@ -94,12 +125,13 @@ export function ChallengePanel({ locale, challengeId, files, sampleImage, checkT
       />
       <div className="output">
         <div className="actions">
-          <button type="button" onClick={run} disabled={running}>
-            {running ? t.running : "Run"}
+          <button type="button" onClick={run} disabled={cancel !== null}>
+            {cancel ? t.running : "Run"}
           </button>
+          {cancel && <button type="button" className="quiet" onClick={cancel}>{t.cancelRun}</button>}
           <ResetButton t={t} disabled={!code.isChanged} onReset={() => { setEdited(true); code.reset(); }} />
         </div>
-        <div aria-live="polite">{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}</div>
+        <div aria-live="polite">{notice && <p className="notice">{notice}</p>}{result && <Verdict t={t} result={result} checkTitles={checkTitles} />}</div>
         {sampleImage && <Images t={t} actual={result?.image ?? null} sample={sampleImage} />}
         {result && <Details t={t} result={result} onShow={show} />}
       </div>

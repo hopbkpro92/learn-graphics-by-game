@@ -30,6 +30,25 @@ services:
     environment: { PORT: 3003, LDAP_STARTTLS: "true", SESSION_HOURS: "0.0006" }
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3003/api/health"] }
 
+  web-limits: # Port 3004. Uses the Run service below.
+    extends: { service: web-unencrypted-ldap }
+    environment: { PORT: 3004, LDAP_URL: "ldaps://ldap:1636", RUN_SERVICE_URL: "http://run-service-limits:4000" }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3004/api/health"] }
+
+  # A Run service that is quickly full.
+  run-service-limits:
+    extends: { file: compose.yaml, service: run-service }
+    image: learn-graphics-test-run-service
+    build: !reset null
+    environment:
+      CONTENT_DIRS: /app/content/lessons:/fixtures
+      RUN_IMAGE: lgbg-run-test
+      INSTANCE: learn-graphics-test-limits
+      MAX_CONCURRENT_RUNS: 2
+      MAX_WAITING_RUNS: 2
+      MAX_RUNS_PER_MINUTE: 3
+    volumes: ["./tests/fixtures:/fixtures:ro"]
+
   ldap:
     environment: { TEST_ACCOUNTS: 2000 }
     volumes: ["ldap-tls:/tls"]
@@ -52,6 +71,7 @@ services:
     environment:
       CONTENT_DIRS: /app/content/lessons:/app/tests/fixtures
       RUN_SERVICE_URL: http://run-service:4000
+      RUN_SERVICE_LIMITS_URL: http://run-service-limits:4000
       WEB_URL: http://localhost:3000
     # Shares the network of web, so the browser opens localhost like a developer does.
     # Chromium insists on HTTPS for other host names.
@@ -61,6 +81,8 @@ services:
       web-unencrypted-ldap: { condition: service_healthy }
       web-unreachable-ldap: { condition: service_healthy }
       web-short-session: { condition: service_healthy }
+      web-limits: { condition: service_healthy }
+      run-service-limits: { condition: service_healthy }
 
 volumes:
   ldap-tls:

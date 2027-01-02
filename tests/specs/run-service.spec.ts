@@ -173,11 +173,12 @@ test.describe("requests", () => {
     ["a missing region", 400, { challengeId: "first-run", regions: {} }],
     ["code outside the regions", 400, { challengeId: "first-run", regions: { "clear-color": "", "main.cpp": "int main() {}" } }],
     ["a region that is not text", 400, { challengeId: "first-run", regions: { "clear-color": 1 } }],
+    ["no Learner", 400, { challengeId: "first-run", regions: { "clear-color": "" }, learner: "" }],
     ["a huge region", 413, { challengeId: "first-run", regions: { "clear-color": "x".repeat(300_000) } }],
   ];
   for (const [name, status, data] of cases) {
     test(`${name} is refused with ${status}`, async ({ request }) => {
-      expect((await request.post(RUNS_URL, { data })).status()).toBe(status);
+      expect((await request.post(RUNS_URL, { data: { learner: name, ...data } })).status()).toBe(status);
     });
   }
 });
