@@ -264,11 +264,17 @@ article > table code { overflow-wrap: anywhere; }
 .step-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 button[aria-disabled="true"] { background: var(--off); color: var(--muted); cursor: default; }
 
+.before-after { display: grid; grid-template-columns: repeat(2, minmax(0, 10rem)); gap: 1rem; margin: 1.25rem 0; }
+.before-after figure { margin: 0; }
+.before-after :is(img, .black) { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); }
+.before-after .black { background: #000; }
+.before-after figcaption { margin-top: 0.25rem; color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+
 .opengl { margin: 2.5rem 0; padding: 1.5rem; border-radius: var(--round-large); background: var(--aside); }
 .opengl h2 { margin-top: 0; }
 .opengl > :last-child { margin-bottom: 0; }
 
-.help { max-width: 42rem; margin: 2.5rem auto 0; }
+.help { margin-top: 2rem; }
 .help h2 { margin-top: 0; }
 .hints { padding-left: 1.5rem; }
 .help .actions { margin-top: 1rem; }
@@ -277,20 +283,19 @@ button[aria-disabled="true"] { background: var(--off); color: var(--muted); curs
 .help [role="alert"] { margin: 0.75rem 0 0; color: var(--error); font-weight: 600; }
 .solution figure { margin: 1rem 0; }
 .solution figcaption { margin-bottom: 0.25rem; color: var(--muted); font-size: 0.9375rem; }
-.solution pre { overflow-x: auto; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); }
+.solution pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); }
 
 .lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .lesson-nav span { display: block; color: var(--ink); }
 
-.challenge {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 28rem);
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  align-items: start;
-}
+/* The task stays next to the code, and the result is right below it. */
+.workbench { display: grid; grid-template-columns: clamp(20rem, 30vw, 27rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.brief { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 2px; }
+.task h2 { margin-top: 0; }
+.task ol, .task ul { padding-left: 1.375rem; }
+.task pre { margin: 1rem 0; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.challenge > * { min-width: 0; }
+.challenge { min-width: 0; }
 .shader-language { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
 .shader-language span { margin-right: 0.25rem; color: var(--muted); }
 .shader-language button { min-width: 0; padding: 0.25rem 1rem; border: 2px solid var(--line); background: none; color: var(--ink); font-size: 0.9375rem; }
@@ -300,7 +305,7 @@ button[aria-disabled="true"] { background: var(--off); color: var(--muted); curs
 .file-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
 .file-tabs small { margin-left: 0.5rem; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-weight: 400; color: var(--muted); }
 .error-count { margin-left: 0.5rem; color: var(--error); font-weight: 600; }
-.file-body { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr); max-height: 75vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); padding-block: 0.75rem; tab-size: 4; }
+.file-body { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr); max-height: max(24rem, calc(100vh - 24rem)); overflow: auto; background: var(--surface); border: 1px solid var(--line); padding-block: 0.75rem; tab-size: 4; }
 .code-line { display: block; min-height: 1lh; }
 .tok-comment { color: var(--tok-comment); }
 .tok-string { color: var(--tok-string); }
@@ -336,7 +341,10 @@ dialog p { margin: 0 0 1.25rem; }
 .login [role="alert"]:not(:empty) { margin-bottom: 1rem; }
 dialog::backdrop { background: rgb(20 26 46 / 0.5); }
 
-.output { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 2px; }
+.output { display: grid; grid-template-rows: auto auto 1fr; gap: 0 1.5rem; margin-top: 1rem; }
+.output > * { min-width: 0; }
+.output:has(.pictures) { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); }
+.pictures { grid-area: 1 / 2 / span 3; }
 .diagnostics { margin: 0; padding: 0; list-style: none; }
 .diagnostics button { display: block; min-width: 0; padding: 0; background: none; color: var(--error); text-decoration: underline; }
 .diagnostics code { overflow-wrap: anywhere; }
@@ -351,7 +359,7 @@ button:disabled { background: var(--muted); cursor: progress; }
 .criteria { margin: 0 0 1rem; padding: 0; list-style: none; }
 .criteria .passed strong { color: var(--passed); }
 .criteria .not-passed strong { color: var(--error); }
-.images { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+.images { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .images figure { margin: 0; }
 .images .frame { overflow: hidden; border: 1px solid var(--line); }
 .images img { display: block; width: 100%; height: auto; }
@@ -389,6 +397,8 @@ button:disabled { background: var(--muted); cursor: progress; }
 @media (max-width: 34rem) {
   .simulation, .opengl { padding: 1rem; }
   .simulation .stage { grid-template-columns: minmax(0, 1fr); }
+  .output:has(.pictures) { grid-template-columns: minmax(0, 1fr); }
+  .pictures { grid-area: auto; margin-top: 1rem; }
   .simulation .explanation { min-height: 6lh; }
   article > table { font-size: 0.875rem; }
   article > table :is(th, td) { padding-right: 0.625rem; }
@@ -399,8 +409,10 @@ button:disabled { background: var(--muted); cursor: progress; }
 @media (max-width: 60rem) {
   main { padding-top: 1.5rem; }
   h1 { font-size: 1.75rem; }
-  .challenge { grid-template-columns: minmax(0, 1fr); }
-  .output { position: static; max-height: none; }
+  .workbench { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  /* The task, then the code, then the Hints. */
+  .brief { display: contents; }
+  .help { order: 1; margin-top: 0; }
 }
 
 /* Retro: the path is a world map with a dotted road, and panels are the dialog boxes of an old console game.

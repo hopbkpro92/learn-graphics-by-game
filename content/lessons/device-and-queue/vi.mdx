@@ -48,7 +48,7 @@ Với Vulkan bạn tự chọn. Nhờ vậy game có thể ưu tiên card rời,
 
 ## Challenge: chọn queue family và bật feature
 
-Chương trình bên dưới tạo device rồi gửi thử một việc rỗng vào queue. Nó còn thiếu hai chỗ:
+Chương trình này tạo device rồi gửi thử một việc rỗng vào queue. Nó còn thiếu hai chỗ:
 
 1. Hàm `canDraw` phải trả về `true` khi queue family chạy được lệnh vẽ. GPU trên server chỉ có một family, nên chương trình thử hàm của bạn với vài family của card rời nữa.
 2. Device phải bật `dynamicRendering` và `synchronization2`. Muốn bật một feature, gán `VK_TRUE` cho trường cùng tên.

@@ -112,3 +112,14 @@ test("a Challenge that was passed first stays passed when the Solution is opened
   await page.goto("/");
   await expect(page.getByRole("main").getByRole("link", { name: "Pipeline tổng quan" })).toContainText("Đã đạt");
 });
+
+test("a Hint that was just opened is in view, also in a full column", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await logInAsNewLearner(page);
+  await page.goto("/lessons/synchronization", { waitUntil: "networkidle" });
+  for (const number of [1, 2]) {
+    await help(page).getByRole("button", { name: `Mở Hint ${number} trên 3` }).click();
+    await expect(help(page).locator(".hints li")).toHaveCount(number);
+    await expect(help(page).locator(".hints li").last()).toBeInViewport({ ratio: 0.95 });
+  }
+});

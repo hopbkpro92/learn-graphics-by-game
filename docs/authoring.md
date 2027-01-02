@@ -29,7 +29,11 @@ Nội dung được chép vào image, nên muốn xem trên trang web thì chạ
 
 ## Bài viết
 
-`vi.mdx` và `en.mdx` là Markdown, dùng được cả bảng. Không viết tiêu đề cấp 1, vì trang tự hiện tiêu đề từ `lesson.json`. Đặt `<Questions />` ở chỗ muốn hiện các Question, thường là ngay trước phần Challenge. Khung sửa code và nút Run tự nằm ở cuối trang.
+`vi.mdx` và `en.mdx` là Markdown, dùng được cả bảng. Không viết tiêu đề cấp 1, vì trang tự hiện tiêu đề từ `lesson.json`. Đặt `<Questions />` ở chỗ muốn hiện các Question, thường là ngay trước phần Challenge.
+
+Đề bài của Challenge nằm ở cuối, bắt đầu bằng đúng một tiêu đề `## Challenge: <tên>`. Trang cắt bài tại đó và đặt đề bài bên trái khung code, nên hãy viết ngắn và đừng dùng bảng. Khung code, nút Run và Hint tự có sẵn.
+
+Nếu Starter Code chưa vẽ ra gì, bài có thể mở đầu bằng `<BeforeAfter />`: ảnh đen hiện tại nằm cạnh ảnh mẫu. Hãy nêu câu hỏi vì sao ảnh đen, rồi trả lời trong bài.
 
 ## Question
 

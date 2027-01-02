@@ -159,14 +159,44 @@ test("an unknown Lesson is not found", async ({ page }) => {
   expect((await page.goto("/lessons/no-such-lesson"))!.status()).toBe(404);
 });
 
-test("the text and the Hints are in the middle of a wide screen", async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto("/lessons/triangle");
-  for (const part of [page.getByRole("article"), page.getByRole("region", { name: "Khi bạn bị kẹt" })]) {
-    const { left, right } = await part.evaluate((element) => {
-      const box = element.getBoundingClientRect();
-      return { left: box.left, right: document.documentElement.clientWidth - box.right };
-    });
-    expect(Math.abs(left - right)).toBeLessThan(2);
+test("the text is in the middle of a wide screen, and the task is next to the code", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const { slug, number } of await listLessons("vi")) {
+    if (number >= 900) continue;
+    await page.goto(`/lessons/${slug}`);
+    const text = (await page.getByRole("article").boundingBox())!;
+    expect(Math.abs(text.x - (await page.evaluate(() => document.documentElement.clientWidth) - text.x - text.width)), slug).toBeLessThan(2);
+
+    // From one place the Learner sees the task, the code, the Run button and the sample image.
+    await page.locator("#challenge").evaluate((element) => element.scrollIntoView());
+    const task = page.getByRole("heading", { level: 2, name: /^Challenge: / });
+    await expect(task, slug).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Run", exact: true }), slug).toBeInViewport({ ratio: 1 });
+    const [left, code] = [(await task.boundingBox())!, (await page.locator(".file-body:visible").boundingBox())!];
+    expect(left.x + left.width, slug).toBeLessThan(code.x);
+    if ((await loadChallenge(slug))!.image) await expect(page.getByRole("img", { name: "Ảnh mẫu" }), slug).toBeInViewport({ ratio: 0.9 });
   }
+});
+
+test("on a phone the Hints come after the code", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/lessons/slang-shaders");
+  const top = async (name: string) => (await page.getByRole("region", { name, exact: true }).boundingBox())!.y;
+  const task = (await page.getByRole("heading", { level: 2, name: /^Challenge: / }).boundingBox())!.y;
+  expect(task).toBeLessThan(await top("Challenge"));
+  expect(await top("Challenge")).toBeLessThan(await top("Khi bạn bị kẹt"));
+});
+
+test("a Lesson that opens with a black image tells the truth", async ({ page }) => {
+  await logInAsNewLearner(page);
+  await page.goto("/lessons/slang-shaders", { waitUntil: "networkidle" });
+  await expect(page.getByRole("img", { name: "Ảnh hiện tại" })).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const isBlack = await page.getByRole("img", { name: "Ảnh kết quả của Run" }).evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    const context = Object.assign(document.createElement("canvas"), { width: image.naturalWidth, height: image.naturalHeight }).getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.naturalWidth, image.naturalHeight).data.every((value, index) => index % 4 === 3 || value === 0);
+  });
+  expect(isBlack).toBe(true);
 });

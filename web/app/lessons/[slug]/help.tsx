@@ -2,7 +2,7 @@
 
 import type { Locale } from "@lgbg/content";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CodeLines, highlight } from "../../highlight";
 import { useLogin } from "../../login";
 import { MESSAGES } from "../../messages";
@@ -27,6 +27,18 @@ export function Help({ locale, challengeId, help }: { locale: Locale; challengeI
   const [busy, startTransition] = useTransition();
   const nextHint = help.hints.length + 1;
 
+  // What was just opened may lie below the edge of its column.
+  const opened = useRef<HTMLDivElement>(null);
+  const openedCount = help.hints.length + (help.solution ? 1 : 0);
+  const shownCount = useRef(openedCount);
+  useEffect(() => {
+    if (openedCount > shownCount.current) {
+      const newest = help.solution ? ".solution h3" : ".hints li:last-child";
+      opened.current!.querySelector(newest)?.scrollIntoView({ block: "nearest" });
+    }
+    shownCount.current = openedCount;
+  }, [openedCount, help.solution]);
+
   const open = (what: number | "solution") =>
     startTransition(async () => {
       setProblem(null);
@@ -47,7 +59,7 @@ export function Help({ locale, challengeId, help }: { locale: Locale; challengeI
   return (
     <section className="help" aria-label={t.help}>
       <h2>{t.help}</h2>
-      <div aria-live="polite">
+      <div ref={opened} aria-live="polite">
         {help.hints.length > 0 && (
           <ol className="hints" lang={help.locale}>
             {help.hints.map((hint) => <li key={hint}><WithCode text={hint} /></li>)}

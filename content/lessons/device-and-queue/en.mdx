@@ -48,7 +48,7 @@ With Vulkan, you choose. That lets a game prefer the graphics card, or use a sep
 
 ## Challenge: pick a queue family and turn on features
 
-The program below creates a device and then sends an empty piece of work to the queue as a test. Two parts are missing:
+This program creates a device and then sends an empty piece of work to the queue as a test. Two parts are missing:
 
 1. The function `canDraw` must return `true` when a queue family can run drawing commands. The GPU on the server has only one family, so the program also tries your function on a few families of a typical graphics card.
 2. The device must turn on `dynamicRendering` and `synchronization2`. To turn on a feature, set the field of that name to `VK_TRUE`.
