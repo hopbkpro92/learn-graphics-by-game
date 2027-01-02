@@ -58,6 +58,24 @@ test("the warehouse opens with its own Lesson", async ({ page }) => {
   expect((await page.request.get("/api/downloads/first-run")).status()).toBe(404);
 });
 
+test("the warehouse on fire opens with the last Lesson of its Milestone", async ({ page }) => {
+  const address = "/api/downloads/smoke";
+  await logInAsNewLearner(page);
+  // The project of an earlier Milestone does not open this one
+  expect(await runByApi(page, "soft-shadows", await solutionRegions("soft-shadows"))).toBe("passed");
+  expect((await page.request.get(address)).status()).toBe(403);
+
+  expect(await runByApi(page, "smoke", await solutionRegions("smoke"))).toBe("passed");
+  await page.goto("/lessons/smoke");
+  const started = page.waitForEvent("download");
+  await box(page).getByRole("link", { name: "Tải project" }).click();
+  expect((await started).suggestedFilename()).toBe("warehouse-fire.zip");
+  const zip = await (await page.request.get(address)).body();
+  for (const file of ["CMakeLists.txt", "README.md", "README.vi.md", "open-barrel.glb", "src/main.cpp", "src/renderer.h", "shaders/shader.slang", "shaders/particles.slang", "shaders/particles.comp", "shaders/smoke.slang", "shaders/smoke.frag"]) {
+    expect(zip.includes(`warehouse-fire/${file}`), file).toBe(true);
+  }
+});
+
 test("passing after opening the Solution opens the project too", async ({ page }) => {
   await logInAsNewLearner(page);
   const openSolution = async () => (await page.request.post("/api/challenges/swapchain/help", { data: { open: "solution" } })).status();

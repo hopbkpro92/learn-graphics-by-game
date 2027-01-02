@@ -3,7 +3,7 @@
 name: Learner Renderer
 on:
   pull_request:
-    paths: [content/learner-renderer/**, content/warehouse/**, .github/workflows/learner-renderer.yml]
+    paths: [content/learner-renderer/**, content/warehouse/**, content/warehouse-fire/**, .github/workflows/learner-renderer.yml]
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        project: [learner-renderer, warehouse]
+        project: [learner-renderer, warehouse, warehouse-fire]
         shaders: [slang, glsl]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +31,8 @@ jobs:
       - run: cmake --build build --config Debug
       - name: Everything the program needs is next to it
         run: |
-          $files = "${{ matrix.project }}.exe", "vertex.spv", "fragment.spv", "crate.png"
-          if ("${{ matrix.project }}" -eq "warehouse") { $files += "concrete.png", "barrel.png", "barrel.glb" }
+          $files = "${{ matrix.project }}.exe", "crate.png"
+          if ("${{ matrix.project }}" -ne "learner-renderer") { $files += "concrete.png", "barrel.png", "barrel.glb" }
+          if ("${{ matrix.project }}" -ne "warehouse-fire") { $files += "vertex.spv", "fragment.spv" }
+          else { $files += "open-barrel.glb", "shader.vertex.spv", "shader.fragment.spv", "particles.compute.spv", "particles.vertex.spv", "particles.fragment.spv", "smoke.vertex.spv", "smoke.fragment.spv" }
           foreach ($file in $files) { Get-Item build\Release\$file, build\Debug\$file }

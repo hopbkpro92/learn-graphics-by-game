@@ -8,7 +8,7 @@ import type { Progress } from "./progress.ts";
 const CONTENT = process.env.PROJECTS_DIR ?? "/app/content";
 
 /** The Lessons that offer a download, and the folder that holds the project. */
-const PROJECTS = { swapchain: "learner-renderer", "soft-shadows": "warehouse" } as const;
+const PROJECTS = { swapchain: "learner-renderer", "soft-shadows": "warehouse", smoke: "warehouse-fire" } as const;
 export type DownloadLesson = keyof typeof PROJECTS;
 
 export const hasDownload = (lesson: string): lesson is DownloadLesson => Object.hasOwn(PROJECTS, lesson);
